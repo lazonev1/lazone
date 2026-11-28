@@ -85,7 +85,8 @@ export default function BusinessScreen() {
   const [actionInFlight, setActionInFlight] = useState<string | null>(null);
 
   // ── Computed metrics ──
-  const totalEarnings = completedBookings.reduce((sum, b) => sum + b.price, 0);
+  // Booking prices are not payment records. Never present this sum as paid income.
+  const completedBookingValue = completedBookings.reduce((sum, b) => sum + b.price, 0);
 
   // ── Handlers ──
   const handleAccept = async (bookingId: string) => {
@@ -192,23 +193,9 @@ export default function BusinessScreen() {
         {/* ── Performance Metrics ────────────────────────── */}
         <View style={styles.metricsGrid}>
           <MetricCard
-            icon="eye-outline"
-            label={t('business.metrics.profileViews')}
-            value="—"
-            theme={theme}
-            colorScheme={colorScheme}
-          />
-          <MetricCard
-            icon="cash-outline"
-            label={t('business.metrics.earnings')}
-            value={formatPrice(totalEarnings)}
-            theme={theme}
-            colorScheme={colorScheme}
-          />
-          <MetricCard
-            icon="star-outline"
-            label={t('business.metrics.avgRating')}
-            value="—"
+            icon="document-text-outline"
+            label={t('business.metrics.completedValue')}
+            value={formatPrice(completedBookingValue)}
             theme={theme}
             colorScheme={colorScheme}
           />
@@ -220,6 +207,7 @@ export default function BusinessScreen() {
             colorScheme={colorScheme}
           />
         </View>
+        <ThemedText style={styles.paymentNotice}>{t('business.paymentNotice')}</ThemedText>
 
         {/* ── Incoming Requests ──────────────────────────── */}
         <SectionHeader
@@ -347,8 +335,8 @@ export default function BusinessScreen() {
           ))
         )}
 
-        {/* ── Recent Earnings ────────────────────────────── */}
-        <SectionHeader title={t('business.recentEarnings')} theme={theme} />
+        {/* Completion is a work status, not confirmation of payment. */}
+        <SectionHeader title={t('business.completedBookings')} theme={theme} />
         {completedBookings.length === 0 ? (
           <ThemedView style={styles.emptyCard}>
             <ThemedText style={styles.emptyText}>{t('business.noCompleted')}</ThemedText>
@@ -605,6 +593,7 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
     },
     syncText: { flex: 1, color: '#9C2F22' },
     retryText: { color: '#0A58A5', fontWeight: '700' },
+    paymentNotice: { fontSize: 14, lineHeight: 20, marginBottom: 8 },
 
     // ── Activation (non-provider) ──
     activationContainer: {
