@@ -1,4 +1,5 @@
 {
+  "sheet": { "close": "Close sheet" },
   "appName": "LaZone",
   "select": {
     "placeholder": "Select an option",
