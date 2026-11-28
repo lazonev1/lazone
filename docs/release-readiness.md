@@ -439,6 +439,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Agreed behavior:** Give “Continue with phone” and “Continue with email” equal prominence. Phone-only users verify an SMS code without email/password; email-only users use email/password with verification and recovery without requiring a phone. Adding the other method is optional and must link the verified credential to the same Firebase UID. Both methods grant identical requester/provider capabilities.
 
+  **Scope update — 2026-11-28:** Before closure, A04 also requires Google (Gmail) and Facebook sign-in. Like phone, both create the account on first use and sign in an existing one, with no separate log-in/sign-up choice; a new account completes its profile, and a provider email that already belongs to another account follows the linking-conflict rules below. Email + password login/signup becomes the last-resort option: still supported, but minimized on the login screen below the other methods. Existing email/password accounts and password recovery keep working. Because the iOS app will offer third-party login, App Store Review Guideline 4.8 requires an equivalent privacy-focused login option; Sign in with Apple is offered on iOS after Google and Facebook, under the same create-or-sign-in model.
+
   **Identity safety:** Enforce uniqueness through Firebase Authentication, normalize phones to E.164, and never create a second profile when an existing credential signs in. Linking a credential already owned by another account must fail into an authenticated recovery path; accounts must never be silently merged from matching profile contact fields. Preserve UID, provider status, bookings, messages, bookmarks, and reviews.
 
   **Prerequisites and UX:** Audit legacy unverified phone values/conflicts; verify enabled Auth providers, SMS regions/quotas/costs, consent, abuse controls, and native iOS/Android app verification. Support country selection, SMS autofill, expired/incorrect codes, resend cooldown, throttling, cancellation/retry, interrupted linking, reauthentication for credential changes, and full EN/FR copy. Any native dependency/build follows the remote EAS workflow.
@@ -452,6 +454,9 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required before merging this PR:** an iOS development build and native iOS acceptance (phone-only, email-only, linking, and method changes in EN/FR). The iOS build is pending.
 
   **Keeps A04 open:**
+  - Google (Gmail) and Facebook sign-in: create-or-sign-in, profile completion, linking/unlinking in Sign-in methods, conflict handling, EN/FR copy, emulator tests, and native iOS/Android acceptance. Record provider console, Firebase, and native build configuration.
+  - Sign in with Apple on iOS (App Store Review Guideline 4.8), with the same create-or-sign-in, linking, and conflict behavior, including Apple private relay emails.
+  - Login screen order: phone, Google, Facebook, then Apple on iOS; email + password minimized as the last resort.
   - Firebase configuration for production: confirm the billing plan for production SMS volume, set the SMS region policy, register the SHA-1/SHA-256 of the EAS and Play app-signing keys and enable the Play Integrity API (none are registered, so Android code requests fall back to reCAPTCHA), and upload/confirm the APNs auth key. Record the configured values.
   - Authorize, run, and review the live legacy-phone audit.
 
