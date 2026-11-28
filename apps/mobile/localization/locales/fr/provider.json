@@ -169,6 +169,7 @@
     "upcomingBookings": "Réservations à venir",
     "noUpcoming": "Aucune réservation à venir",
     "completedBookings": "Réservations terminées",
+    "valueUnavailable": "Montant indisponible",
     "paymentNotice": "Somme des prix des réservations terminées. LaZone ne suit pas les paiements : ce montant ne représente pas les sommes reçues.",
     "noCompleted": "Aucune réservation terminée pour le moment",
     "manage": "Gérer",

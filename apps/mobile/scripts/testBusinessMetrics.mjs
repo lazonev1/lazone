@@ -18,7 +18,7 @@ let loading = false;
 let error = null;
 let completed = [];
 const navigation = [];
-const translate = key => key.split('.').reduce((value, part) => value?.[part], resources[language]) ?? key;
+const translate = key => key.replace(/^provider:/, '').split('.').reduce((value, part) => value?.[part], resources[language]) ?? key;
 const exports = {};
 const native = Object.fromEntries(['View', 'SafeAreaView', 'ScrollView', 'TouchableOpacity', 'RefreshControl', 'ActivityIndicator'].map(name => [name, name]));
 Object.assign(native, { StyleSheet: { create: value => value }, Appearance: { getColorScheme: () => 'light' }, Alert: {} });
@@ -67,6 +67,12 @@ for (language of ['en', 'fr']) {
   const row = elements(tree).find(node => node.type === 'TouchableOpacity' && text(node).includes('Service one'));
   row.props.onPress();
   assert.equal(navigation.at(-1), '/booking/one?role=provider');
+  for (const price of [NaN, Infinity, -1, undefined, '2500', Number.MAX_SAFE_INTEGER]) {
+    completed = [booking('one', 1500), booking('bad', price)];
+    const invalid = text(exports.default());
+    assert.ok(invalid.includes(copy.valueUnavailable), 'invalid records/unsafe totals must not masquerade as valid money');
+    assert.ok(!invalid.includes('NaN CFA') && !invalid.includes('Infinity CFA'));
+  }
   completed = [];
   tree = exports.default();
   assert.ok(text(tree).includes(copy.noCompleted));

@@ -51,6 +51,7 @@ function timeAgo(isoString: string) {
 }
 
 function formatPrice(amount: number): string {
+  if (!Number.isSafeInteger(amount) || amount < 0) return i18n.t('provider:business.valueUnavailable');
   return amount.toLocaleString(dateLocale()) + ' CFA';
 }
 
@@ -86,7 +87,11 @@ export default function BusinessScreen() {
 
   // ── Computed metrics ──
   // Booking prices are not payment records. Never present this sum as paid income.
-  const completedBookingValue = completedBookings.reduce((sum, b) => sum + b.price, 0);
+  // Legacy records are not necessarily covered by today's write validation.
+  // Do not silently drop a bad price and present a partial sum as the total.
+  const completedBookingValue = completedBookings.every(b => Number.isSafeInteger(b.price) && b.price >= 0)
+    ? completedBookings.reduce((sum, b) => sum + b.price, 0)
+    : Number.NaN;
 
   // ── Handlers ──
   const handleAccept = async (bookingId: string) => {
