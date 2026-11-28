@@ -507,6 +507,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
+  **Progress — 2026-11-28, toast readability/recovery slice:** On `codex/readable-accessible-toasts`, shared errors remain until explicitly dismissed; success/info messages allow at least five seconds and longer reading time for long text. Messages are no longer truncated after two lines: a bounded scroll area preserves access to long instructions, with an EN/FR-labeled 48-unit dismiss control, opaque high-contrast surfaces, and screen-reader announcement calls. Timer/animation cleanup prevents an older toast from dismissing its replacement. Actual-component tests cover persistent errors, text/viewport bounds, dismiss semantics, announcements, EN/FR, cleanup, and replacement races; CI runs them. TypeScript and focused lint pass. iPhone 15/iOS 17.5 verified long-error display, explicit dismissal, and repeated display using a temporary fixture removed before commit; no Firebase records changed. End-to-end failure recovery, VoiceOver/TalkBack, large text, and Android sign-off remain open under U02/U05. No Firebase deployment or new native build is required.
+
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
 
   **Sources:** [shared button][shared-button], [chat screen][chat-ui], [reviews UI][reviews-ui], [select control][select-ui], [bottom sheet][bottom-popup], [toast][toast-ui].
