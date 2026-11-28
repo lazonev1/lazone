@@ -83,6 +83,17 @@ for (language of ['en', 'fr']) {
   oldDismiss({ finished: true });
   assert.equal(dismissed, 1, 'an old animation cannot dismiss a newer message');
   assert.equal(timers.size, 0, 'replacement cancels the old timer');
+  render({ visible: true, message: 'Another success', type: 'success' });
+  const alreadyQueuedTimer = [...timers.values()][0].fn;
+  render({ visible: true, message: 'Must remain visible', type: 'error' });
+  const animationsBeforeStaleTimer = animations.length;
+  alreadyQueuedTimer();
+  assert.equal(animations.length, animationsBeforeStaleTimer, 'a canceled timer already in the event queue cannot hide its replacement');
+  for (const duration of [NaN, Infinity, -1]) {
+    render({ visible: true, message: 'Information', type: 'info', duration });
+    const timeout = [...timers.values()][0].duration;
+    assert.ok(Number.isFinite(timeout) && timeout >= 5000, 'invalid duration must not cause immediate dismissal');
+  }
   assert.equal(render({ visible: false, message: '' }), null);
 }
 cleanup?.();

@@ -85,7 +85,14 @@ export default function Toast({
 
       AccessibilityInfo.announceForAccessibility(message);
       // Errors must remain available, including long recovery instructions.
-      if (type !== 'error') timerRef.current = setTimeout(hide, Math.max(5000, duration, message.length * 80));
+      if (type !== 'error') {
+        const current = sequence.current;
+        const delay = Math.max(5000, Number.isFinite(duration) ? duration : 5000, message.length * 80);
+        timerRef.current = setTimeout(() => {
+          // Clearing a timer cannot remove a callback already queued to run.
+          if (current === sequence.current) hide();
+        }, delay);
+      }
     }
 
     return () => {
