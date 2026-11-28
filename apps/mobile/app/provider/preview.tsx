@@ -229,23 +229,6 @@ export default function ProviderPreviewScreen() {
           </View>
         </ThemedView>
 
-        <View style={styles.actionsRow}>
-          <Button
-            label={t('profile.message')}
-            onPress={() => {}}
-            variant="primary"
-            size="small"
-            style={styles.actionButton}
-          />
-          <Button
-            label={t('profile.follow')}
-            onPress={() => {}}
-            variant="primary"
-            size="small"
-            style={styles.actionButton}
-          />
-        </View>
-
         <View style={styles.spacer} />
 
         <View style={styles.tabsRow} onLayout={onMainTabsLayout}>
@@ -361,16 +344,6 @@ function createStyles(
     },
     name: { fontSize: 18, color: theme.text },
     rating: { marginTop: 4, color: theme.icon },
-    actionsRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-      paddingHorizontal: 20,
-      marginVertical: 16,
-    },
-    actionButton: {
-      flex: 1,
-      marginHorizontal: 8,
-    },
     buttonText: { color: '#fff', fontWeight: 'bold', textAlign: 'center' },
     tabsRowSticky: {
       position: 'absolute',

@@ -220,13 +220,6 @@ export default function ProviderProfileScreen() {
             size="small"
             style={styles.actionButton}
           />
-          <Button
-            label={t('profile.follow')}
-            onPress={() => {}}
-            variant="primary"
-            size="small"
-            style={styles.actionButton}
-          />
         </View>
 
         <View style={styles.spacer} />
