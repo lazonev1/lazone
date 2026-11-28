@@ -375,6 +375,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### P05 · P1 · Unify provider profile and dashboard truth
 
+  **Progress — 2026-11-28, booking-value slice:** On `codex/truthful-business-metrics`, the Business dashboard labels completed booking prices as **Completed booking value**, not earnings, and explicitly states that LaZone does not track payments or money received. The completed-work list is labeled **Completed bookings**; provider enrollment copy no longer promises earnings tracking. Profile-view and average-rating placeholder cards have been removed rather than presented as measured analytics. Booking prices, completion rules, permissions, and stored data are unchanged. EN/FR actual-component tests cover totals, empty/loading/error states, requester copy, and completed-booking navigation, and run in CI. TypeScript and focused zero-error/zero-warning lint pass. The iPhone app launches and loads live discovery; provider-dashboard native verification remains pending because the simulator is signed out. No Firebase deployment, migration, or native rebuild is required. Keep P05 open for that native check and its other profile/dashboard requirements; this slice is not payment implementation (C01).
+
 - [ ] **Problem:** Public/owner profile implementations drift; Follow and owner-preview Message are no-ops, preview image-source handling differs, and owner review data is stale. Dashboard placeholders coexist with real data; completed booking sums are called Earnings without a payment ledger. Portfolio/Services shortcuts do not target the intended editor section.
 
   **Sources:** [public profile][provider-ui], [owner preview][preview-ui], [business dashboard][business-ui], [provider mapping][provider-repo].
