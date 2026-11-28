@@ -6,6 +6,8 @@ import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 const source = readFileSync(new URL('../components/account/BottomPopup.tsx', import.meta.url), 'utf8');
+const editor = readFileSync(new URL('../components/account/EditInfoPopup.tsx', import.meta.url), 'utf8');
+assert.doesNotMatch(editor, /<ScrollView\b/, 'account editing must use the sheet scroller, not nest another vertical scroller');
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
