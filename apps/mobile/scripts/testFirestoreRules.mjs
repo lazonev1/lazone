@@ -440,6 +440,22 @@ try {
   await expectAllowed('provider writes the authoritative draft service', () => setDoc(
     doc(providerClient.db, 'providers', providerId, 'services', providerService.id), providerService,
   ));
+  await expectAllowed('owner reads their draft service for edit recovery', () => getDoc(
+    doc(providerClient.db, 'providers', providerId, 'services', providerService.id),
+  ));
+  await expectAllowed('owner lists their draft catalogue before edit synchronization', async () => {
+    const snapshot = await getDocs(collection(providerClient.db, 'providers', providerId, 'services'));
+    assert.equal(snapshot.size, 1);
+    assert.equal(snapshot.docs[0].id, providerService.id);
+  });
+  for (const [name, client] of [['unrelated user', outsiderClient], ['anonymous user', anonymousClient]]) {
+    await expectDenied(`${name} cannot read another provider draft service`, () => getDoc(
+      doc(client.db, 'providers', providerId, 'services', providerService.id),
+    ));
+    await expectDenied(`${name} cannot list another provider draft catalogue`, () => getDocs(
+      collection(client.db, 'providers', providerId, 'services'),
+    ));
+  }
   await expectAllowed('provider publishes the catalogue and promotes the account together', () => {
     const batch = writeBatch(providerClient.db);
     batch.update(doc(providerClient.db, 'providers', providerId), {
@@ -453,6 +469,12 @@ try {
   });
   await expectDenied('provider cannot downgrade or rewrite their account role', () => updateDoc(
     doc(providerClient.db, 'users', providerId), { role: 'requester', updatedAt: serverTimestamp() }
+  ));
+  await expectAllowed('owner lists the published catalogue used by updateProvider', () => getDocs(
+    collection(providerClient.db, 'providers', providerId, 'services'),
+  ));
+  await expectAllowed('anonymous reader still gets the exact published service', () => getDoc(
+    doc(anonymousClient.db, 'providers', providerId, 'services', providerService.id),
   ));
 
   await expectDenied('provider without services', () => setDoc(doc(outsiderClient.db, 'providers', outsiderId), {

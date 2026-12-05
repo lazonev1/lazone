@@ -365,6 +365,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Back/forward, reload, a failed role update, interrupted save, and failed profile fetch do not erase work or downgrade a provider. Provider and requester capabilities work immediately on successful enrollment.
 
+  **Progress — 2026-12-04:** Integrated current develop into `fix/provider-form-recovery`, retaining all test gates. Session drafts survive Back/forward and failed saves, with account scoping, duplicate-save/late-session guards, owner checks, and edit-load Retry. Actual iOS walkthrough passed new-provider registration, service draft recovery after an intentionally rejected local save, successful retry/publication/role promotion, prefilled editing, retained price changes, and failed-load Retry. Native testing found owner edits were blocked when listing authoritative services; added owner-only get/list access with security regression coverage while preserving non-owner draft restrictions. Persisted provider/service/account data were independently checked. Tests used isolated emulators; no live deployment/data changes. **After merge, deploy the updated Firestore rules.** No migration/EAS rebuild required. Reload/disk recovery, discard confirmation, enrollment idempotency, broader keyboard/screen-reader/Android verification, and P01/S07 media persistence remain open. See [recovery flow and evidence](provider-form-recovery.md).
+
 ### P04 · P1 · Make business visibility a real privacy/product control
 
 - [ ] **Problem:** Business Visibility currently changes local state while stating that the business is hidden. It does not persist or affect discovery/bookability.

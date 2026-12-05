@@ -418,10 +418,14 @@ service cloud.firestore {
         }
         // Booking transactions need to distinguish a removed service from a
         // network failure without exposing any existing unpublished service.
-        allow get: if isPublishedProviderService()
+        allow get: if isOwner(providerId) || isPublishedProviderService()
           || (isAuthenticated()
             && !exists(/databases/$(database)/documents/providers/$(providerId)/services/$(serviceId)));
-        allow list: if isPublishedProviderService();
+        // Owners must read their complete catalogue, including drafts, before
+        // synchronizing edits. A list query cannot prove per-document membership
+        // in the parent's embedded services array. Never grant this owner path
+        // to another account; public access retains the published-data checks.
+        allow list: if isOwner(providerId) || isPublishedProviderService();
         allow create, update: if isOwner(providerId)
           && isValidProviderService(serviceId, request.resource.data)
           && getAfter(/databases/$(database)/documents/providers/$(providerId)).data.serviceIds[serviceId] == true;
