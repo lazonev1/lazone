@@ -163,12 +163,10 @@
   "business": {
     "title": "Business",
     "startTitle": "Start your business on LaZone",
-    "startSubtitle": "Register as a service provider to manage bookings, track earnings, and grow your client base.",
+    "startSubtitle": "Register as a service provider to manage bookings and grow your client base.",
     "metrics": {
-      "profileViews": "Profile Views",
-      "earnings": "Earnings",
-      "avgRating": "Avg Rating",
-      "completed": "Completed"
+      "completedValue": "Completed booking value",
+      "completed": "Completed bookings"
     },
     "incomingRequests": "Incoming Requests",
     "noPendingRequests": "No pending requests",
@@ -176,7 +174,8 @@
     "accept": "Accept",
     "upcomingBookings": "Upcoming Bookings",
     "noUpcoming": "No upcoming bookings",
-    "recentEarnings": "Recent Earnings",
+    "completedBookings": "Completed bookings",
+    "valueUnavailable": "Value unavailable",
     "noCompleted": "No completed bookings yet",
     "manage": "Manage",
     "quickActions": {

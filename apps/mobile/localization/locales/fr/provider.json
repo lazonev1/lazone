@@ -163,12 +163,10 @@
   "business": {
     "title": "Entreprise",
     "startTitle": "Lancez votre activité sur LaZone",
-    "startSubtitle": "Inscrivez-vous comme prestataire de services pour gérer les réservations, suivre vos revenus et développer votre clientèle.",
+    "startSubtitle": "Inscrivez-vous comme prestataire de services pour gérer les réservations et développer votre clientèle.",
     "metrics": {
-      "profileViews": "Vues du profil",
-      "earnings": "Revenus",
-      "avgRating": "Note moyenne",
-      "completed": "Terminées"
+      "completedValue": "Valeur des réservations terminées",
+      "completed": "Réservations terminées"
     },
     "incomingRequests": "Demandes reçues",
     "noPendingRequests": "Aucune demande en attente",
@@ -176,7 +174,8 @@
     "accept": "Accepter",
     "upcomingBookings": "Réservations à venir",
     "noUpcoming": "Aucune réservation à venir",
-    "recentEarnings": "Revenus récents",
+    "completedBookings": "Réservations terminées",
+    "valueUnavailable": "Montant indisponible",
     "noCompleted": "Aucune réservation terminée pour le moment",
     "manage": "Gérer",
     "quickActions": {

@@ -51,6 +51,7 @@ function timeAgo(isoString: string) {
 }
 
 function formatPrice(amount: number): string {
+  if (!Number.isSafeInteger(amount) || amount < 0) return i18n.t('provider:business.valueUnavailable');
   return amount.toLocaleString(dateLocale()) + ' CFA';
 }
 
@@ -85,7 +86,12 @@ export default function BusinessScreen() {
   const [actionInFlight, setActionInFlight] = useState<string | null>(null);
 
   // ── Computed metrics ──
-  const totalEarnings = completedBookings.reduce((sum, b) => sum + b.price, 0);
+  // Booking prices are not payment records. Never present this sum as paid income.
+  // Legacy records are not necessarily covered by today's write validation.
+  // Do not silently drop a bad price and present a partial sum as the total.
+  const completedBookingValue = completedBookings.every(b => Number.isSafeInteger(b.price) && b.price >= 0)
+    ? completedBookings.reduce((sum, b) => sum + b.price, 0)
+    : Number.NaN;
 
   // ── Handlers ──
   const handleAccept = async (bookingId: string) => {
@@ -192,23 +198,9 @@ export default function BusinessScreen() {
         {/* ── Performance Metrics ────────────────────────── */}
         <View style={styles.metricsGrid}>
           <MetricCard
-            icon="eye-outline"
-            label={t('business.metrics.profileViews')}
-            value="—"
-            theme={theme}
-            colorScheme={colorScheme}
-          />
-          <MetricCard
-            icon="cash-outline"
-            label={t('business.metrics.earnings')}
-            value={formatPrice(totalEarnings)}
-            theme={theme}
-            colorScheme={colorScheme}
-          />
-          <MetricCard
-            icon="star-outline"
-            label={t('business.metrics.avgRating')}
-            value="—"
+            icon="document-text-outline"
+            label={t('business.metrics.completedValue')}
+            value={formatPrice(completedBookingValue)}
             theme={theme}
             colorScheme={colorScheme}
           />
@@ -347,8 +339,8 @@ export default function BusinessScreen() {
           ))
         )}
 
-        {/* ── Recent Earnings ────────────────────────────── */}
-        <SectionHeader title={t('business.recentEarnings')} theme={theme} />
+        {/* Completion is a work status, not confirmation of payment. */}
+        <SectionHeader title={t('business.completedBookings')} theme={theme} />
         {completedBookings.length === 0 ? (
           <ThemedView style={styles.emptyCard}>
             <ThemedText style={styles.emptyText}>{t('business.noCompleted')}</ThemedText>
