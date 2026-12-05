@@ -53,3 +53,36 @@ in a separate checkout. All accounts and writes used `demo-lazone-mobile` locall
 
 The original emulator rules were restored after each fault injection. Shared
 Firebase and EAS builds were not changed. Android was not run in this check.
+
+### Current-develop native verification — 2026-12-05
+
+Resolved PR #112's conflicts while retaining develop's provider-card search
+metadata and the bookmark pending/retry controls. Kept all CI gates from both
+branches. Retested the actual app on iPhone 15 / iOS 17.5 with the existing
+development build, at normal text size, against disposable `demo-lazone-mobile`
+Auth/Firestore/Storage emulators.
+
+- Requester saved two providers through their public profiles. Account → Saved
+  Providers displayed both. Opening a card navigated to its profile without
+  removing it; remove remained a separate named action.
+- Intentionally rejected local writes: removal showed the expected error and kept
+  both cards. Restored writes, then rejected only provider-document reads and
+  reopened the saved screen: both known cards remained with Last Loaded Details,
+  a refresh-failure message, and Try Again. Restored original local rules and
+  retried: normal cards returned and stale/error copy cleared.
+- Fully terminated/relaunched the app. Sign-in and both saved providers persisted.
+  Successful removal then removed only the selected provider.
+- Switched to the provider account: its own saved list was empty, never the
+  requester's list. The provider saved the second provider through its profile,
+  saw that saved card, and removed it successfully to the empty state.
+- Independent database readback confirmed the requester still held its remaining
+  bookmark while the provider held none. Test rules were restored, temporary
+  adapters removed, and local services stopped; no live data/rules or EAS build
+  were changed.
+
+This verifies the current signed-in requester/provider acceptance flow. Actual
+packet-loss/offline tests, Android, screen-reader, and broader U05 work remain
+separate; the native faults above were deliberate local authorization failures,
+not a claim to have disconnected the device's network. Missing-vs-failed records,
+duplicate taps, and late-request ordering also retain automated regression coverage.
+No rules deployment, data migration, or new build is required.
