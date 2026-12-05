@@ -553,6 +553,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### E01 · P1 · Clarify architecture and enforce domain contracts
 
+  **Update — 2026-12-04 (PR #103):** Resolved against develop while preserving both selector and booking-lifecycle CI checks. Native iPhone 15/iOS 17.5 testing now covers requester form submission, provider accept/start/submit, requester changes with feedback, provider resubmission, requester-only completion, and a complete seven-entry timeline; separate seeded pending fixtures cover requester cancellation and provider decline through the actual UI. Persisted status/actor/audit events were verified in local emulators. Policy, selector, search, booking-sync, TypeScript, focused lint, and the full Firestore/migration suite pass, including all 108 role/status cases. Temporary test adapters were removed; no live rules/data or native build changed. This clears the transition-policy slice's native iOS gate, not the wider E01 or Android/accessibility release gates. See [detailed scope/evidence](booking-transition-policy.md).
+
 - [ ] **Problem:** Files under `backend/main/src/services` are imported into the mobile app and use the client Firebase SDK; they are **not a trusted backend**. Repositories both access Firestore and map views; parallel domain/UI types, `any`, casts, duplicate Firebase configuration, and duplicated profile/chat UI obscure boundaries.
 
   **Sources:** [client services][client-services], [repositories][repositories], [models][models], [UI types][ui-types], [Functions][functions], [Firebase config][firebase-config].
