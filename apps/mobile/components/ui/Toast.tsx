@@ -1,8 +1,9 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, View, useAnimatedValue, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -10,35 +11,43 @@ type ToastProps = {
   visible: boolean;
   message: string;
   type?: ToastType;
-  duration?: number; // ms before auto-dismiss
+  duration?: number; // Success/info auto-dismiss only; errors require explicit dismissal.
   onDismiss: () => void;
 };
 
 const ICON_MAP: Record<ToastType, { name: keyof typeof Ionicons.glyphMap; color: string }> = {
-  success: { name: 'checkmark-circle', color: '#4CAF50' },
-  error: { name: 'alert-circle', color: '#F44336' },
+  success: { name: 'checkmark-circle', color: '#216E39' },
+  error: { name: 'alert-circle', color: '#A12622' },
   info: { name: 'information-circle', color: '#0A58A5' },
 };
 
 const BG_MAP: Record<ToastType, string> = {
-  success: 'rgba(76, 175, 80, 0.12)',
-  error: 'rgba(244, 67, 54, 0.12)',
-  info: 'rgba(10, 88, 165, 0.12)',
+  success: '#EAF5ED',
+  error: '#FDEDEC',
+  info: '#EAF2FB',
 };
 
 export default function Toast({
   visible,
   message,
   type = 'success',
-  duration = 2500,
+  duration = 5000,
   onDismiss,
 }: ToastProps) {
-  const translateY = useRef(new Animated.Value(100)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useAnimatedValue(100);
+  const opacity = useAnimatedValue(0);
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const { t } = useTranslation('common');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sequence = useRef(0);
+  const dismissing = useRef(false);
 
   const hide = useCallback(() => {
+    if (dismissing.current) return;
+    dismissing.current = true;
+    const current = sequence.current;
+    if (timerRef.current) clearTimeout(timerRef.current);
     Animated.parallel([
       Animated.timing(translateY, {
         toValue: 100,
@@ -50,10 +59,14 @@ export default function Toast({
         duration: 250,
         useNativeDriver: true,
       }),
-    ]).start(() => onDismiss());
+    ]).start(({ finished }) => {
+      if (finished && current === sequence.current) onDismiss();
+    });
   }, [translateY, opacity, onDismiss]);
 
   useEffect(() => {
+    sequence.current += 1;
+    dismissing.current = false;
     if (visible) {
       // Slide up + fade in
       Animated.parallel([
@@ -70,14 +83,25 @@ export default function Toast({
         }),
       ]).start();
 
-      // Auto-dismiss
-      timerRef.current = setTimeout(hide, duration);
+      AccessibilityInfo.announceForAccessibility(message);
+      // Errors must remain available, including long recovery instructions.
+      if (type !== 'error') {
+        const current = sequence.current;
+        const delay = Math.max(5000, Number.isFinite(duration) ? duration : 5000, message.length * 80);
+        timerRef.current = setTimeout(() => {
+          // Clearing a timer cannot remove a callback already queued to run.
+          if (current === sequence.current) hide();
+        }, delay);
+      }
     }
 
     return () => {
+      sequence.current += 1;
       if (timerRef.current) clearTimeout(timerRef.current);
+      translateY.stopAnimation();
+      opacity.stopAnimation();
     };
-  }, [visible, duration, hide, translateY, opacity]);
+  }, [visible, message, type, duration, hide, translateY, opacity]);
 
   if (!visible) return null;
 
@@ -97,10 +121,15 @@ export default function Toast({
       ]}
     >
       <View style={styles.content}>
-        <Ionicons name={icon.name} size={20} color={icon.color} />
-        <ThemedText style={styles.message} numberOfLines={2}>
-          {message}
-        </ThemedText>
+        <Ionicons name={icon.name} size={20} color={icon.color} accessible={false} />
+        <ScrollView style={{ flex: 1, maxHeight: height * 0.35 }}>
+          <ThemedText style={styles.message} lightColor="#17212B" darkColor="#17212B">
+            {message}
+          </ThemedText>
+        </ScrollView>
+        <Pressable onPress={hide} accessibilityRole="button" accessibilityLabel={t('toast.dismiss')} style={styles.dismiss}>
+          <Ionicons name="close" size={22} color="#17212B" accessible={false} />
+        </Pressable>
       </View>
     </Animated.View>
   );
@@ -127,8 +156,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  dismiss: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   message: {
-    flex: 1,
     marginLeft: 12,
     fontSize: 14,
     fontWeight: '500',
