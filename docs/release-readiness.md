@@ -140,6 +140,8 @@ S01's implementation, migration, deployment, regression coverage, and production
 
 ### S09 · P0 · Dependency advisories — complete
 
+  **Audit refresh — 2026-12-04 (PR #103):** New advisories caused the CI production-audit gate to fail (2 critical/12 high). Narrow patched overrides for cross-spawn, minimatch 11, websocket-driver and both ws lines reduce the current report to 0 critical/0 high/16 moderate/3 low without exceptions or gate changes. Frozen install, actual-consumer WebSocket/spawn/glob compatibility under Node 22, booking/selector/search/sync checks, TypeScript, lint and full rules/migration regressions pass. Remaining lower-severity findings need continuing triage; historical S09 completion is not a current zero-vulnerability claim. See [current dependency evidence](dependency-security-remediation.md).
+
 - [x] Upgrade the supported runtime coherently to Expo 57, React Native 0.86, React 19.2, Firebase JS 13, RNFirebase 26, Firebase Admin 14, Functions 7, and Node 22.
 - [x] Replace deprecated audio and namespaced Firebase APIs, align the Android SDK/Kotlin toolchain, and make remote native build inputs reproducible.
 - [x] Reduce the production audit from 149 findings (4 critical) to 0 critical, 0 high, 4 moderate, and 0 low after reconciling current `develop`. Record the remaining moderate tooling paths, review them by 2026-11-17, and enforce exact-ID high-severity checks in PR and weekly CI.
@@ -553,6 +555,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### E01 · P1 · Clarify architecture and enforce domain contracts
 
+  **Update — 2026-12-04 (PR #103):** Resolved against develop while preserving both selector and booking-lifecycle CI checks. Native iPhone 15/iOS 17.5 testing now covers requester form submission, provider accept/start/submit, requester changes with feedback, provider resubmission, requester-only completion, and a complete seven-entry timeline; separate seeded pending fixtures cover requester cancellation and provider decline through the actual UI. Persisted status/actor/audit events were verified in local emulators. Policy, selector, search, booking-sync, TypeScript, focused lint, and the full Firestore/migration suite pass, including all 108 role/status cases. Temporary test adapters were removed; no live rules/data or native build changed. This clears the transition-policy slice's native iOS gate, not the wider E01 or Android/accessibility release gates. See [detailed scope/evidence](booking-transition-policy.md).
+
 - [ ] **Problem:** Files under `backend/main/src/services` are imported into the mobile app and use the client Firebase SDK; they are **not a trusted backend**. Repositories both access Firestore and map views; parallel domain/UI types, `any`, casts, duplicate Firebase configuration, and duplicated profile/chat UI obscure boundaries.
 
   **Sources:** [client services][client-services], [repositories][repositories], [models][models], [UI types][ui-types], [Functions][functions], [Firebase config][firebase-config].
@@ -560,6 +564,10 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Document/organize presentation → application commands/hooks → domain contracts → persistence adapters, with a separate privileged server boundary. Centralize booking state transitions and shared validation; use typed converters/runtime schema validation at I/O boundaries and explicit errors. Extract shared profile/formatting/control code where it removes real duplication; remove unused mocks/reference implementations safely.
 
   **Done when:** Business rules can be unit-tested without React/Firebase UI, malformed stored data is handled at boundaries, screens do not invent permission/state logic, and no client path is mistaken for an authorization boundary. Refactor in tested slices rather than an unbounded rewrite.
+
+  **Progress — 2026-11-07:** The role-aware booking-transition contract slice is implemented on `fix/booking-transition-policy`. A pure client domain module replaces the service's general transition map/partial role checks; the transaction validates the current record before staging a status/audit write. Actual-service unit tests and all 108 requester/provider/outsider status-pair cases against Firestore emulator rules pass, alongside the full authorization/migration suite, TypeScript, and focused lint. This does not change permissions or rules and needs no deployment/migration/EAS build. Broader E01 work remains open. See [policy and verification](booking-transition-policy.md).
+
+  **Update — 2026-11-23:** Resolved against current `develop` while keeping booking-lifecycle, search, and booking-sync CI checks. The complete role/status matrix, actual-service writes, Auth/Firestore authorization/migration suite, TypeScript, and zero-error lint pass. Installed iOS read-only smoke verified pending versus completed requester action surfaces and the full completed timeline; native two-account status mutations were not repeated because this slice changes only client prevalidation, and emulator tests exercise both service and rules. E01 remains open for broader architecture/schema work.
 
 ### E02 · P2 · Bound reads and make indexes reproducible
 
