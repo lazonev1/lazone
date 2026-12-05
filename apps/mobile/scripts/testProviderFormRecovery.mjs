@@ -82,6 +82,11 @@ let tree = stepHarness.render(Step, stepProps);
 find(tree, 'TextBox').props.onChangeText('A durable draft service');
 tree = stepHarness.render(Step, stepProps);
 assert.equal(draft.services[0].name, 'A durable draft service');
+find(tree, 'PortfolioImagePicker').props.onChange([{ id: 'photo-1', image: 'file:///local-draft.jpg', caption: 'Draft photo' }]);
+find(tree, 'CertificationUploader').props.onChange([{ id: 'cert-1', name: 'Draft certificate', issuer: 'Local fixture', date: '12/2026' }]);
+tree = stepHarness.render(Step, stepProps);
+assert.equal(draft.portfolio[0].caption, 'Draft photo');
+assert.equal(draft.certifications[0].name, 'Draft certificate');
 assert.equal(ids, 1, 'rerenders must not reserve new service IDs');
 stepHarness.unmount();
 const restoredHarness = harness();
@@ -95,6 +100,8 @@ const { default: RestoredStep } = load('../components/provider/ServiceDetailsSte
 });
 tree = restoredHarness.render(RestoredStep, { ...stepProps, initialData: draft });
 assert.equal(find(tree, 'TextBox').props.value, 'A durable draft service');
+assert.equal(find(tree, 'PortfolioImagePicker').props.images[0].caption, 'Draft photo');
+assert.equal(find(tree, 'CertificationUploader').props.certificates[0].name, 'Draft certificate');
 assert.equal(ids, 1);
 
 const routeHarness = harness();
