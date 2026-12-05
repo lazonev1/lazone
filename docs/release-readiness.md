@@ -140,6 +140,8 @@ S01's implementation, migration, deployment, regression coverage, and production
 
 ### S09 · P0 · Dependency advisories — complete
 
+  **Audit refresh — 2026-12-04 (PR #103):** New advisories caused the CI production-audit gate to fail (2 critical/12 high). Narrow patched overrides for cross-spawn, minimatch 11, websocket-driver and both ws lines reduce the current report to 0 critical/0 high/16 moderate/3 low without exceptions or gate changes. Frozen install, actual-consumer WebSocket/spawn/glob compatibility under Node 22, booking/selector/search/sync checks, TypeScript, lint and full rules/migration regressions pass. Remaining lower-severity findings need continuing triage; historical S09 completion is not a current zero-vulnerability claim. See [current dependency evidence](dependency-security-remediation.md).
+
 - [x] Upgrade the supported runtime coherently to Expo 57, React Native 0.86, React 19.2, Firebase JS 13, RNFirebase 26, Firebase Admin 14, Functions 7, and Node 22.
 - [x] Replace deprecated audio and namespaced Firebase APIs, align the Android SDK/Kotlin toolchain, and make remote native build inputs reproducible.
 - [x] Reduce the production audit from 149 findings (4 critical) to 0 critical, 0 high, 4 moderate, and 0 low after reconciling current `develop`. Record the remaining moderate tooling paths, review them by 2026-11-17, and enforce exact-ID high-severity checks in PR and weekly CI.
@@ -209,6 +211,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Storage emulator tests deny cross-user, oversized, wrong-type, and private reads; real-device uploads persist across restart and another account sees only intended public assets. Deployment targets the verified bucket and source rules.
 
+  **Progress — 2026-12-04:** Integrated current develop on `fix/storage-rules-foundation`, retaining all CI gates. Public-image policy covers owner mutations, nonempty JPEG/PNG/WebP ≤5 MiB, public gets without listing, legacy deletion, and closed review/private/unknown writes. Auth/Storage emulator boundary/ownership tests pass. A temporary native iOS diagnostic with the real SDK verified owner upload, guest byte read, image rendering, denied guest/other-owner/SVG/empty/private/list operations, and owner deletion against isolated demo services. Temporary test code/adapters were removed. An initial diagnostic client exit is recorded; native large-file memory stress is not signed off. Live bucket targeting/inventory/token review remain unresolved; **no live Storage deployment or bucket configuration change** occurred. Full durable-media/private-evidence/Android/rollout criteria remain open. See [policy, tests, native evidence, and deployment gates](storage-security-foundation.md).
+
 ### S08 · P1 · Add abuse prevention, reporting, and operational enforcement
 
 - [ ] **Problem:** There is no complete block/report/moderation/dispute path or server-side booking/message abuse control. Account creation alone should not permit unlimited spam, uploads, or review abuse.
@@ -243,6 +247,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Double tap, slow response, app backgrounding, network loss before/after commit, stale service, invalid amount, and retry produce at most one booking with accurate feedback. Valid users can enter and submit all required information without extra entrance friction.
 
+  **Progress — 2026-11-07:** Implemented on `fix/idempotent-booking-creation`. One stable request ID now survives retries, a Firestore transaction returns an already-committed request instead of creating another, and submission revalidates the current public provider/service. Rapid double taps are synchronously blocked; bounded shared validation remains in the form/service/rules; recoverable failures keep the draft and provide safe localized retry guidance. Rules bind the request ID to the booking document ID. TypeScript, focused ESLint, and the complete Auth/Firestore emulator suite pass, including an idempotent retry that cannot overwrite the original. See [the before/after flow and rollout guide](idempotent-booking-creation.md). Keep B01 open until the PR is merged, compatible rules are deployed, and a two-account native booking retry is verified.
+
 ### B02 · P1 · Load editable bookings from the authoritative record — complete
 
 - [x] **Resolved:** Booking editing now routes by ID, reloads the authorized current record, and cannot overwrite terms after provider acceptance.
@@ -264,6 +270,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Use scoped realtime subscriptions or an equally reliable invalidation strategy, cancel stale work on identity/ID changes, distinguish initial load from refresh, and reconcile mutations per booking. Keep previously loaded data visible with an explicit stale/retry state when appropriate.
 
   **Done when:** Two active accounts see accept/start/submit/changes/confirm/cancel reflected without reopening screens; logout/account switching cannot flash another user's records; racing mutations do not roll back unrelated actions.
+
+  **Progress — 2026-11-23:** Resolved against current develop while preserving retry-safe creation. TypeScript, hook/repository regressions, full lint (0 errors), Auth/Firestore rules, migration suites, and four persistent cross-account lifecycle listeners pass. Actual two-iPhone testing verified native booking creation, live accept/start/checklist/submit/changes/resubmit/confirm, complete timelines, provider totals, and cancellation without reopening the other participant's details. Resumed iOS checks also passed unsaved edit retention during live updates, permission-loss clearing and Retry recovery on details/requester list/provider dashboard, and logout/account switching in both directions. Temporary test configuration and local fault injection were removed/restored; shared rules/data were not changed. The owner accepted iOS as this PR's verification scope; Android release verification is delegated to the coworker who normally performs it. B03 remains unchecked only until that release check is recorded, not as a blocker to this PR. No Firestore deployment, migration, or EAS rebuild is required. See [flow and verification](realtime-booking-sync.md).
 
 ### B04 · P1 · Make checklist interaction stable and explain its role once
 
@@ -361,6 +369,10 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Back/forward, reload, a failed role update, interrupted save, and failed profile fetch do not erase work or downgrade a provider. Provider and requester capabilities work immediately on successful enrollment.
 
+  **Progress — 2026-12-04:** Integrated current develop into `fix/provider-form-recovery`, retaining all test gates. Session drafts survive Back/forward and failed saves, with account scoping, duplicate-save/late-session guards, owner checks, and edit-load Retry. Actual iOS walkthrough passed new-provider registration, service draft recovery after an intentionally rejected local save, successful retry/publication/role promotion, prefilled editing, retained price changes, and failed-load Retry. Native testing found owner edits were blocked when listing authoritative services; added owner-only get/list access with security regression coverage while preserving non-owner draft restrictions. Persisted provider/service/account data were independently checked. Tests used isolated emulators; no live deployment/data changes. **After merge, deploy the updated Firestore rules.** No migration/EAS rebuild required. Reload/disk recovery, discard confirmation, enrollment idempotency, broader keyboard/screen-reader/Android verification, and P01/S07 media persistence remain open. See [recovery flow and evidence](provider-form-recovery.md).
+
+  **Rollout — 2026-12-04:** After PR #107 merged, deployed only `firestore:rules` from merged develop `c5a46e7` to `lazonev1-5da5a` with Firebase CLI 15.5.1. Compilation and release both succeeded. No Functions, Storage rules, migrations, or live document writes were performed. An additional independent readback using the gcloud identity returned 403; the authenticated Firebase deployment itself confirmed the release.
+
 ### P04 · P1 · Make business visibility a real privacy/product control
 
 - [ ] **Problem:** Business Visibility currently changes local state while stating that the business is hidden. It does not persist or affect discovery/bookability.
@@ -390,6 +402,10 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Define “from”/maximum price semantics using service data, implement each displayed filter, distinguish unknown distance, decouple remote work from local radius, and offer manual location browsing. Debounce/cancel stale searches, use localized category synonyms with stable IDs, and keep results while refreshing. Apply E02 for scalable queries.
 
   **Done when:** Known fixtures test price/radius/rating/category combinations in EN/FR, permissions denied, no coordinates, remote-only, and empty results. Stale requests cannot overwrite newer filters; result counts and price/location labels are truthful.
+
+  **Progress — 2026-11-07:** Implemented the search-correctness slice on `fix/trustworthy-provider-search`: service-based starting-price budgets, consistent slider defaults, precise radius/unknown-location handling, remote-only distance semantics, manual published-city browsing without GPS, EN/FR category aliases, explicit card metadata, and an identity-safe catalogue-backed hook that does not refetch per filter change. Automated filter/lifecycle fixtures, TypeScript, focused lint, and iOS/Android bundle exports pass. Native UI verification is pending because Simulator access times out; P06 intentionally remains unchecked. Initial catalogue loading still needs E02's indexed/bounded discovery work. No Firebase deployment, migration, or EAS rebuild is required. See [flow and verification](trustworthy-provider-search.md).
+
+  **Update — 2026-11-23:** Resolved against current `develop` while retaining its no-hidden-providers radius default and both search/booking CI suites. Search, booking-sync, TypeScript, full lint (0 errors), and the complete Auth/Firestore emulator suite pass. Installed iOS testing with existing Firestore providers verified known-name results, real/unknown starting-price labels, city and remote-only filters, Reset, Refresh, and provider navigation. Native slider dragging, denied-location, long-list scrolling, and Android remain to verify; P06 stays open. No rules or native dependency changed.
 
 ## Remaining work — identity, account, and trust
 
@@ -445,13 +461,15 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### M01 · P1 · Deliver reliable message history and sending
 
-- [ ] **Problem:** The live query exposes only the latest 50 messages; the screen has no older-history flow. Scroll/read effects depend on array length, which stops changing at the cap. A failed send can restore an old message over newer typing, and a post-write transformation failure can be presented as a failed send.
+- [x] **Problem:** The live query exposes only the latest 50 messages; the screen has no older-history flow. Scroll/read effects depend on array length, which stops changing at the cap. A failed send can restore an old message over newer typing, and a post-write transformation failure can be presented as a failed send.
 
   **Sources:** [chat screen][chat-ui], [message hooks][message-hooks], [message mapping][message-repo], [conversation service][conversation-service].
 
   **Required:** Implement cursor-based older history with a virtualized list and stable anchoring; use message identity rather than count for updates. Add pending/sent/failed state with idempotent retry and draft protection; do not force-scroll someone reading older messages. Show a new-message affordance and preserve position when loading history.
 
   **Done when:** A conversation exceeding 100 messages remains fully readable; reconnect/duplicate delivery/order changes reconcile; failed retry does not duplicate messages or lose a newer draft; reading older history is not interrupted.
+
+  **Completed — 2026-11-07:** The chat now combines a realtime latest page with cursor-loaded history in a virtualized, position-preserving list. Stable message IDs reconcile live, historical, and optimistic entries; transactional sends atomically update the message and conversation summary, while retries reuse the same ID. Pending/failed states, explicit retry, draft protection, and a new-message affordance prevent silent loss, duplication, and forced scrolling. EN/FR accessibility labels and 44-point composer targets are included. TypeScript, focused lint, Android bundling, the full Firebase emulator suite (including more than 100 cursor-paged messages and same-ID retry), and an iPhone live send/reload/no-duplicate check passed. No migration, rules deployment, or EAS rebuild is required. See [flow and verification](reliable-message-history.md).
 
 ### M02 · P1 · Correct realtime chat metadata and error recovery
 
@@ -497,6 +515,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Requester/provider status treatments match, all supported themes are readable, controls share consistent states, and audited text/control combinations pass the chosen accessibility thresholds. Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/) as the contrast/focus baseline, not color alone to communicate state.
 
+  **Progress — 2026-12-04:** Integrated current develop on `fix/accessible-shared-buttons`, retaining every CI test gate. Shared primary/secondary/success/disabled pairs pass 7.11/8.05/5.40/6.15:1 contrast, with 48-unit minimum targets, wrapping/system-font labels, named button roles/states, and guarded loading. Actual iOS testing passed requester login-prompt navigation, profile-to-booking creation, disabled submission state, success/details/edit/cancel navigation, and provider acceptance with persisted-status verification. Live large-text changes exposed label clipping; fixed by remeasuring button content when font scale changes while keeping the accessible target mounted. Retested six text-size increases and restoration in the simulator. Disposable isolated emulators only; temporary adapters removed. Component tests, TypeScript, and lint pass. Wider themes/layout and VoiceOver/TalkBack/Android runtime checks remain open. No deployment/migration/EAS rebuild is required. See [button scope and verification](accessible-shared-buttons.md).
+
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
@@ -506,6 +526,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Adopt a comfortable touch-target standard (44 pt iOS / 48 dp Android design targets), accessible names/roles/selected/disabled states, logical reading/focus order, labeled fields/errors, modal focus management, and announcements for significant state changes. Support large text, reduced motion, and alternatives to color-only meaning. Keep long errors persistent and actionable instead of truncating them in a disappearing toast.
 
   **Done when:** VoiceOver/TalkBack users can sign in, register, book, message, confirm, and review independently; large text does not hide actions. Validate on actual devices using [Apple accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility) and platform accessibility tooling.
+
+  **Native finding — 2026-12-04:** PR #105 fixed live Dynamic Type clipping inside the shared button. Separate surrounding headings/body text on booking/success screens can retain stale measurements after a live text-size change until the screen reopens, and extreme sizes make side-by-side action labels awkward. Add reactive typography measurement and responsive action stacking under U02/U03; do not treat button contrast/role checks as whole-screen accessibility completion.
 
 ### U03 · P1 · Prove keyboard, scrolling, and responsive layouts
 
@@ -517,6 +539,10 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** On small iPhone and Android screens, users can edit the second/last checklist item, dismiss numeric keyboards, select the last category, and reach primary actions without erratic scroll, clipped text, or accidental navigation. Add recorded regression cases for these previously reported problems.
 
+  **Progress — 2026-11-07:** The shared booking-service/provider-category selector slice is implemented on `fix/accessible-scrollable-selectors`: bounded virtualized options, safe-area/reactive sizing, flexible labels, 48-unit targets, localized EN/FR copy, explicit accessibility states, and close/back/escape/focus callbacks. Actual-component structural/handler tests cover 200 options and last-option selection and run in CI; TypeScript/focused lint pass. Native scrolling/screen-reader sign-off remains pending because Simulator control times out. The broader U03 keyboard/layout work remains open. See [selector flow and verification](scrollable-selectors.md).
+
+  **Update — 2026-11-23:** Resolved against current `develop`, preserving selector, search, and booking CI checks. Selector, search, booking-sync, TypeScript, zero-error lint, and the full Auth/Firestore emulator suite pass. Installed iOS testing verified booking service selection/prefill and last-category selection, checked state, close, and draft preservation without writing live data. Long-list touch scrolling and small-screen/screen-reader checks remain unverified; U03/U02 stay open. See [native evidence and remaining checks](scrollable-selectors.md).
+
 ### U04 · P1 · Complete localization, not just translation resources
 
 - [ ] **Problem:** EN/FR keys match, but hardcoded strings remain in shared controls, service errors, fallback labels, dates/typing/read previews, and server notifications. Resource copy still describes provider completion in places that now require requester confirmation. Saved language loads asynchronously, and some formatting follows device locale or forced French rather than the selected language.
@@ -526,6 +552,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Inventory every visible string, permission prompt, error, email/push message, date/time/currency/plural and search category. Use stable stored IDs, localized presentation, correct currency units, and locale-aware formatting. Initialize persisted language without a misleading startup flash and review terminology with a fluent speaker; do not translate user-entered content silently.
 
   **Done when:** Fresh install, restart, runtime switch, notification entry, form errors, and all core flows remain consistently EN or FR. Add key/interpolation checks to CI and native runtime tests for `ExpoLocalization`; key parity alone is not sufficient.
+
+  **Progress — 2026-12-04:** Integrated current develop into `fix/localization-date-contract`, preserving localization and existing regression gates. All 676 EN/FR leaf keys pass contract checks. Native iPhone 15 / iOS 17.5 testing passed requester sign-in, profile-to-chat creation, actual message sending, English/French switching, own-message previews, 12/24-hour clocks, today/yesterday/prior-year labels, fixture-driven French typing, and retained language/sign-in after relaunch. Fixed the phone-locale message-bubble clock found during testing; rechecked both languages. DST/invalid-date/plural cases remain automated coverage. Tests used disposable isolated emulators, not live data; temporary adapters were removed. Android runtime and the wider U04 inventory remain open. No deployment/migration/EAS rebuild is required. See [scope and verification](localization-date-contract.md).
 
 ### U05 · P1 · Use honest loading, empty, error, and success states everywhere
 
@@ -541,6 +569,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### E01 · P1 · Clarify architecture and enforce domain contracts
 
+  **Update — 2026-12-04 (PR #103):** Resolved against develop while preserving both selector and booking-lifecycle CI checks. Native iPhone 15/iOS 17.5 testing now covers requester form submission, provider accept/start/submit, requester changes with feedback, provider resubmission, requester-only completion, and a complete seven-entry timeline; separate seeded pending fixtures cover requester cancellation and provider decline through the actual UI. Persisted status/actor/audit events were verified in local emulators. Policy, selector, search, booking-sync, TypeScript, focused lint, and the full Firestore/migration suite pass, including all 108 role/status cases. Temporary test adapters were removed; no live rules/data or native build changed. This clears the transition-policy slice's native iOS gate, not the wider E01 or Android/accessibility release gates. See [detailed scope/evidence](booking-transition-policy.md).
+
 - [ ] **Problem:** Files under `backend/main/src/services` are imported into the mobile app and use the client Firebase SDK; they are **not a trusted backend**. Repositories both access Firestore and map views; parallel domain/UI types, `any`, casts, duplicate Firebase configuration, and duplicated profile/chat UI obscure boundaries.
 
   **Sources:** [client services][client-services], [repositories][repositories], [models][models], [UI types][ui-types], [Functions][functions], [Firebase config][firebase-config].
@@ -548,6 +578,10 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Document/organize presentation → application commands/hooks → domain contracts → persistence adapters, with a separate privileged server boundary. Centralize booking state transitions and shared validation; use typed converters/runtime schema validation at I/O boundaries and explicit errors. Extract shared profile/formatting/control code where it removes real duplication; remove unused mocks/reference implementations safely.
 
   **Done when:** Business rules can be unit-tested without React/Firebase UI, malformed stored data is handled at boundaries, screens do not invent permission/state logic, and no client path is mistaken for an authorization boundary. Refactor in tested slices rather than an unbounded rewrite.
+
+  **Progress — 2026-11-07:** The role-aware booking-transition contract slice is implemented on `fix/booking-transition-policy`. A pure client domain module replaces the service's general transition map/partial role checks; the transaction validates the current record before staging a status/audit write. Actual-service unit tests and all 108 requester/provider/outsider status-pair cases against Firestore emulator rules pass, alongside the full authorization/migration suite, TypeScript, and focused lint. This does not change permissions or rules and needs no deployment/migration/EAS build. Broader E01 work remains open. See [policy and verification](booking-transition-policy.md).
+
+  **Update — 2026-11-23:** Resolved against current `develop` while keeping booking-lifecycle, search, and booking-sync CI checks. The complete role/status matrix, actual-service writes, Auth/Firestore authorization/migration suite, TypeScript, and zero-error lint pass. Installed iOS read-only smoke verified pending versus completed requester action surfaces and the full completed timeline; native two-account status mutations were not repeated because this slice changes only client prevalidation, and emulator tests exercise both service and rules. E01 remains open for broader architecture/schema work.
 
 ### E02 · P2 · Bound reads and make indexes reproducible
 
