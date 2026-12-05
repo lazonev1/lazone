@@ -35,6 +35,7 @@ jobs:
       - run: pnpm --filter ./apps/mobile test:localization
       - run: pnpm --filter ./apps/mobile test:booking-lifecycle
       - run: pnpm --filter ./apps/mobile test:selectors
+      - run: pnpm --filter ./apps/mobile test:sheets
       - run: pnpm --filter ./apps/mobile test:search
       - run: pnpm --filter ./apps/mobile test:booking-sync
       - run: pnpm --filter ./apps/mobile test:rules:emulator
