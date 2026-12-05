@@ -1,5 +1,15 @@
 # Dependency security remediation
 
+## Audit refresh — December 4, 2026 (PR #103)
+
+New upstream advisories made the previously recorded audit baseline stale. The PR security gate correctly failed with **2 critical, 12 high, 18 moderate, 3 low** findings; this was not a booking-policy test failure. The historical evidence below is not today's vulnerability count.
+
+Narrow overrides and the frozen lockfile now resolve `cross-spawn` 7.1.1, `minimatch` 11.0.10, `websocket-driver` 0.8.3, and `ws` 7.5.14/8.23.0. Final `pnpm audit:prod`: **0 critical, 0 high, 16 moderate, 3 low**. The gate and empty high-advisory allowlist are unchanged. Remaining glob/minimatch, node-forge, XML-parser and minifier findings still require tracked triage; this is not a zero-vulnerability or public-release security sign-off.
+
+`websocket-driver` crosses a 0.x minor line: its [upstream changelog](https://github.com/faye/websocket-driver-node/blob/main/CHANGELOG.md) disables obsolete draft protocols by default in 0.8 while preserving the RFC 6455 path used by Firebase. A new CI compatibility test resolves packages through their actual Firebase/Expo/React Native consumers, checks patched versions, validates spawn argument preservation and glob matching, and exchanges Unicode text, binary data, ping/pong and a normal close between Firebase's Faye client and both ws release lines. This test passes under Node 22. It is not a native Windows exploit test or an exhaustive WebSocket fuzzer.
+
+Verification: frozen-lockfile install, exact production-audit gate, dependency compatibility, booking lifecycle, selectors, search, booking sync, TypeScript, zero-error mobile lint, and the full authenticated Firestore/migration suite pass. No native module versions, deployed rules/data, or cloud Functions source changed. The native booking journey recorded in the policy guide predates this dependency-only refresh; the compatibility/regression checks above are the post-refresh evidence.
+
 Date: **2026-10-22**
 Work item: **S09**
 Branch: **`fix/dependency-security`**
