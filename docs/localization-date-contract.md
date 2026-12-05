@@ -16,8 +16,11 @@ EN + FR JSON → CI contract check → missing keys/placeholders fail the PR
 
 ## Evidence and scope
 
-- 638 keys per language pass parity/interpolation/runtime checks.
+- 676 keys per language pass parity/interpolation/runtime checks after integrating current develop.
 - Actual date helper and presentation-adapter tests pass; TypeScript passes. The adapter retains one existing lazy-native-import lint warning.
 - iOS and Android production JavaScript bundle exports pass; these are not native UX verification.
-- This does not finish all U04/E04 work: app-start language initialization, remaining hardcoded UI/server copy, full locale formatting, and iOS/Android runtime language-switch checks remain open. Native verification is not claimed while Simulator control times out.
+- **Native iOS verification — 2026-12-04:** Passed on iPhone 15 / iOS 17.5 with the existing development build. Signed into a disposable local requester, opened the provider profile, created a conversation, and sent a message through the native composer. Switched English → French → English in Preferences: own-message previews changed `You:` ↔ `Vous :`, list timestamps changed 12-hour ↔ 24-hour, and conversation labels changed `Today`/`Yesterday` ↔ `Aujourd'hui`/`Hier`. Prior-year dates displayed `June 1, 2025` ↔ `1 juin 2025`; user-written text stayed unchanged. Verified French `Écrit…` from an emulator typing fixture. Fully terminated/relaunched the app and verified retained sign-in, language, and conversation preview.
+- Native testing exposed a remaining phone-locale clock inside message bubbles. Bubbles now share the app-selected clock formatter with today's list previews; older messages retain clock-only formatting. Rechecked both languages in the simulator and added invalid-date/prior-year clock tests.
+- The sent message came from the real native UI; historical messages and typing status were explicitly seeded local fixtures, not separate-device typing tests. Auth, Firestore, and Storage used an isolated `demo-lazone-mobile` emulator project; remote notifications were disabled. Temporary test adapters were removed afterwards. No live data or deployed rules were modified.
+- This does not finish all U04/E04 work: app-start language initialization, remaining hardcoded UI/server copy, full locale formatting, Android runtime verification, and wider journey automation remain open.
 - No rules, schema, database migration, Firebase deployment, native dependency, or EAS rebuild changes are needed.
