@@ -541,6 +541,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Fresh install, restart, runtime switch, notification entry, form errors, and all core flows remain consistently EN or FR. Add key/interpolation checks to CI and native runtime tests for `ExpoLocalization`; key parity alone is not sufficient.
 
+  **Progress — 2026-12-04:** Integrated current develop into `fix/localization-date-contract`, preserving localization and existing regression gates. All 676 EN/FR leaf keys pass contract checks. Native iPhone 15 / iOS 17.5 testing passed requester sign-in, profile-to-chat creation, actual message sending, English/French switching, own-message previews, 12/24-hour clocks, today/yesterday/prior-year labels, fixture-driven French typing, and retained language/sign-in after relaunch. Fixed the phone-locale message-bubble clock found during testing; rechecked both languages. DST/invalid-date/plural cases remain automated coverage. Tests used disposable isolated emulators, not live data; temporary adapters were removed. Android runtime and the wider U04 inventory remain open. No deployment/migration/EAS rebuild is required. See [scope and verification](localization-date-contract.md).
+
 ### U05 · P1 · Use honest loading, empty, error, and success states everywhere
 
 - [ ] **Problem:** Several fetch failures render “no results,” unavailable profiles, or empty conversations. Saved-provider failures can be silently filtered out. Some visible actions are no-ops, and edits/selection can claim success before persistence.
