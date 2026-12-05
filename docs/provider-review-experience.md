@@ -89,8 +89,21 @@ Passed through native UI:
   edited provider response with matching totals. No edit/delete/respond controls
   were exposed; voting prompted sign-in.
 
-Requester-only deletion confirmation was reached; confirmation is pending user
-approval to remove the disposable review. Native Android/screen-reader coverage,
+**Deletion follow-up — 2026-12-05:** With approval, deleted the same disposable
+review through the native author-only confirmation. The review disappeared, the
+profile/list count fell from two to one, and the average changed from 3.0 to 2.0.
+Reopening the completed booking still showed Already Reviewed, not a new form.
+Independent emulator readback confirmed the review document was absent, its
+immutable booking claim remained, and the other two-star review/helpful vote were
+unchanged. Temporary adapters were removed and test services stopped. No live
+data was modified. This closes the pending native deletion acceptance check.
+
+Two nonblocking presentation follow-ups were observed: the profile header renders
+the singular count as `1 Reviews`, and an already-mounted Home discovery card can
+retain its old aggregate until refresh. These remain broader U04/P06/S10 work;
+the canonical profile/full-review summaries updated immediately after deletion.
+
+Native Android/screen-reader coverage,
 direct single-review navigation, and scalable pagination remain open. Automated
 tests separately cover write acknowledgement despite derived-summary failures,
 reply draft recovery, duplicate taps, and load retry versus false-empty states.
