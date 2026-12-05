@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:booking-lifecycle": "node scripts/testBookingLifecycle.mjs",
+    "test:selectors": "node scripts/testSelectList.mjs",
     "test:search": "node scripts/testProviderSearch.mjs",
     "test:booking-sync": "node scripts/testBookingSync.mjs",
     "test:rules": "node scripts/testFirestoreRules.mjs && node backend/main/src/functions/scripts/test-provider-service-migration.js && node backend/main/src/functions/scripts/test-review-integrity-migration.js",
