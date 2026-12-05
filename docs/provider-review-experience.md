@@ -62,3 +62,35 @@ locking after simulator coordinate/multiline control failures.
 Still pending: native navigation retest, provider reply/edit, multiline comment
 recovery, requester deletion, guest visibility, and Android. Keep the PR in draft
 until these acceptance checks are verified; automated tests do not replace them.
+
+## Native follow-up — 2026-12-04
+
+Resolved against current develop while preserving all existing CI suites and the
+latest remote navigation fix. Tested the actual app on iPhone 15 / iOS 17.5 using
+disposable local `demo-lazone-mobile` accounts/data. Completed bookings and one
+older two-star review were seeded fixtures; this is not a native booking-lifecycle
+test. No live rules, data, Storage deployment, or EAS build changed.
+
+Passed through native UI:
+
+- Requester: completed booking → five-star multiline review; deliberately rejected
+  local save retained the exact rating/comment; restored local rules → successful
+  retry. Repeat submission showed Already Reviewed and a provider-reviews link.
+- Back to Booking returned to the existing details route; one more Back returned
+  to My Bookings, not another details page.
+- Low/high sorting visibly changed review order. A vote on another requester's
+  review persisted; self-voting was disabled. Editing the author's rating/comment
+  from five to four stars changed the list average from 3.5 to 3.0.
+- Provider: Business → Reviews loaded the right list. Posted and edited the one
+  public response. Readback confirmed exactly one reply and a server response
+  timestamp. Provider voting was disabled. Owner preview showed 3.0 / two reviews,
+  matching the full list.
+- Guest: public profile/full list showed requester names, comments, ratings, and
+  edited provider response with matching totals. No edit/delete/respond controls
+  were exposed; voting prompted sign-in.
+
+Requester-only deletion confirmation was reached; confirmation is pending user
+approval to remove the disposable review. Native Android/screen-reader coverage,
+direct single-review navigation, and scalable pagination remain open. Automated
+tests separately cover write acknowledgement despite derived-summary failures,
+reply draft recovery, duplicate taps, and load retry versus false-empty states.
