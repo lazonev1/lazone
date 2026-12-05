@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle, TextStyle, ActivityIndicator, View } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet, StyleProp, ViewStyle, TextStyle, ActivityIndicator, View, useWindowDimensions } from 'react-native';
 import { buttonColors, buttonMinimumTarget } from './buttonTokens';
 
 type ButtonSize = 'small' | 'medium' | 'large';
@@ -31,6 +31,7 @@ export default function Button({
   style,
   textStyle
 }: Props) {
+  const { fontScale } = useWindowDimensions();
   const inactive = disabled || loading;
   const colors = inactive ? buttonColors.disabled : buttonColors[variant];
   return (
@@ -50,7 +51,9 @@ export default function Button({
         inactive && { backgroundColor: colors.background },
       ]}
     >
-      <View style={styles.content} pointerEvents="none">
+      {/* Remeasure native text when Dynamic Type changes while this screen is open.
+          Keep the accessible touch target mounted so its focus stays stable. */}
+      <View key={fontScale} style={styles.content} pointerEvents="none">
         {loading && <ActivityIndicator color={colors.foreground} accessible={false} />}
         <Text style={[styles.text, { color: colors.foreground }, textStyle,
           inactive && { color: colors.foreground }]}>{label}</Text>

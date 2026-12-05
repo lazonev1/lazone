@@ -34,11 +34,13 @@ for (const [variant, colors] of Object.entries(tokens.buttonColors)) {
   ratios[variant] = ratio.toFixed(2);
 }
 assert.ok(tokens.buttonMinimumTarget >= 48);
+let fontScale = 1;
 const { default: Button } = load('Button.tsx', {
   './buttonTokens': tokens,
   'react-native': {
     Text: 'Text', TouchableOpacity: 'TouchableOpacity', View: 'View', ActivityIndicator: 'ActivityIndicator',
     StyleSheet: { create: value => value },
+    useWindowDimensions: () => ({ width: 390, height: 844, scale: 3, fontScale }),
   },
 });
 const flatten = styles => Object.assign({}, ...[styles].flat(Infinity).filter(Boolean));
@@ -75,4 +77,9 @@ const custom = Button({ label: 'Save', accessibilityLabel: 'Save profile', acces
 assert.equal(custom.props.accessibilityLabel, 'Save profile');
 assert.equal(custom.props.accessibilityHint, 'Stores your edits');
 assert.equal(custom.props.testID, 'save-profile');
+fontScale = 2;
+const enlarged = Button({ label: 'A long translated action that wraps', onPress() {} });
+const content = elements(enlarged).find(element => element.type === 'View');
+assert.equal(content.key, '2', 'remeasure label content after a live font-scale change');
+assert.equal(enlarged.key, null, 'preserve the accessible touch target during text-size changes');
 console.log(`Shared button checks passed: contrast ${JSON.stringify(ratios)}, all variant/size targets, wrapping/system font, accessible names/states, disabled/loading guard, and custom props.`);
