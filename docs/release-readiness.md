@@ -561,6 +561,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U05 · P1 · Use honest loading, empty, error, and success states everywhere
 
+  **Progress — 2026-12-05:** [Saved Providers recovery](saved-provider-recovery.md) is integrated with current develop, preserving search metadata and every CI gate. Native iOS testing passed requester save-two/open-card/remove, failed-removal card retention, failed-refresh stale cards/Retry, recovery, full app-restart persistence, and provider-account save/remove/isolation. Independent local readback confirmed one remaining requester bookmark and an empty provider list. Deliberate faults used local emulator authorization failures; actual packet-loss/offline behavior is not claimed tested. Temporary adapters removed and local services stopped; no live data/rules/build changes. Missing-vs-failed records and asynchronous races remain automated regression coverage. Android/screen-reader and the rest of U05 remain open. No deployment/migration/new build required.
+
 - [ ] **Problem:** Several fetch failures render “no results,” unavailable profiles, or empty conversations. Saved-provider failures can be silently filtered out. Some visible actions are no-ops, and edits/selection can claim success before persistence.
 
   **Sources:** [provider hooks][provider-hooks], [booking hooks][booking-hooks], [message mapping][message-repo], [bookmark mapping][bookmark-repo], [account editor][account-editor], [certification picker][cert-picker].

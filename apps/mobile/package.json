@@ -9,6 +9,7 @@
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:saved-providers": "node scripts/testSavedProviders.mjs",
     "test:review-experience": "node scripts/testReviewExperience.mjs",
     "test:storage": "node scripts/testStorageRules.mjs",
     "test:storage:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-storage-rules --only auth,storage \"pnpm test:storage\"",
