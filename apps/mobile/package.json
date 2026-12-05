@@ -9,6 +9,7 @@
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:buttons": "node scripts/testSharedButtons.mjs",
     "test:localization": "node scripts/testLocalization.mjs",
     "test:booking-lifecycle": "node scripts/testBookingLifecycle.mjs",
     "test:selectors": "node scripts/testSelectList.mjs",

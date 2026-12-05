@@ -507,6 +507,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Done when:** Requester/provider status treatments match, all supported themes are readable, controls share consistent states, and audited text/control combinations pass the chosen accessibility thresholds. Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/) as the contrast/focus baseline, not color alone to communicate state.
 
+  **Progress — 2026-12-04:** Integrated current develop on `fix/accessible-shared-buttons`, retaining every CI test gate. Shared primary/secondary/success/disabled pairs pass 7.11/8.05/5.40/6.15:1 contrast, with 48-unit minimum targets, wrapping/system-font labels, named button roles/states, and guarded loading. Actual iOS testing passed requester login-prompt navigation, profile-to-booking creation, disabled submission state, success/details/edit/cancel navigation, and provider acceptance with persisted-status verification. Live large-text changes exposed label clipping; fixed by remeasuring button content when font scale changes while keeping the accessible target mounted. Retested six text-size increases and restoration in the simulator. Disposable isolated emulators only; temporary adapters removed. Component tests, TypeScript, and lint pass. Wider themes/layout and VoiceOver/TalkBack/Android runtime checks remain open. No deployment/migration/EAS rebuild is required. See [button scope and verification](accessible-shared-buttons.md).
+
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
@@ -516,6 +518,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Adopt a comfortable touch-target standard (44 pt iOS / 48 dp Android design targets), accessible names/roles/selected/disabled states, logical reading/focus order, labeled fields/errors, modal focus management, and announcements for significant state changes. Support large text, reduced motion, and alternatives to color-only meaning. Keep long errors persistent and actionable instead of truncating them in a disappearing toast.
 
   **Done when:** VoiceOver/TalkBack users can sign in, register, book, message, confirm, and review independently; large text does not hide actions. Validate on actual devices using [Apple accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility) and platform accessibility tooling.
+
+  **Native finding — 2026-12-04:** PR #105 fixed live Dynamic Type clipping inside the shared button. Separate surrounding headings/body text on booking/success screens can retain stale measurements after a live text-size change until the screen reopens, and extreme sizes make side-by-side action labels awkward. Add reactive typography measurement and responsive action stacking under U02/U03; do not treat button contrast/role checks as whole-screen accessibility completion.
 
 ### U03 · P1 · Prove keyboard, scrolling, and responsive layouts
 
