@@ -30,6 +30,7 @@ jobs:
       - run: pnpm test:dependency-security
       - run: pnpm --filter ./apps/mobile lint
       - run: pnpm --filter ./apps/mobile typecheck
+      - run: pnpm --filter ./apps/mobile test:review-experience
       - run: pnpm --filter ./apps/mobile test:provider-recovery
       - run: pnpm --filter ./apps/mobile test:buttons
       - run: pnpm --filter ./apps/mobile test:localization
