@@ -212,7 +212,6 @@ export default function BusinessScreen() {
             colorScheme={colorScheme}
           />
         </View>
-        <ThemedText style={styles.paymentNotice}>{t('business.paymentNotice')}</ThemedText>
 
         {/* ── Incoming Requests ──────────────────────────── */}
         <SectionHeader
@@ -598,7 +597,6 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
     },
     syncText: { flex: 1, color: '#9C2F22' },
     retryText: { color: '#0A58A5', fontWeight: '700' },
-    paymentNotice: { fontSize: 14, lineHeight: 20, marginBottom: 8 },
 
     // ── Activation (non-provider) ──
     activationContainer: {

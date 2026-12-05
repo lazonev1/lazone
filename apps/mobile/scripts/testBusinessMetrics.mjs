@@ -59,7 +59,15 @@ for (language of ['en', 'fr']) {
   let tree = exports.default();
   const visible = text(tree);
   assert.ok(visible.includes(copy.metrics.completedValue));
-  assert.ok(visible.includes(copy.paymentNotice));
+  assert.equal(copy.paymentNotice, undefined, 'the card title replaces the explanatory paragraph');
+  assert.ok(!/Payments are not tracked|LaZone ne suit pas les paiements/.test(visible));
+  const labelNode = elements(tree).find(node => node.type === 'Text' && node.props.children === copy.metrics.completedValue);
+  assert.equal(labelNode.props.style.fontSize, 13, 'preserve develop card-label typography');
+  assert.equal(labelNode.props.style.opacity, 0.6);
+  const valueNode = elements(tree).find(node => node.type === 'Text' && node.props.children === (4000).toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US') + ' CFA');
+  assert.equal(valueNode.props.type, 'defaultSemiBold');
+  assert.equal(valueNode.props.style.fontSize, 18, 'preserve develop metric-value typography');
+  assert.equal(valueNode.props.style.fontFamily, undefined);
   assert.ok(visible.includes(copy.completedBookings));
   assert.ok(visible.includes((4000).toLocaleString(language === 'fr' ? 'fr-FR' : 'en-US') + ' CFA'));
   assert.ok(!/\bEarnings\b|\bRevenus\b|Profile Views|Vues du profil|Avg Rating|Note moyenne/.test(visible));
