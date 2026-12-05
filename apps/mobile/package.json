@@ -9,6 +9,8 @@
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:storage": "node scripts/testStorageRules.mjs",
+    "test:storage:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-storage-rules --only auth,storage \"pnpm test:storage\"",
     "test:provider-recovery": "node scripts/testProviderFormRecovery.mjs",
     "test:buttons": "node scripts/testSharedButtons.mjs",
     "test:localization": "node scripts/testLocalization.mjs",
