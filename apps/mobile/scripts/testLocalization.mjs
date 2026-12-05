@@ -95,6 +95,9 @@ assert.equal(dates.conversationDateLabel(now.toISOString(), 'en', now).relative,
 assert.equal(dates.conversationDateLabel(new Date(2026, 5, 19, 23).toISOString(), 'en', now).relative, 'yesterday');
 assert.equal(dates.conversationDateLabel('invalid', 'fr', now).text, '');
 assert.equal(dates.formatConversationTime('invalid', 'en', now), '');
+assert.equal(dates.formatMessageClock('invalid', 'fr'), '');
+assert.equal(dates.formatMessageClock(new Date(2025, 5, 1, 14, 30).toISOString(), 'fr'), '14:30');
+assert.match(dates.formatMessageClock(new Date(2025, 5, 1, 14, 30).toISOString(), 'en'), /PM/);
 assert.match(dates.formatConversationTime(now.toISOString(), 'en', now), /PM/);
 assert.equal(dates.formatConversationTime(now.toISOString(), 'fr', now), '14:30');
 assert.match(dates.conversationDateLabel(new Date(2025, 5, 1).toISOString(), 'en', now).text, /2025/);

@@ -18,6 +18,7 @@ import { useConversationPeer, useMessages } from '@/hooks/useMessages';
 import { useAuth } from '@/contexts/auth';
 import * as messageRepository from '@/repositories/messageRepository';
 import { formatDateDivider } from '@/backend/main/src/utils/utils';
+import { formatMessageClock } from '@/utils/dateFormatting';
 import { useTranslation } from 'react-i18next';
 
 export default function ConversationScreen() {
@@ -41,7 +42,7 @@ export default function ConversationScreen() {
   const [showNewMessage, setShowNewMessage] = useState(false);
   const styles = createStyles(theme, colorScheme);
   const { height: screenHeight } = useWindowDimensions();
-  const { t } = useTranslation(['messages', 'common']);
+  const { t, i18n } = useTranslation(['messages', 'common']);
 
   const { user } = useAuth();
   const userId = user?.uid ?? '';
@@ -248,11 +249,10 @@ export default function ConversationScreen() {
     | { kind: 'message'; id: string; message: DisplayMessage; showAvatar: boolean };
 
   const displayMessages: DisplayMessage[] = messages.map(msg => {
-    const msgDate = new Date(msg.createdAt);
     return {
       id: msg._id,
       text: msg.text,
-      time: msgDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: formatMessageClock(msg.createdAt, i18n.language),
       isOutgoing: msg.senderId === userId,
       date: formatDateDivider(msg.createdAt),
       deliveryStatus: msg.deliveryStatus,
