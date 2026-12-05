@@ -140,6 +140,8 @@ S01's implementation, migration, deployment, regression coverage, and production
 
 ### S09 · P0 · Dependency advisories — complete
 
+  **Audit refresh — 2026-12-04 (PR #103):** New advisories caused the CI production-audit gate to fail (2 critical/12 high). Narrow patched overrides for cross-spawn, minimatch 11, websocket-driver and both ws lines reduce the current report to 0 critical/0 high/16 moderate/3 low without exceptions or gate changes. Frozen install, actual-consumer WebSocket/spawn/glob compatibility under Node 22, booking/selector/search/sync checks, TypeScript, lint and full rules/migration regressions pass. Remaining lower-severity findings need continuing triage; historical S09 completion is not a current zero-vulnerability claim. See [current dependency evidence](dependency-security-remediation.md).
+
 - [x] Upgrade the supported runtime coherently to Expo 57, React Native 0.86, React 19.2, Firebase JS 13, RNFirebase 26, Firebase Admin 14, Functions 7, and Node 22.
 - [x] Replace deprecated audio and namespaced Firebase APIs, align the Android SDK/Kotlin toolchain, and make remote native build inputs reproducible.
 - [x] Reduce the production audit from 149 findings (4 critical) to 0 critical, 0 high, 4 moderate, and 0 low after reconciling current `develop`. Record the remaining moderate tooling paths, review them by 2026-11-17, and enforce exact-ID high-severity checks in PR and weekly CI.
