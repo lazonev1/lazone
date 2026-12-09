@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, ActivityIndicator, Appearance, ScrollView } from 'react-native';
+import { View, StyleSheet, Alert, ActivityIndicator, Appearance } from 'react-native';
 import { BottomPopup } from './BottomPopup';
 import EditableField from './EditableField';
 import { Button } from '@lazone/ui';
@@ -75,7 +75,7 @@ export default function EditInfoPopup({ visible, onClose, initialData }: Props) 
 
 	return (
 		<BottomPopup visible={visible} onClose={onClose} title={t('info.editPopup.title')}>
-			<ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+			<View>
 					<EditableField
 						label={t('info.editPopup.firstName')}
 						value={firstName}
@@ -118,7 +118,7 @@ export default function EditInfoPopup({ visible, onClose, initialData }: Props) 
 							</View>
 						)}
 					</View>
-			</ScrollView>
+			</View>
 		</BottomPopup>
 	);
 }
