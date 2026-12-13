@@ -672,7 +672,7 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 - [ ] **Decision needed:** Offline/direct payment marketplace or in-app payments at launch? The current wallet is sample data, not a processor integration; setting a default is local state, add/manage actions are incomplete, and encryption/payment assurances are unsupported by a real transaction flow.
 
-  **Sources:** [wallet][wallet-ui], [payment card][payment-card], [business dashboard][business-ui], [account translations][account-copy].
+  **Sources:** [business dashboard][business-ui], [account translations][account-copy]. The sample wallet and payment card were removed (provider verification design, step 1).
 
   **If offline:** Explain when/how payment is agreed, remove fake wallet/payment-confirmation/paid-earnings promises, and label booking values as proposed/agreed service value. Support must still handle service disputes.
 
@@ -828,8 +828,6 @@ No backlog item beyond S01 and S02 is marked complete. Public release is not app
 [placeholder-ui]: ../apps/mobile/app/account/subscreens/placeholder.tsx
 [preferences-ui]: ../apps/mobile/app/account/subscreens/preferences.tsx
 [notification-ui]: ../apps/mobile/app/account/subscreens/notifications.tsx
-[wallet-ui]: ../apps/mobile/app/account/subscreens/wallet.tsx
-[payment-card]: ../apps/mobile/components/account/PaymentCard.tsx
 [referral-ui]: ../apps/mobile/components/account/ReferralComponent.tsx
 [registration-ui]: ../apps/mobile/app/provider/registration.tsx
 [provider-ui]: ../apps/mobile/app/provider/[id].tsx
