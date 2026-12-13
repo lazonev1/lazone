@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import CountryPicker, { CountryCode } from 'react-native-country-picker-modal';
 import type { PhoneAuthCredential } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,8 @@ type Props = {
   tone?: FormTone;
   /** Redeems the credential. Throw to show a mapped error and keep the form. */
   onVerified: (credential: PhoneAuthCredential, e164PhoneNumber: string) => Promise<void>;
+  /** When set, Android back steps from the code to the number, then calls this. */
+  onBack?: () => void;
 };
 
 const CODE_LENGTH = 6;
@@ -28,6 +30,7 @@ export default function PhoneVerificationForm({
   submitLabel,
   tone = 'dark',
   onVerified,
+  onBack,
 }: Props) {
   const { t } = useTranslation('auth');
   const palette = PALETTES[tone];
@@ -100,6 +103,19 @@ export default function PhoneVerificationForm({
   const errorMessage = inputError ?? (accessError ? t(`accessErrors.${accessError}`) : null);
   const sending = verification.phase === 'sending';
   const codeStep = verification.awaitingCode;
+  const changeNumber = () => { verification.reset(); setCode(''); setInputError(null); setRedeemError(null); };
+
+  // Owns Android back for the whole phone flow so one listener decides each press.
+  useEffect(() => {
+    if (!onBack) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (submitting) return true;
+      if (codeStep && !lockedPhoneNumber) changeNumber();
+      else onBack();
+      return true;
+    });
+    return () => subscription.remove();
+  });
 
   if (!codeStep) {
     return (
@@ -191,7 +207,7 @@ export default function PhoneVerificationForm({
             label={t('phone.changeNumber')}
             color={palette.link}
             disabled={submitting}
-            onPress={() => { verification.reset(); setCode(''); setInputError(null); setRedeemError(null); }}
+            onPress={changeNumber}
           />
         )}
       </View>

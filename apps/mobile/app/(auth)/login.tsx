@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   Image,
   StyleSheet,
@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Dimensions,
+  BackHandler,
 } from 'react-native';
 import Animated, {
   FadeInDown,
@@ -48,6 +49,16 @@ export default function LoginScreen() {
   const [showRecovery, setShowRecovery] = useState(false);
   const router = useRouter();
   const { login, signup, loginWithPhone } = useAuth();
+
+  // The phone form handles its own back presses; recovery has its own handler.
+  useEffect(() => {
+    if (method !== 'email' || showRecovery) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!isLoading) setMethod('choose');
+      return true;
+    });
+    return () => subscription.remove();
+  }, [method, showRecovery, isLoading]);
   const { t } = useTranslation(['auth', 'common']);
 
   // ── Signup-only state ──
@@ -168,6 +179,7 @@ export default function LoginScreen() {
               <PhoneVerificationForm
                 submitLabel={t('phone.verify')}
                 onVerified={(credential) => loginWithPhone(credential)}
+                onBack={() => setMethod('choose')}
               />
               <LinkButton label={t('entry.back')} color="#fcbd02" onPress={() => setMethod('choose')} />
             </View>
