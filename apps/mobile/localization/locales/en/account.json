@@ -2,17 +2,13 @@
   "title": "Account",
   "menu": {
     "savedBusinesses": "Saved Businesses",
-    "paymentMethods": "Payment Methods",
     "referFriend": "Refer a Friend",
     "preferences": "Preferences",
     "notificationSettings": "Notification Settings",
     "help": "Help & Support",
     "terms": "Terms and Policies",
     "settings": "Settings",
-    "support": "Support",
-    "managePayment": "Manage Payment Info",
-    "addPaymentMethod": "Add Payment Method",
-    "securityInfo": "Security Info"
+    "support": "Support"
   },
   "tab": {
     "loginTitle": "Welcome Back!",
@@ -83,10 +79,6 @@
       "title": "Appointment Reminders",
       "description": "Reminders before your scheduled appointments"
     },
-    "payments": {
-      "title": "Payment Confirmations",
-      "description": "Receive updates on payment status"
-    },
     "promotions": {
       "title": "Offers & Promotions",
       "description": "News about discounts and special offers"
@@ -95,16 +87,6 @@
       "title": "Service Updates",
       "description": "Important updates about LaZone platform"
     }
-  },
-  "wallet": {
-    "title": "Wallet",
-    "securityTitle": "Security Information",
-    "encryption": "End-to-End Encryption",
-    "encryptionText": "We use the latest encryption algorithms to securely store your information.",
-    "secureTransactions": "Secure Transactions",
-    "secureTransactionsText": "All transactions are processed through secure channels using industry-standard security algorithms.",
-    "default": "Default",
-    "setAsDefault": "Set as Default"
   },
   "saved": {
     "title": "Saved Providers",
