@@ -4,7 +4,7 @@
 
 Providers can choose to pay a one-time fee for LaZone to check their identity, business registration and qualifications, including a phone call. Providers who pass get a verified badge. They apply and pay with Mobile Money on a LaZone web page, through FedaPay. Every app feature stays free.
 
-**Replaces** the monthly LaZone Premium subscription design drafted earlier on 2026-11-28. That design sold app features behind a paywall. It was dropped because Apple and Google require their own billing for app features, and neither supports Mobile Money. Nothing from it is planned: no subscriptions, plans or Premium entitlements.
+**Replaces** the monthly LaZone Premium subscription plan. This design sold app features behind a paywall. It was dropped because Apple and Google require their own billing for app features, and neither supports Mobile Money. Nothing from it is planned: no subscriptions, plans or Premium entitlements.
 
 ## Decisions
 
@@ -15,7 +15,7 @@ Providers can choose to pay a one-time fee for LaZone to check their identity, b
 | Where people pay | LaZone web page, through FedaPay. Mobile Money with MTN (`mtn_open`), Moov (`moov`) and Celtiis (`sbin`). No in-app purchase. |
 | Who reviews | LaZone staff, within 48 hours of payment. The clock pauses while we wait on the provider. |
 | Paywall | None. Nothing in the app is locked, and verification is optional. |
-| Requester-to-provider payments | Out of scope. LaZone doesn't handle them, which settles part of C01. |
+| Requester-to-provider payments | Out of scope. LaZone doesn't handle them as that'd cause a some legal headaches, which settles part of C01. |
 
 ## App store position
 
