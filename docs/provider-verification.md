@@ -43,7 +43,7 @@ Every check must pass for approval. A check that is only incomplete (blurry phot
 ## Provider journey
 
 1. **In the app**, a provider taps **Get verified** on their profile or business tab. A screen explains the checks, the 48-hour review and that it's a paid service, then opens the LaZone web page.
-2. **Sign in** on the web page with the same LaZone account, by email or phone (A04).
+2. **Sign in.** Opened from the app, the web page signs the provider in automatically with the same LaZone account. Opened any other way, they sign in by email or phone (A04).
 3. **Check eligibility.** Before taking any money, the page lists the documents needed for the provider's categories, and the provider confirms they have them.
 4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later.
 5. **Pay.** A summary shows the fee in FCFA and the no-refund rule, which the provider accepts with a checkbox. They pay through a Mobile Money request to their phone, or through the FedaPay hosted page.
@@ -189,6 +189,8 @@ New functions in `apps/mobile/backend/main/src/functions`, next to the existing 
 | `reconcilePendingPayments` | Scheduled, hourly | Asks FedaPay about ledger entries pending for more than 15 minutes. Uses the same apply step as the webhook. |
 | `reviewerAction` | Callable, reviewers only | Claim, record a check, request changes, approve, reject, revoke. Writes the audit log, and updates `users.verified` and the public profile together. |
 | `getVerificationDocumentUrl` | Callable, reviewers only | Returns a 5-minute signed URL for one document and logs the access. |
+| `createWebSignInCode` | Callable, signed-in users | Stores a random single-use code for the caller, valid 60 seconds, and returns it. Rate-limited per user. |
+| `redeemWebSignInCode` | Callable, no sign-in | Deletes the code in a Firestore transaction and returns a custom token for its uid. Fails for used, expired or unknown codes. |
 | `runVerificationSchedule` | Scheduled, hourly | Deadline alerts, closing applications after 14 days without changes, deleting documents past retention. |
 
 Secrets: `FEDAPAY_SECRET_KEY` and `FEDAPAY_WEBHOOK_SECRET` through `defineSecret`, separate for sandbox and live. The Firebase Blaze plan is required.
@@ -219,7 +221,13 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 | Embedded WebView | Rejected | Google blocks its sign-in in embedded WebViews. Camera and file uploads are unreliable on Android, and a page with no address bar asks providers to trust a payment page they can't check. |
 | Separate browser app | Fallback only | Works, but providers must find their way back to the app. Used only if the device has no browser that supports in-app tabs. |
 
-- **Sign-in:** the tab doesn't share the app's session, so the provider signs in again on the web page.
+- **Sign-in:** the tab doesn't share the app's session, so the app hands it over with a one-time code:
+  1. The app calls `createWebSignInCode`. The function stores a random single-use code for the caller's uid that expires after 60 seconds.
+  2. The app opens the page with the code in the URL fragment (`#code=…`), which browsers don't send to servers or put in referrers.
+  3. The page calls `redeemWebSignInCode`, which deletes the code and returns a Firebase custom token for that uid. The page signs in with it and removes the fragment from the address.
+  4. A used, expired or unknown code fails. The page then shows the normal sign-in.
+
+  The custom token never appears in a URL. The code alone is worth one sign-in within 60 seconds.
 - **Return to the app:** the page links back with a custom URL scheme (`lazone://verification`), opened with `openAuthSessionAsync`. The app doesn't define a scheme yet; step 2 adds it.
 - **Store rules:** Apple and Google treat an in-app browser tab like the browser. Opening the payment page this way is allowed for a real-world service (Apple 3.1.3(e)).
 
@@ -230,6 +238,7 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 - **Access:** providers can upload but can't list other folders. Reviewers see documents only through logged, short-lived URLs. Nothing sensitive is in Firestore documents that clients can read.
 - **Retention:** documents are deleted 90 days after the decision (proposed). The checklist, decision and audit log are kept while the badge is active.
 - **Account deletion** deletes the documents and the badge.
+- **Sign-in handoff:** codes are random (at least 128 bits), single-use, valid 60 seconds and readable only by Cloud Functions. Creating custom tokens needs the Token Creator role on the functions' service account.
 - **Payments:** the FedaPay secret key stays in Cloud Functions. Statuses from the browser, the callback URL or the webhook body are never trusted.
 - **Mobile Money numbers** are personal data: readable only by their owner, and deleted with the account.
 - **Logs:** phone numbers and document numbers are masked.
@@ -249,7 +258,7 @@ Each step ships on its own branch and PR, in this order.
 | Step | Delivers | Done when |
 | --- | --- | --- |
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. |
-| 2 | Foundation: Blaze plan, secrets, `fedapay` SDK, collections, Firestore and Storage rules, `apps/web` with sign-in, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web. |
+| 2 | Foundation: Blaze plan, secrets, `fedapay` SDK, collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. |
 | 3 | Application drafts and document uploads. | A provider can save, leave and resume a complete application. |
 | 4 | Payment: ledger, Mobile Money requests, hosted fallback, webhook, reconciliation. | A sandbox payment moves the application to review exactly once. |
 | 5 | Reviewer pages, checklist, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. |
@@ -268,7 +277,6 @@ Each step ships on its own branch and PR, in this order.
 | Document retention period (90 days proposed) and APDP obligations. | Product, legal | Step 3 |
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
-| Second sign-in on the web: keep it, or let the app pass a short-lived Firebase custom token so the provider is already signed in? The token needs a Cloud Function and a security review. | Engineering | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |
 | FedaPay: Celtiis Mobile Money requests, fees, limits, webhook IPs. | Engineering, with FedaPay | As we go |
 | Payment arriving after an edit: a provider edits while a Mobile Money request is pending, then approves it on their phone. The money is taken, but the application is back in `draft` and doesn't move. Block edits while a payment is pending, or let an approved payment move a draft to review? | Product, engineering | Step 4 |
