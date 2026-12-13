@@ -209,6 +209,20 @@ Secrets: `FEDAPAY_SECRET_KEY` and `FEDAPAY_WEBHOOK_SECRET` through `defineSecret
 - **Remove:** the mock wallet, its Payment Methods menu entries, security popup, Payment Confirmations setting, `PaymentCard`, the `PaymentMethod` type and the unused `Booking.paymentId`. Remove subscription and premium surfaces too (C03).
 - Rename the business dashboard's "Earnings" to a label that doesn't imply payment.
 
+**How the app opens the web page**
+
+The app opens the web page in an in-app browser tab with `expo-web-browser`: Chrome Custom Tabs on Android, `SFSafariViewController` on iOS. The page runs in the system browser engine over the app, and the provider is back in the app when they close it.
+
+| Option | Decision | Why |
+| --- | --- | --- |
+| In-app browser tab | Chosen | Google sign-in works, uploads use the native camera and file picker, the real address and padlock show, and the provider returns to the app. |
+| Embedded WebView | Rejected | Google blocks its sign-in in embedded WebViews. Camera and file uploads are unreliable on Android, and a page with no address bar asks providers to trust a payment page they can't check. |
+| Separate browser app | Fallback only | Works, but providers must find their way back to the app. Used only if the device has no browser that supports in-app tabs. |
+
+- **Sign-in:** the tab doesn't share the app's session, so the provider signs in again on the web page.
+- **Return to the app:** the page links back with a custom URL scheme (`lazone://verification`), opened with `openAuthSessionAsync`. The app doesn't define a scheme yet; step 2 adds it.
+- **Store rules:** Apple and Google treat an in-app browser tab like the browser. Opening the payment page this way is allowed for a real-world service (Apple 3.1.3(e)).
+
 ## Privacy and security
 
 - **Legal check:** ID documents and selfies are sensitive personal data. Before launch, check obligations under Benin's Code du numérique and with the APDP (the data protection authority), including whether this processing must be declared.
@@ -235,7 +249,7 @@ Each step ships on its own branch and PR, in this order.
 | Step | Delivers | Done when |
 | --- | --- | --- |
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. |
-| 2 | Foundation: Blaze plan, secrets, `fedapay` SDK, collections, Firestore and Storage rules, `apps/web` with sign-in. | Rules tests pass; providers can sign in on the web. |
+| 2 | Foundation: Blaze plan, secrets, `fedapay` SDK, collections, Firestore and Storage rules, `apps/web` with sign-in, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web. |
 | 3 | Application drafts and document uploads. | A provider can save, leave and resume a complete application. |
 | 4 | Payment: ledger, Mobile Money requests, hosted fallback, webhook, reconciliation. | A sandbox payment moves the application to review exactly once. |
 | 5 | Reviewer pages, checklist, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. |
@@ -254,6 +268,7 @@ Each step ships on its own branch and PR, in this order.
 | Document retention period (90 days proposed) and APDP obligations. | Product, legal | Step 3 |
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
+| Second sign-in on the web: keep it, or let the app pass a short-lived Firebase custom token so the provider is already signed in? The token needs a Cloud Function and a security review. | Engineering | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |
 | FedaPay: Celtiis Mobile Money requests, fees, limits, webhook IPs. | Engineering, with FedaPay | As we go |
 | Payment arriving after an edit: a provider edits while a Mobile Money request is pending, then approves it on their phone. The money is taken, but the application is back in `draft` and doesn't move. Block edits while a payment is pending, or let an approved payment move a draft to review? | Product, engineering | Step 4 |
