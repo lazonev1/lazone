@@ -178,7 +178,7 @@ Storage path: `verification/{uid}/{applicationId}/{documentId}`. Providers can c
 
 ## Backend
 
-New functions in `apps/mobile/backend/main/src/functions`, next to the existing notification triggers, using `firebase-functions` v2 and the `fedapay` Node SDK.
+New functions in `apps/mobile/backend/main/src/functions`, next to the existing notification triggers, using `firebase-functions` v2. They call the FedaPay REST API with Node's built-in `fetch` and check webhook signatures themselves (`t=<unix>,s=<HMAC-SHA256 of "t.rawBody">`, 5-minute window). The `fedapay` Node SDK isn't used: its latest release pins axios 0.28, which has unpatched high advisories and fails the production audit.
 
 | Function | Type | Does |
 | --- | --- | --- |
@@ -258,7 +258,7 @@ Each step ships on its own branch and PR, in this order.
 | Step | Delivers | Done when |
 | --- | --- | --- |
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. |
-| 2 | Foundation: Blaze plan, secrets, `fedapay` SDK, collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. |
+| 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. |
 | 3 | Application drafts and document uploads. | A provider can save, leave and resume a complete application. |
 | 4 | Payment: ledger, Mobile Money requests, hosted fallback, webhook, reconciliation. | A sandbox payment moves the application to review exactly once. |
 | 5 | Reviewer pages, checklist, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. |
