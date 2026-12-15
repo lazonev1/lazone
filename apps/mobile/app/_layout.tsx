@@ -71,7 +71,7 @@ function RootLayoutNav() {
     // Route areas that require authentication. Bookings span two prefixes: the
     // tab is /booked, its detail and creation stack is /booking/* — same feature,
     // so both are listed.
-    const protectedRoutes = ['booked', 'booking', 'messages', 'account'];
+    const protectedRoutes = ['booked', 'booking', 'messages', 'account', 'verification'];
     // These tab screens render an in-place <LoginPrompt /> for guests instead of
     // their content, so they stay reachable without a session. The stacks nested
     // under them (/messages/[id], /account/info, /booking/new, ...) do not.

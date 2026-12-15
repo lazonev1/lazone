@@ -1,0 +1,27 @@
+{
+  "name": "web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/testWebLocalization.mjs",
+    "test:sign-in:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --config ../mobile/firebase.json --project demo-web-sign-in --only auth,firestore,functions \"node scripts/testWebSignIn.mjs\"",
+    "deploy:hosting": "echo 'Deploy explicitly: pnpm build && pnpm dlx firebase-tools@15.5.1 deploy --project PROJECT_ID --only hosting' && exit 1"
+  },
+  "dependencies": {
+    "firebase": "^13.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.18",
+    "@types/react-dom": "~19.2.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2"
+  }
+}
