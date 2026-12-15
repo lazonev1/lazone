@@ -4,6 +4,10 @@
 They read participants and user notification tokens, send FCM notifications, and remove
 invalid tokens. Source code is not deployment/delivery evidence; see N01/N02 in the backlog.
 
+`verification/` holds provider verification: the web sign-in handoff
+(`createWebSignInCode`, `redeemWebSignInCode`) and a `fetch`-based FedaPay client. See
+[verification foundation](../../../../../../docs/verification-foundation.md).
+
 Install workspace dependencies from the root with `pnpm install --frozen-lockfile`.
 For setup, testing, deployments, and rollback, use the
 [development runbook](../../../../../../docs/development.md).

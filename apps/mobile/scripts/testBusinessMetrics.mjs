@@ -37,6 +37,7 @@ runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
   if (name === '@expo/vector-icons') return { Ionicons: 'Icon' };
   if (name === '@lazone/ui') return { Button: 'Button' };
   if (name === '@/components/ui/Toast') return { __esModule: true, default: 'Toast' };
+  if (name === '@/components/verification/GetVerifiedCard') return { __esModule: true, default: 'GetVerifiedCard' };
   if (name === '@/hooks/useToast') return { useToast: () => ({ toast: {}, showToast: () => {}, hideToast: () => {} }) };
   if (name === '@/components/booking/BookingStatus') return {};
   if (name === 'react-i18next') return { useTranslation: () => ({ t: translate }) };

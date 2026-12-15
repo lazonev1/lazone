@@ -1,0 +1,47 @@
+{
+  "language": { "switch": "Français", "switchLabel": "Passer en français" },
+  "loading": "Loading…",
+  "handoff": {
+    "signingIn": "Signing in with your app account…",
+    "failed": "We couldn't sign you in automatically. Sign in below."
+  },
+  "signIn": {
+    "title": "Sign in to LaZone",
+    "subtitle": "Use the same account as in the LaZone app.",
+    "methods": "Sign-in method",
+    "withPhone": "Phone",
+    "withEmail": "Email",
+    "phoneLabel": "Phone number",
+    "phoneHint": "Without a country code, we add +229 (Benin).",
+    "sendCode": "Get a code by SMS",
+    "codeLabel": "Code from the SMS",
+    "codeSentTo": "We sent a code to {{phone}}.",
+    "verifyCode": "Sign in",
+    "changeNumber": "Use another number",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "submit": "Sign in"
+  },
+  "errors": {
+    "invalidCredentials": "Wrong email or password.",
+    "tooManyRequests": "Too many attempts. Try again in a few minutes.",
+    "invalidPhone": "This phone number isn't valid.",
+    "invalidCode": "That code isn't right. Check the SMS and try again.",
+    "codeExpired": "This code has expired. Ask for a new one.",
+    "network": "No connection. Check your network and try again.",
+    "generic": "Something went wrong. Try again.",
+    "noAccount": "No LaZone account uses this number. Create your account in the LaZone app first.",
+    "retry": "Try again"
+  },
+  "account": {
+    "incomplete": "Finish creating your account in the LaZone app, then come back here.",
+    "notProvider": "Verification is for providers. Set up your business in the LaZone app first."
+  },
+  "home": {
+    "greeting": "Hello {{name}}",
+    "signedInAs": "Signed in as {{account}}",
+    "comingSoon": "Verification applications open soon. You'll be able to start yours here.",
+    "backToApp": "Back to the app",
+    "signOut": "Sign out"
+  }
+}
