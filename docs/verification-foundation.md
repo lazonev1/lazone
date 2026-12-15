@@ -57,6 +57,14 @@ App                         Functions                        Web page
   accounts, all fail with the same `permission-denied` error. The page then shows the
   normal sign-in.
 - Each user can create 10 codes per 10 minutes.
+- Revoked sessions can't hand over. Callables check an ID token's signature and expiry,
+  not revocation, so `createWebSignInCode` refuses tokens whose sign-in predates the
+  account's last revocation (password change, sign-out everywhere), and redemption
+  refuses codes created before one. Disabled and deleted accounts fail both.
+- A session opened from the app lasts only as long as the browser tab
+  (`browserSessionPersistence`). Android's in-app tabs share Chrome's storage, so this
+  keeps it from lingering there. If the handoff fails, any other saved session is
+  signed out, so the page never shows a different account from the app's.
 - If the app can't create a code (offline, rate-limited), it opens the page without
   one, and the provider signs in there.
 
@@ -89,7 +97,9 @@ Each item below is a console or deployment action. Merging this PR does none of 
    outbound calls to FedaPay require it.
 2. **Token Creator role.** Grant `roles/iam.serviceAccountTokenCreator` on the
    functions' runtime service account (the default compute service account for 2nd gen
-   functions) to that same account, so `createCustomToken` can sign tokens.
+   functions) to that same account, and enable the IAM Service Account Credentials API,
+   so `createCustomToken` can sign tokens. Without them, redemption fails and providers
+   fall back to signing in on the page.
 3. **TTL policies.** In Firestore, add TTL policies on `expiresAt` for `webSignInCodes`
    and `webSignInLimits`. Redemption already rejects expired codes, so TTL only cleans up.
 4. **Storage cross-service rules.** On the first deployment of `storage.rules`, accept
@@ -115,7 +125,9 @@ On a development build with `EXPO_PUBLIC_VERIFICATION_URL` set, and a provider a
 
 1. Business tab → **Get verified** → **Continue on the web**. The page opens in an in-app
    tab, already signed in as the same account, with no `#code` left in the address.
-2. **Back to the app** returns to the verification screen.
+2. **Back to the app** closes the tab and returns to the verification screen. On
+   Android, check that this doesn't push a second verification screen: Expo Router also
+   receives the `lazone://verification` link that ends the browser session.
 3. Open the page in a desktop browser and sign in by phone and by email with the same
    account: both work.
 4. A requester account sees "Verification is for providers". An unknown phone number

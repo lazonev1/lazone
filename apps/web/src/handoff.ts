@@ -3,7 +3,7 @@
 // The app opens this page as `https://…/#code=…`. Fragments are never sent to
 // servers or put in referrers. The code is read once, at startup, and removed
 // from the address bar before anything renders.
-import { signInWithCustomToken } from 'firebase/auth';
+import { browserSessionPersistence, setPersistence, signInWithCustomToken, signOut } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
 import { auth, functions } from './firebase';
 
@@ -39,9 +39,15 @@ export function redeemHandoffCode(): Promise<boolean> {
     try {
       const redeem = httpsCallable<{ code: string }, { token: string }>(functions, 'redeemWebSignInCode');
       const { data } = await redeem({ code: handoffCode });
+      // Android's in-app tabs share the browser's storage. Keep this session for
+      // the tab's lifetime only, so it doesn't linger in the browser afterwards.
+      await setPersistence(auth, browserSessionPersistence);
       await signInWithCustomToken(auth, data.token);
       return true;
     } catch {
+      // Never leave another account's saved session showing when the app asked
+      // for this one: the provider signs in themselves instead.
+      await signOut(auth).catch(() => undefined);
       return false;
     }
   })();

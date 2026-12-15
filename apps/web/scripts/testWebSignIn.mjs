@@ -85,7 +85,27 @@ try {
   for (let created = 2; created < 10; created += 1) await mobile.create();
   await fails('code creation is rate-limited per user', () => mobile.create(), 'resource-exhausted');
 
-  console.log('Web sign-in handoff passed: single-use codes, custom-token sign-in as the app account, expiry, unknown and malformed codes, deleted accounts, concurrent redemption, rate limit.');
+  // Revoked sessions (password change, "sign out everywhere"): the app's ID token is
+  // still unexpired, but it must not become a web session.
+  const revoked = client('revoked');
+  try {
+    const revokedUid = (await createUserWithEmailAndPassword(revoked.auth, `revoked-${runId}@example.test`, 'Password123!')).user.uid;
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    const pending = (await revoked.create()).data.code;
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    const response = await fetch(`http://${host}:9099/identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:update`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ localId: revokedUid, validSince: String(Math.floor(Date.now() / 1000)) }),
+    });
+    assert.ok(response.ok, `revocation failed: ${response.status}`);
+    await fails('a code created before revocation fails', () => guest.redeem({ code: pending }), 'permission-denied');
+    await fails('a revoked session cannot create codes', () => revoked.create(), 'unauthenticated');
+  } finally {
+    await deleteApp(revoked.app);
+  }
+
+  console.log('Web sign-in handoff passed: single-use codes, custom-token sign-in as the app account, expiry, unknown and malformed codes, deleted accounts, concurrent redemption, rate limit, revoked sessions.');
 } finally {
   await Promise.all([mobile, web, guest].map(value => deleteApp(value.app)));
 }

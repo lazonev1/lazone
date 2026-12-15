@@ -27,6 +27,21 @@ function isWellFormedCode(code) {
   return typeof code === 'string' && CODE_PATTERN.test(code);
 }
 
+// Same test as verifyIdToken(token, true): the sign-in behind the token must be
+// no older than the account's last revocation (tokensValidAfterTime).
+async function isSessionCurrent(uid, authTimeSeconds) {
+  let user;
+  try {
+    user = await getAuth().getUser(uid);
+  } catch (error) {
+    if (error && error.code === 'auth/user-not-found') return false;
+    throw error;
+  }
+  if (user.disabled) return false;
+  const validSinceMs = user.tokensValidAfterTime ? Date.parse(user.tokensValidAfterTime) : 0;
+  return typeof authTimeSeconds === 'number' && authTimeSeconds * 1000 >= validSinceMs;
+}
+
 // Counts codes per user in a fixed window. Returns false once the limit is hit.
 async function takeCodeAllowance(db, uid, nowMs) {
   const limitRef = db.collection(WEB_SIGN_IN_LIMITS).doc(uid);
@@ -51,6 +66,13 @@ const createWebSignInCode = onCall({ region: 'us-central1' }, async (request) =>
   const uid = request.auth && request.auth.uid;
   if (!uid) {
     throw new HttpsError('unauthenticated', 'Sign in to open the LaZone web page.');
+  }
+
+  // Callables verify the ID token's signature and expiry, not revocation. A code
+  // turns the app's one-hour token into a lasting web session, so refuse tokens
+  // issued before the account's sessions were revoked, and disabled accounts.
+  if (!(await isSessionCurrent(uid, request.auth.token.auth_time))) {
+    throw new HttpsError('unauthenticated', 'Sign in again to open the LaZone web page.');
   }
 
   const db = getFirestore();
@@ -80,34 +102,24 @@ const redeemWebSignInCode = onCall({ region: 'us-central1' }, async (request) =>
   const codeRef = db.collection(WEB_SIGN_IN_CODES).doc(hashCode(code));
 
   // Read and delete together: of two concurrent redemptions, only one sees the code.
-  const uid = await db.runTransaction(async (transaction) => {
+  const stored = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(codeRef);
     if (!snapshot.exists) return null;
     transaction.delete(codeRef);
     const data = snapshot.data();
     if (!data.expiresAt || data.expiresAt.toMillis() <= Date.now()) return null;
-    return typeof data.uid === 'string' ? data.uid : null;
+    if (typeof data.uid !== 'string' || !data.createdAt) return null;
+    return { uid: data.uid, createdAtSeconds: Math.floor(data.createdAt.toMillis() / 1000) };
   });
 
-  if (!uid) {
+  // Also refuses codes created before a revocation within their 60 seconds, and
+  // accounts deleted or disabled since.
+  if (!stored || !(await isSessionCurrent(stored.uid, stored.createdAtSeconds))) {
     throw new HttpsError('permission-denied', INVALID_CODE_MESSAGE);
   }
+  const { uid } = stored;
 
-  const auth = getAuth();
-  let user;
-  try {
-    user = await auth.getUser(uid);
-  } catch (error) {
-    if (error && error.code === 'auth/user-not-found') {
-      throw new HttpsError('permission-denied', INVALID_CODE_MESSAGE);
-    }
-    throw error;
-  }
-  if (user.disabled) {
-    throw new HttpsError('permission-denied', INVALID_CODE_MESSAGE);
-  }
-
-  const token = await auth.createCustomToken(uid);
+  const token = await getAuth().createCustomToken(uid);
   logger.info('Web sign-in code redeemed.', { uid });
   return { token };
 });

@@ -7,11 +7,13 @@ import { useI18n, type MessageKey } from './i18n';
 import { SignIn } from './SignIn';
 
 type Profile = { firstName?: string; role?: string };
+// `uid` ties the result to the account it was loaded for, so a previous
+// account's state never shows, even for one render, after the user changes.
 type Account =
   | { state: 'loading' }
-  | { state: 'ready'; profile: Profile }
-  | { state: 'blocked'; reason: MessageKey }
-  | { state: 'error' };
+  | { state: 'ready'; uid: string; profile: Profile }
+  | { state: 'blocked'; uid: string; reason: MessageKey }
+  | { state: 'error'; uid: string };
 
 const PROVIDER_ROLES = new Set(['provider', 'both']);
 
@@ -37,19 +39,19 @@ export function App() {
   useEffect(() => {
     if (!user || signInBusy) return;
     let current = true;
-    setAccount({ state: 'loading' });
-    getDoc(doc(db, 'users', user.uid))
+    const { uid } = user;
+    getDoc(doc(db, 'users', uid))
       .then(snapshot => {
         if (!current) return;
-        if (!snapshot.exists()) setAccount({ state: 'blocked', reason: 'account.incomplete' });
+        if (!snapshot.exists()) setAccount({ state: 'blocked', uid, reason: 'account.incomplete' });
         else {
           const profile = snapshot.data() as Profile;
           setAccount(PROVIDER_ROLES.has(profile.role ?? '')
-            ? { state: 'ready', profile }
-            : { state: 'blocked', reason: 'account.notProvider' });
+            ? { state: 'ready', uid, profile }
+            : { state: 'blocked', uid, reason: 'account.notProvider' });
         }
       })
-      .catch(() => current && setAccount({ state: 'error' }));
+      .catch(() => current && setAccount({ state: 'error', uid }));
     return () => { current = false; };
   }, [user, signInBusy, attempt]);
 
@@ -59,7 +61,8 @@ export function App() {
   } else if (!user || signInBusy) {
     content = <SignIn notice={notice} onBusyChange={setSignInBusy} onNotice={setNotice} />;
   } else {
-    content = <SignedIn user={user} account={account} onRetry={() => setAttempt(value => value + 1)} />;
+    const loaded: Account = account.state !== 'loading' && account.uid === user.uid ? account : { state: 'loading' };
+    content = <SignedIn user={user} account={loaded} onRetry={() => { setAccount({ state: 'loading' }); setAttempt(value => value + 1); }} />;
   }
 
   return (
