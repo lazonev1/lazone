@@ -1,6 +1,7 @@
 // FedaPay client without the network: webhook signatures built the way FedaPay
 // signs them, and requests through a stubbed fetch.
 const assert = require('node:assert/strict');
+const { Buffer } = require('node:buffer');
 const { createHmac } = require('node:crypto');
 const {
   FedaPayError, fedapayEnvironment, fedapayRequest, verifyWebhookSignature, API_BASES,

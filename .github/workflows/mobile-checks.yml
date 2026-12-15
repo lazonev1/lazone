@@ -44,4 +44,8 @@ jobs:
       - run: pnpm --filter ./apps/mobile test:access:emulator
       - run: pnpm --filter ./apps/mobile test:storage:emulator
       - run: node --check apps/mobile/backend/main/src/functions/index.js
+      - run: pnpm --filter ./apps/mobile test:fedapay
+      - run: pnpm --filter ./apps/web test
+      - run: pnpm --filter ./apps/web build
+      - run: pnpm --filter ./apps/web test:sign-in:emulator
       - run: cd apps/mobile && pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-recovery --only auth "node scripts/testPasswordRecovery.mjs"

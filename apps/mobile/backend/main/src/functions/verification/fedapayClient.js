@@ -4,6 +4,7 @@
 //
 // Step 2 provides configuration, the request helper and webhook signature checks.
 // Endpoint calls (transactions, tokens, Mobile Money requests) arrive in step 4.
+const { Buffer } = require('node:buffer');
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { defineSecret } = require('firebase-functions/params');
 
