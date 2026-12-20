@@ -13,9 +13,21 @@ Providers can choose to pay a one-time fee for LaZone to check their identity, b
 | What is sold | A verification service performed by LaZone staff. The badge shows the result; paying alone doesn't earn it. |
 | Fee | One-time, no refund. The fee pays for the review whatever the outcome, and this is stated before payment. |
 | Where people pay | LaZone web page, through FedaPay. Mobile Money with MTN (`mtn_open`), Moov (`moov`) and Celtiis (`sbin`). No in-app purchase. |
-| Who reviews | LaZone staff, within 48 hours of payment. The clock pauses while we wait on the provider. |
+| Who reviews | LaZone staff, within 48 hours of the application entering review. The clock pauses while we wait on the provider. |
 | Paywall | None. Nothing in the app is locked, and verification is optional. |
 | Requester-to-provider payments | Out of scope. LaZone doesn't handle them as that'd cause a some legal headaches, which settles part of C01. |
+| Verification and payments | Independent features. Verification works with payments removed; see the next section. |
+
+## Verification and payments are independent
+
+Verification is the service; payments is how its fee gets paid. They're separate features with separate code, collections, rules, tests and web pages, built on one branch only for convenience. Removing payments must leave verification working as usual.
+
+- **Verification owns the fee.** It decides whether a fee applies (`VERIFICATION_FEE_XOF`, a Functions parameter; `0` means no fee) and when it's settled. An application waits in `awaiting_fee` until its fee is settled, or skips that state when no fee applies.
+- **One entry point.** `verification/fees.js` exposes `feeDue(applicationId)` and `settleFee(applicationId, { source, reference, amountXof })`. `source` is `payment` or `waiver`; `reference` is opaque to verification. `settleFee` is idempotent: it moves the application to review only if it's still `awaiting_fee`, and returns whether it did.
+- **Payments knows only a purpose.** A ledger entry records what it pays for as `purpose: { type: "verification", id }`. A small adapter in `payments/` maps that purpose to `verification/fees.js`. It's the only place payments imports verification, and verification never imports payments.
+- **No shared collections.** Verification never reads or writes `payments` or `fedapayEvents`. Payments never reads or writes `verificationApplications` or `verificationEvents`. `pnpm test:boundaries` fails the build if either does.
+- **Without payments**, staff settle fees with a waiver from the reviewer tools, or the fee is set to `0`. Everything else (drafts, uploads, review, badge) is unchanged.
+- **Shared by both:** the web app (`apps/web`) and the web sign-in handoff (`webSignIn/`), which opens any LaZone page signed in from the app.
 
 ## App store position
 
@@ -46,30 +58,35 @@ Every check must pass for approval. A check that is only incomplete (blurry phot
 2. **Sign in.** Opened from the app, the web page signs the provider in automatically with the same LaZone account. Opened any other way, they sign in by email or phone (A04).
 3. **Check eligibility.** Before taking any money, the page lists the documents needed for the provider's categories, and the provider confirms they have them.
 4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later.
-5. **Pay.** A summary shows the fee in FCFA and the no-refund rule, which the provider accepts with a checkbox. They pay through a Mobile Money request to their phone, or through the FedaPay hosted page.
-6. **Review.** Once FedaPay confirms the payment, the application joins the queue and the 48-hour clock starts. The provider sees the status on the web page and in the app.
-7. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, SMS or email.
+5. **Submit.** The provider submits the application. If a fee applies, a summary shows it in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the application waits for the fee.
+6. **Pay** (payments). The page hands over to payments: a Mobile Money request to the provider's phone, or the FedaPay hosted page. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
+7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the 48-hour clock starts. The provider sees the status on the web page and in the app.
+8. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, SMS or email.
 
 ```mermaid
 sequenceDiagram
   autonumber
   participant P as Provider (web page)
-  participant F as Cloud Functions
+  participant V as Verification functions
+  participant Pay as Payment functions
   participant DB as Firestore + Storage
   participant FP as FedaPay
   participant R as LaZone reviewer
   P->>DB: upload documents (private, own folder)
-  P->>F: submitApplication()
-  F->>DB: application: awaiting_payment
-  P->>F: startVerificationPayment(carrier, number)
-  F->>FP: POST /transactions (merchant_reference = ledger ID)
-  F->>FP: Mobile Money request to phone
-  FP->>F: webhook transaction.approved (signed)
-  F->>FP: GET /transactions/{id} (verify)
-  F->>DB: ledger approved, application in_review, reviewDueAt = now + 48h
-  R->>F: claim, check documents, call provider
-  R->>F: approve
-  F->>DB: application approved, badge on public profile
+  P->>V: submitVerificationApplication()
+  V->>DB: application: awaiting_fee (in_review if no fee)
+  P->>Pay: startPayment(purpose: verification/id, carrier, number)
+  Pay->>V: feeDue(id)
+  Pay->>FP: POST /transactions (merchant_reference = ledger ID)
+  Pay->>FP: Mobile Money request to phone
+  FP->>Pay: webhook transaction.approved (signed)
+  Pay->>FP: GET /transactions/{id} (verify)
+  Pay->>DB: ledger approved
+  Pay->>V: settleFee(id, source: payment, reference)
+  V->>DB: application in_review, reviewDueAt = now + 48h
+  R->>V: claim, check documents, call provider
+  R->>V: approve
+  V->>DB: application approved, badge on public profile
   DB-->>P: Verified
 ```
 
@@ -78,9 +95,10 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
   [*] --> draft
-  draft --> awaiting_payment: provider submits
-  awaiting_payment --> draft: provider edits
-  awaiting_payment --> in_review: payment approved
+  draft --> awaiting_fee: provider submits, fee applies
+  draft --> in_review: provider submits, no fee
+  awaiting_fee --> draft: provider edits
+  awaiting_fee --> in_review: fee settled (payment or waiver)
   in_review --> changes_requested: something missing or unreadable
   changes_requested --> in_review: provider resubmits
   changes_requested --> closed: no reply in 14 days
@@ -91,9 +109,9 @@ stateDiagram-v2
 
 | Status | Badge | Meaning |
 | --- | --- | --- |
-| `draft` | No | Documents being added. Nothing paid. |
-| `awaiting_payment` | No | Submitted, waiting for the FedaPay payment. |
-| `in_review` | No | Paid. A reviewer has 48 hours. |
+| `draft` | No | Documents being added. No fee settled. |
+| `awaiting_fee` | No | Submitted, waiting for the fee to be settled. Skipped when no fee applies. Verification doesn't know or care how the fee gets paid. |
+| `in_review` | No | Fee settled, or none applies. A reviewer has 48 hours. |
 | `changes_requested` | No | The reviewer needs a new document or a call. The clock is paused. |
 | `approved` | Yes | All checks passed. |
 | `rejected` | No | A check failed. The reason is shown. Reapplying needs a new fee. |
@@ -107,22 +125,25 @@ stateDiagram-v2
 
 ## Payment
 
+Payments is its own feature (`payments/`). It charges for a purpose and tells that purpose's owner when the money arrived. Today the only purpose is a verification fee. The rules below are about payments; verification sees only `feeDue` and `settleFee`.
+
 FedaPay has no saved payment methods or idempotency keys, and its webhooks can repeat. Since there is also no refund API, preventing a double charge matters more than anything else in this flow.
 
+- **Amount from the purpose.** `startPayment` asks the purpose's adapter what's due (`feeDue`). It refuses to charge if nothing is due, for example when the fee was waived or the application is no longer waiting for it.
 - **Carrier and number.** The provider picks their carrier (MTN, Moov or Celtiis) and enters their Mobile Money number. We don't guess the carrier from the number, because Benin numbers are 10 digits and people can keep their number when they change carrier. The server checks the number format for Benin (`+229`, 10 digits).
-- **One transaction per application.** The ledger document ID is the FedaPay `merchant_reference`: `ver_{applicationId}_{attempt}`. FedaPay refuses a duplicate reference.
+- **One transaction per purpose.** The ledger document ID is the FedaPay `merchant_reference`: `ver_{applicationId}_{attempt}` for a verification fee. FedaPay refuses a duplicate reference.
 - **Same transaction for every retry.** A declined or canceled transaction is paid again. The hosted-page fallback generates a token for that same transaction. A new attempt is created only after the previous one expired (24 hours).
-- **One approval moves the application.** In a single Firestore transaction, the ledger entry becomes approved and the application moves to `in_review`, only if it was `awaiting_payment`.
+- **Approve, then fulfil.** Approval and fulfilment are two steps, because payments can't write verification data. First the ledger entry becomes `approved`, once, in a Firestore transaction. Then payments calls `settleFee` and records the result on the entry (`fulfilment: applied | refused`). An approved entry with no fulfilment is retried by the hourly reconciliation, and `settleFee` is idempotent, so a crash between the two steps costs only a delay.
 - **Never trust the incoming status.** The webhook checks the signature, then fetches the transaction from FedaPay. An hourly job asks FedaPay about anything still pending, because expired payments send no webhook.
-- **If a second payment gets through anyway** (for example after an expiry race), it is flagged for staff to handle manually. FedaPay refunds can only be done by hand, for MTN only.
-- **The fee is copied into the ledger entry** when it is created, so a later price change doesn't affect a payment in progress.
+- **If `settleFee` refuses** (the fee was already settled, waived, or the application left `awaiting_fee`), the money was still taken. The entry is flagged for staff to handle manually. FedaPay refunds can only be done by hand, for MTN only.
+- **The amount is copied into the ledger entry** when it is created, so a later price change doesn't affect a payment in progress.
 
 ## Review operations
 
-- **Queue:** paid applications sorted by `reviewDueAt`. A reviewer claims one, so two people don't work on the same application.
+- **Queue:** applications in review, sorted by `reviewDueAt`. A reviewer claims one, so two people don't work on the same application.
 - **Checklist:** one result per check (pass, fail, needs changes) with a note. Approval requires a pass on all four.
 - **Call:** the reviewer calls at one of the chosen times. After two unanswered tries, they request a new time (changes requested).
-- **Deadline:** 48 hours from payment, paused while changes are requested, resumed from where it stopped when the provider resubmits.
+- **Deadline:** 48 hours from entering review, paused while changes are requested, resumed from where it stopped when the provider resubmits.
 - **Alerts:** reviewers are warned at 36 hours. Missed deadlines are counted and shown to the team.
 - **Audit:** every action is recorded with who did it and when, and the record can't be edited.
 - **Reviewers:** LaZone staff with a `reviewer` custom claim. Only Cloud Functions can change a verification outcome.
@@ -147,59 +168,86 @@ verificationApplications/{applicationId}
                        | "qualification" | "other",
                 category?, storagePath, uploadedAt }]
   callSlots: Timestamp[], callAttempts: number
-  feeXof, paymentRef?                     // approved ledger entry
-  paidAt?, reviewDueAt?, pausedAt?, pausedTotalMs
+  fee?: { amountXof, settledAt,           // absent when no fee applied
+          source: "payment" | "waiver",
+          reference }                     // opaque: ledger ID or waiver note
+  submittedAt?, reviewDueAt?, pausedAt?, pausedTotalMs
   changeRequests: [{ at, reason, items[] }]
   reviewerUid?, checks: { identity, business, qualifications, call:
                           { result: "pass" | "fail" | "changes", note } }
   decision?: { result, reason, at, by }
   createdAt, updatedAt
 
-verificationPayments/{merchantReference}  // "ver_{applicationId}_{attempt}"
-  uid, applicationId, attempt, amountXof
+verificationEvents/{eventId}              // append-only audit log
+  applicationId, actorUid, action, details, at
+
+users/{uid}            verified: boolean, verifiedAt?, verifiedCategories?
+public profile         verified badge, copied by Cloud Functions
+```
+
+Payments has its own collections, which verification never reads:
+
+```text
+payments/{merchantReference}              // "ver_{applicationId}_{attempt}"
+  uid, purpose: { type: "verification", id }
+  attempt, amountXof
   channel: "payment_request" | "hosted_page"
   carrier?: "mtn" | "moov" | "celtiis"   // payment requests only
   fedapayMode?: "mtn_open" | "moov" | "sbin"
   phone?: "+229…"                        // readable by the owner only
   status: "pending" | "approved" | "declined" | "canceled" | "expired"
   fedapayTransactionId, fedapayStatus, fees?, receiptUrl?
+  fulfilment?: "applied" | "refused", fulfilledAt?
   createdAt, updatedAt, approvedAt?
 
-verificationEvents/{eventId}              // append-only audit log
-  applicationId, actorUid, action, details, at
-
 fedapayEvents/{eventId}                   // webhook deliveries already handled
-
-users/{uid}            verified: boolean, verifiedAt?, verifiedCategories?
-public profile         verified badge, copied by Cloud Functions
 ```
+
+The web sign-in handoff keeps `webSignInCodes` and `webSignInLimits`, both server-only.
 
 Storage path: `verification/{uid}/{applicationId}/{documentId}`. Providers can create files there only while their application is a draft or has changes requested. Only images and PDFs up to 10 MB are allowed. Reviewers view files through short-lived signed URLs created by a function.
 
 ## Backend
 
-New functions in `apps/mobile/backend/main/src/functions`, next to the existing notification triggers, using `firebase-functions` v2. They call the FedaPay REST API with Node's built-in `fetch` and check webhook signatures themselves (`t=<unix>,s=<HMAC-SHA256 of "t.rawBody">`, 5-minute window). The `fedapay` Node SDK isn't used: its latest release pins axios 0.28, which has unpatched high advisories and fails the production audit.
+Functions live in `apps/mobile/backend/main/src/functions`, next to the existing notification triggers, using `firebase-functions` v2. Each feature has its own folder: `verification/`, `payments/` and the shared `webSignIn/`.
+
+**Verification** (`verification/`):
 
 | Function | Type | Does |
 | --- | --- | --- |
 | `saveVerificationDraft` | Callable | Creates or updates the provider's draft: categories, document list, call times. |
-| `submitVerificationApplication` | Callable | Checks that all required documents exist in Storage, then moves the draft to `awaiting_payment`, or back to `in_review` after a change request. |
-| `startVerificationPayment` | Callable | Checks the carrier and the Benin number format. Reuses or creates the FedaPay transaction, then sends the Mobile Money request or returns the hosted page URL. Rate-limited per user. |
-| `fedapayWebhook` | HTTPS | Checks the signature on the raw body, skips repeats, fetches the transaction, and applies it to the ledger and application. |
-| `reconcilePendingPayments` | Scheduled, hourly | Asks FedaPay about ledger entries pending for more than 15 minutes. Uses the same apply step as the webhook. |
-| `reviewerAction` | Callable, reviewers only | Claim, record a check, request changes, approve, reject, revoke. Writes the audit log, and updates `users.verified` and the public profile together. |
+| `submitVerificationApplication` | Callable | Checks that all required documents exist in Storage, then moves the draft to `awaiting_fee`, or straight to `in_review` when no fee applies or after a change request. |
+| `reviewerAction` | Callable, reviewers only | Claim, record a check, waive the fee, request changes, approve, reject, revoke. Writes the audit log, and updates `users.verified` and the public profile together. |
 | `getVerificationDocumentUrl` | Callable, reviewers only | Returns a 5-minute signed URL for one document and logs the access. |
-| `createWebSignInCode` | Callable, signed-in users | Stores a random single-use code for the caller, valid 60 seconds, and returns it. Rate-limited per user. |
-| `redeemWebSignInCode` | Callable, no sign-in | Deletes the code in a Firestore transaction and returns a custom token for its uid. Fails for used, expired or unknown codes. |
 | `runVerificationSchedule` | Scheduled, hourly | Deadline alerts, closing applications after 14 days without changes, deleting documents past retention. |
 
-Secrets: `FEDAPAY_SECRET_KEY` and `FEDAPAY_WEBHOOK_SECRET` through `defineSecret`, separate for sandbox and live. The Firebase Blaze plan is required.
+`verification/fees.js` isn't a deployed function. It's the entry point payments calls: `feeDue` and `settleFee`, described above. Parameter: `VERIFICATION_FEE_XOF`.
+
+**Payments** (`payments/`). They call the FedaPay REST API with Node's built-in `fetch` and check webhook signatures themselves (`t=<unix>,s=<HMAC-SHA256 of "t.rawBody">`, 5-minute window). The `fedapay` Node SDK isn't used: its latest release pins axios 0.28, which has unpatched high advisories and fails the production audit.
+
+| Function | Type | Does |
+| --- | --- | --- |
+| `startPayment` | Callable | Takes a purpose, asks its adapter what's due, checks the carrier and the Benin number format, reuses or creates the FedaPay transaction, then sends the Mobile Money request or returns the hosted page URL. Rate-limited per user. |
+| `fedapayWebhook` | HTTPS | Checks the signature on the raw body, skips repeats, fetches the transaction, approves the ledger entry, then fulfils it through the purpose's adapter. |
+| `reconcilePendingPayments` | Scheduled, hourly | Asks FedaPay about entries pending for more than 15 minutes, and retries approved entries not yet fulfilled. Uses the same apply step as the webhook. |
+
+Secrets: `FEDAPAY_SECRET_KEY` and `FEDAPAY_WEBHOOK_SECRET` through `defineSecret`, separate for sandbox and live.
+
+**Web sign-in** (`webSignIn/`, shared):
+
+| Function | Type | Does |
+| --- | --- | --- |
+| `createWebSignInCode` | Callable, signed-in users | Stores a random single-use code for the caller, valid 60 seconds, and returns it. Rate-limited per user. |
+| `redeemWebSignInCode` | Callable, no sign-in | Deletes the code in a Firestore transaction and returns a custom token for its uid. Fails for used, expired or unknown codes. |
+
+The Firebase Blaze plan is required.
 
 ## Web page and app
 
 **Web (`apps/web`, Firebase Hosting)**
 
-- **Provider pages:** sign-in, eligibility, upload with progress and retry, call times, payment with a live waiting screen, status and history with the FedaPay receipt.
+- **Verification pages:** sign-in, eligibility, upload with progress and retry, call times, submission, and the application's status.
+- **Payment pages** (payments): carrier and number, a live waiting screen, the hosted-page fallback, and payment history with the FedaPay receipt. Verification links to them only while an application is `awaiting_fee`; without payments, that link is simply absent.
 - **Reviewer pages:** queue with time left, document viewer, checklist, call notes, decision buttons, audit history. Reviewers only.
 - French first, English second.
 
@@ -245,8 +293,9 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 
 ## Testing
 
-- **Rules:** no client writes to applications, payments, events or `verified`. Storage uploads are limited to the owner's draft folder, size and type.
-- **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, the deadline pausing and resuming, two reviewers claiming at once, approval updating the public profile.
+- **Rules:** separate suites for verification, payments and web sign-in. No client writes to applications, payments, events or `verified`. Storage uploads are limited to the owner's draft folder, size and type.
+- **Independence:** `pnpm test:boundaries` checks that neither feature imports the other or names its collections. Verification's emulator tests run end to end with no payment code: a waiver and a zero fee both reach review.
+- **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, `settleFee` called twice or after a waiver, a crash between approval and fulfilment, the deadline pausing and resuming, two reviewers claiming at once, approval updating the public profile.
 - **Sandbox:** `momo_test` success and failure numbers, the hosted page fallback.
 - **Live, before launch:** one small real payment per carrier, and one full application from upload to approval with a staff test account.
 - **App review dry run:** check the copy against Apple 3.1.3(e) and Google Play's Payments policy.
@@ -259,9 +308,9 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | --- | --- | --- | --- |
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. | Merged (PR #123). |
 | 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Merged (PR #124). Deployed on `lazonev1-5da5a`, handoff confirmed on a device, 2026-12-19. Left: Firestore TTL policies. |
-| 3 | Application drafts and document uploads. | A provider can save, leave and resume a complete application. | Next. |
-| 4 | Payment: ledger, Mobile Money requests, hosted fallback, webhook, reconciliation. | A sandbox payment moves the application to review exactly once. | Not started. Needs the FedaPay secrets. |
-| 5 | Reviewer pages, checklist, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
+| 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | In progress. Step 2's code is split into `verification/`, `payments/` and `webSignIn/`, with a boundary check. |
+| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, hosted fallback, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Not started. Needs the FedaPay secrets. |
+| 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
 | 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
 | 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
 
@@ -281,11 +330,11 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 | Web page address and domain. | Product | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |
 | FedaPay: Celtiis Mobile Money requests, fees, limits, webhook IPs. | Engineering, with FedaPay | As we go |
-| Payment arriving after an edit: a provider edits while a Mobile Money request is pending, then approves it on their phone. The money is taken, but the application is back in `draft` and doesn't move. Block edits while a payment is pending, or let an approved payment move a draft to review? | Product, engineering | Step 4 |
-| Free verification by an admin: the App Store section relies on it to show the search boost isn't bought, but no flow defines it. Define it (who qualifies, how it's recorded), or drop the argument? | Product | Step 5 |
+| Payment arriving after an edit: a provider edits while a Mobile Money request is pending, then approves it on their phone. The money is taken, but the application is back in `draft`, so `settleFee` refuses and staff must step in. Should verification block edits while `awaiting_fee` (it can't see a pending payment, by design), or should `settleFee` record the fee on a draft so the next submission skips `awaiting_fee`? | Product, engineering | Step 3 |
+| Free verification by an admin: the App Store section relies on it to show the search boost isn't bought. The fee waiver now records it (`fee.source: waiver`). Who qualifies for one? | Product | Step 5 |
 | Search boost: "Don't sell visibility" sits next to a ranking boost for verified providers. Keep the boost and accept the store review risk, or make the badge display-only? | Product | Step 6 |
 | Licence expiry: revoking for an expired licence needs its expiry date, but documents have no expiry field and are deleted after 90 days. Record expiry dates during review? | Product, engineering | Step 3 |
-| Unpaid submissions: `awaiting_payment` never times out, and it blocks a new application. Close it after how long? | Product | Step 4 |
+| Unpaid submissions: `awaiting_fee` never times out, and it blocks a new application. Close it after how long? | Product | Step 3 |
 | Missed calls: two unanswered calls create a change request, and a third change request means rejection. Should rescheduling a call count toward that limit? | Operations | Step 5 |
 
 ## FedaPay facts this design depends on
