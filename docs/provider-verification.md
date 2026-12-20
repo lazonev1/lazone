@@ -47,18 +47,18 @@ The subscription design kept every price, button and link to payment out of the 
 | Check | Provider sends | Reviewer confirms |
 | --- | --- | --- |
 | Identity | Benin national ID or CIP (front and back), or passport, plus a selfie holding the document. | The document is readable and not expired. Name and photo match the selfie and the LaZone profile name. |
-| Business registration | IFU certificate and/or RCCM extract. | The document is readable, the holder matches the provider or a business they represent, and the number has the expected format. It is checked where a public lookup exists. |
-| Qualifications | For each service category: diplomas, trade certificates (such as a CAP), professional licences or proof of experience. | The documents match the categories the provider offers. Regulated categories require the licence (C04). |
+| Business registration (optional) | IFU certificate and/or RCCM extract, if the business is registered. Informal providers can be verified without. | The document is readable, the holder matches the provider or a business they represent, and the number has the expected format. It is checked where a public lookup exists. |
+| Qualifications (optional) | For the provider's service category: diplomas, trade certificates (such as a CAP), professional licences or proof of experience. | The documents match the categories the provider offers. Regulated categories require the licence (C04). |
 | Phone call | Picks up at the profile's phone number at a time they chose. | The person answers questions about their identity and work. The reviewer writes notes; the call isn't recorded. |
 
-Every check must pass for approval. A check that is only incomplete (blurry photo, missing page) leads to a request for changes, not a rejection.
+Identity and the phone call are always checked. Business registration and qualifications are checked only when the provider sends them, and the badge details list only the checks that were done (decided 2026-12-20). Every check that applies must pass for approval. A check that is only incomplete (blurry photo, missing page) leads to a request for changes, not a rejection.
 
 ## Provider journey
 
 1. **In the app**, a provider taps **Get verified** on their profile or business tab. A screen explains the checks, the 48-hour review and that it's a paid service, then opens the LaZone web page.
 2. **Sign in.** Opened from the app, the web page signs the provider in automatically with the same LaZone account. Opened any other way, they sign in by email or phone (A04).
 3. **Check eligibility.** Before taking any money, the page lists the documents needed for the provider's categories, and the provider confirms they have them.
-4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later.
+4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later. A draft untouched for 30 days is deleted with its documents, after a warning 5 days before.
 5. **Submit.** The provider submits the application. If a fee applies, submitting is also the prompt to pay: a summary shows the fee in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the page goes straight into payment. The application waits in `awaiting_fee` meanwhile.
 6. **Pay** (payments). Payments runs the whole payment step inside the submission: carrier and number, the Mobile Money request to the provider's phone or the FedaPay hosted page, the waiting screen, and every processing error (declined, expired, network, a wrong number) with its retry. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
 7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the 48-hour clock starts. The provider sees the status on the web page and in the app.
@@ -121,6 +121,7 @@ stateDiagram-v2
 | `revoked` | Removed | Verification withdrawn later, with a reason. |
 
 - One open application per provider at a time.
+- **Untouched drafts** are deleted with their documents after 30 days, with a warning after 25. A draft with a settled fee is never deleted automatically.
 - **Unpaid submissions** close after 7 business days in `awaiting_fee` (Monday to Friday). The provider is warned 2 business days before, and the application's documents are deleted when it closes. They can start a new application at once.
 - Up to two change requests per application. A third problem is a rejection.
 - After a rejection, a provider can reapply after 30 days, with a new fee.
@@ -167,11 +168,15 @@ Clients can't write any of these collections. The only client writes are their o
 
 ```text
 verificationApplications/{applicationId}
-  uid, status, categories: string[]       // categories the review covers
-  documents: [{ id, kind: "id_front" | "id_back" | "selfie" | "ifu" | "rccm"
-                       | "qualification" | "other",
-                category?, storagePath, uploadedAt }]
-  callSlots: Timestamp[], callAttempts: number
+  uid, status, category                   // the provider's categoryName when created
+  documents: [{ id, kind: "id_front" | "id_back" | "passport" | "selfie"
+                       | "ifu" | "rccm" | "qualification" | "other",
+                contentType, size, uploadedAt }]  // file: verification/{uid}/{id}/{documentId}
+  callSlots: Timestamp[], callAttempts: number, consentAt
+  missing: ("identity" | "selfie" | "call_slots" | "consent")[]  // server-computed
+  feeDueXof?                              // while awaiting_fee
+  warnAt?, warnedAt?, expiresAt?          // housekeeping: draft deletion, unpaid closure
+  closedReason?, closedAt?
   fee?: { amountXof, settledAt,           // absent when no fee applied
           source: "payment" | "waiver",
           reference }                     // opaque: ledger ID or waiver note
@@ -312,7 +317,7 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | --- | --- | --- | --- |
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. | Merged (PR #123). |
 | 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Merged (PR #124). Deployed on `lazonev1-5da5a`, handoff confirmed on a device, 2026-12-19. Left: Firestore TTL policies. |
-| 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | In progress. Step 2's code is split into `verification/`, `payments/` and `webSignIn/`, with a boundary check. |
+| 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Built on `feature/verification-and-payment`; see [verification-applications.md](verification-applications.md). Not deployed. |
 | 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, hosted fallback, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Not started. Needs the FedaPay secrets. |
 | 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
 | 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
@@ -325,10 +330,9 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 | Question | Owner | Needed by |
 | --- | --- | --- |
 | Fee in FCFA. | Product | Step 4 |
-| Providers working informally, without IFU or RCCM: excluded, or a different badge? | Product | Step 3 |
-| Which qualification documents count for each category, and which categories are regulated. | Product, operations | Step 3 |
+| Which categories are regulated, and whether they need a licence despite qualifications being optional. | Product, operations | Step 5 |
 | Is the 48 hours calendar time or working hours? Weekend coverage. Do Benin public holidays count as business days (also for closing unpaid submissions)? | Operations | Step 5 |
-| Document retention period (90 days proposed) and APDP obligations. | Product, legal | Step 3 |
+| Document retention after a decision (90 days proposed) and APDP obligations. Drafts: 30 days untouched (decided). | Product, legal | Step 5 |
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |

@@ -5,6 +5,7 @@ import { auth, db } from './firebase';
 import { hasHandoffCode, redeemHandoffCode } from './handoff';
 import { useI18n, type MessageKey } from './i18n';
 import { SignIn } from './SignIn';
+import { Verification } from './Verification';
 
 type Profile = { firstName?: string; role?: string };
 // `uid` ties the result to the account it was loaded for, so a previous
@@ -116,10 +117,10 @@ function SignedIn({ user, account, onRetry }: { user: User; account: Account; on
   }
 
   return (
-    <main className="card">
+    <main className="card wide">
       <h1>{t('home.greeting', { name: account.profile.firstName ?? '' }).trim()}</h1>
       {accountLabel && <p className="muted">{t('home.signedInAs', { account: accountLabel })}</p>}
-      <p>{t('home.comingSoon')}</p>
+      <Verification uid={user.uid} />
       {actions}
     </main>
   );
