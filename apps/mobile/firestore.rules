@@ -740,8 +740,9 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Provider verification (docs/verification-foundation.md). Only Cloud Functions
+    // Provider verification (docs/provider-verification.md). Only Cloud Functions
     // write these collections; the users.verified result is already server-only.
+    // Independent of payments: none of these rules refer to payment collections.
 
     // A provider reads their own applications (queries must filter on uid).
     match /verificationApplications/{applicationId} {
@@ -749,20 +750,27 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Payment ledger. Holds the Mobile Money number, so only its owner reads it.
-    match /verificationPayments/{merchantReference} {
+    // Audit log: server-only.
+    match /verificationEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Payments (docs/provider-verification.md#payment). Only Cloud Functions write.
+
+    // Ledger, keyed by FedaPay merchant_reference. Holds the Mobile Money number,
+    // so only its owner reads it (queries must filter on uid).
+    match /payments/{merchantReference} {
       allow read: if isOwner(resource.data.uid);
       allow write: if false;
     }
 
-    // Audit log, FedaPay webhook deliveries and the web sign-in handoff are
-    // server-only. Sign-in codes are bearer secrets and must never be readable.
-    match /verificationEvents/{eventId} {
-      allow read, write: if false;
-    }
+    // FedaPay webhook deliveries already handled: server-only.
     match /fedapayEvents/{eventId} {
       allow read, write: if false;
     }
+
+    // Web sign-in handoff (docs/verification-foundation.md), shared by every web
+    // page. Server-only: sign-in codes are bearer secrets and must never be readable.
     match /webSignInCodes/{codeHash} {
       allow read, write: if false;
     }
