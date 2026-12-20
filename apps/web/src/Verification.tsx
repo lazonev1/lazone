@@ -283,13 +283,14 @@ function DocumentSlot({ uid, applicationId, kind, label, existing, commit, captu
       {upload.state !== 'uploading' && (
         <div className="row">
           {upload.state === 'failed' && upload.file && (
-            <button type="button" className="secondary" onClick={() => start(upload.file as File)}>{t('errors.retry')}</button>
+            <button type="button" className="accent" onClick={() => start(upload.file as File)}>{t('errors.retry')}</button>
           )}
-          <button type="button" className="secondary" onClick={() => input.current?.click()} disabled={removing}>
+          {/* Orange to add a file, neutral to replace one: the main action stands out. */}
+          <button type="button" className={existing ? 'secondary' : 'accent'} onClick={() => input.current?.click()} disabled={removing}>
             {t(existing ? 'verification.documents.replace' : adds ? 'verification.documents.addFile' : 'verification.documents.upload')}
           </button>
           {existing && (
-            <button type="button" className="link" onClick={() => void remove()} disabled={removing}>
+            <button type="button" className="danger" onClick={() => void remove()} disabled={removing}>
               {t('verification.documents.remove')}
             </button>
           )}
@@ -406,7 +407,7 @@ function AwaitingFee({ application }: { application: Application }) {
   return (
     <section aria-labelledby="fee-title">
       <h2 id="fee-title">{t('verification.fee.title')}</h2>
-      {application.feeDueXof !== null && <p>{t('verification.fee.amount', { amount: format.amount(application.feeDueXof) })}</p>}
+      {application.feeDueXof !== null && <p className="fee">{t('verification.fee.amount', { amount: format.amount(application.feeDueXof) })}</p>}
       <p>{t('verification.fee.soon')}</p>
       {application.expiresAt && (
         <p className={application.warnedAt ? 'notice' : 'hint'}>
