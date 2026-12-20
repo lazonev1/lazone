@@ -1,7 +1,8 @@
 import { initializeApp } from 'firebase/app';
-import { browserLocalPersistence, connectAuthEmulator, initializeAuth } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, connectAuthEmulator, initializeAuth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { isAppTab } from './appTab';
 
 // Public web client configuration (the same project as the mobile app). Local
 // development against emulators sets VITE_USE_FIREBASE_EMULATORS=true, which
@@ -20,7 +21,11 @@ const firebaseConfig = useEmulators
     };
 
 export const app = initializeApp(firebaseConfig);
-export const auth = initializeAuth(app, { persistence: browserLocalPersistence });
+// Auth only looks for a saved session in the storage listed here, and moves any
+// session it finds into it. Tabs opened by the app list only sessionStorage: the
+// session survives reloads, never lands in the browser's shared localStorage, and
+// a different account saved in the browser never shows up there.
+export const auth = initializeAuth(app, { persistence: isAppTab ? browserSessionPersistence : browserLocalPersistence });
 export const db = getFirestore(app);
 // Same region as the existing notification functions.
 export const functions = getFunctions(app, 'us-central1');

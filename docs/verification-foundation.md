@@ -60,10 +60,13 @@ App                         Functions                        Web page
   not revocation, so `createWebSignInCode` refuses tokens whose sign-in predates the
   account's last revocation (password change, sign-out everywhere), and redemption
   refuses codes created before one. Disabled and deleted accounts fail both.
-- A session opened from the app lasts only as long as the browser tab
-  (`browserSessionPersistence`). Android's in-app tabs share Chrome's storage, so this
-  keeps it from lingering there. If the handoff fails, any other saved session is
-  signed out, so the page never shows a different account from the app's.
+- A tab opened from the app is marked in `sessionStorage` (`appTab.ts`) and starts auth
+  with `browserSessionPersistence` only, including a sign-in by hand after a failed
+  handoff. The session survives reloads, lasts only as long as the tab, and never
+  reaches `localStorage`, which Android's in-app tabs share with Chrome. Auth must not
+  list both storages: it would move the session into `localStorage`. If the handoff
+  fails, any other saved session is signed out, so the page never shows a different
+  account from the app's.
 - If the app can't create a code (offline, rate-limited), it opens the page without
   one, and the provider signs in there.
 
