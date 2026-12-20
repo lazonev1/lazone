@@ -95,31 +95,51 @@ auth,firestore,functions`, and run `pnpm --filter ./apps/web dev`.
 
 Each item below is a console or deployment action. Merging this PR does none of them.
 
+**Status on `lazonev1-5da5a`, 2026-12-19:** all done except item 4 (TTL policies). The
+deployed rules match the repo, and the handoff from the app is confirmed on a device.
+Item 6 waits for step 4 of the plan.
+
 1. **Blaze plan.** Upgrade the project in the Firebase console. Callable functions and
    outbound calls to FedaPay require it.
-2. **Token Creator role.** Grant `roles/iam.serviceAccountTokenCreator` on the
+2. **Compute Engine API.** Enable it before the first functions deployment. 2nd gen
+   functions build and run as the default compute service account, which only exists
+   once this API is enabled. Without it, the build fails with "can not be accessed by
+   IAM".
+3. **Token Creator role.** Grant `roles/iam.serviceAccountTokenCreator` on the
    functions' runtime service account (the default compute service account for 2nd gen
    functions) to that same account, and enable the IAM Service Account Credentials API,
    so `createCustomToken` can sign tokens. Without them, redemption fails and providers
    fall back to signing in on the page.
-3. **TTL policies.** In Firestore, add TTL policies on `expiresAt` for `webSignInCodes`
+4. **TTL policies.** In Firestore, add TTL policies on `expiresAt` for `webSignInCodes`
    and `webSignInLimits`. Redemption already rejects expired codes, so TTL only cleans up.
-4. **Storage cross-service rules.** On the first deployment of `storage.rules`, accept
+5. **Storage cross-service rules.** On the first deployment of `storage.rules`, accept
    the prompt that lets Storage rules read Firestore. Without it, every verification
    upload is denied.
-5. **FedaPay secrets.** Not needed until step 4. Sandbox keys go on the test project,
-   live keys on production only:
+6. **FedaPay secrets.** Not needed until step 4 of the plan. Sandbox keys go on the
+   test project, live keys on production only:
    `pnpm dlx firebase-tools@15.5.1 functions:secrets:set FEDAPAY_SECRET_KEY --project PROJECT_ID`
    (and `FEDAPAY_WEBHOOK_SECRET`). The key's prefix (`sk_sandbox_` / `sk_live_`) selects
    the API.
-6. **Deploy**, each as an explicit, reviewed target ([runbook](development.md#explicit-deployments-and-rollback)):
+7. **Deploy**, each as an explicit, reviewed target ([runbook](development.md#explicit-deployments-and-rollback)):
    - `firestore:rules` and `storage` from `apps/mobile`
-   - `functions:createWebSignInCode,functions:redeemWebSignInCode` from `apps/mobile`
+   - `functions:createWebSignInCode,functions:redeemWebSignInCode` from `apps/mobile`.
+     The CLI makes a callable public (`allUsers` as Cloud Run Invoker) only when it
+     creates the function. If that first deployment fails, later ones don't add it, and
+     Cloud Run rejects every call before the code runs. Check with
+     `gcloud run services get-iam-policy createwebsignincode --region us-central1`.
    - Hosting from `apps/web`: `pnpm build`, then
-     `pnpm dlx firebase-tools@15.5.1 deploy --project PROJECT_ID --only hosting`
-7. **App build.** The URL scheme is a native change, so install a new development
+     `pnpm dlx firebase-tools@15.5.1 deploy --project PROJECT_ID --only hosting`.
+     Page routes are served `no-cache` and hashed assets as immutable, so a new release
+     shows up on the next load.
+8. **App build.** The URL scheme is a native change, so install a new development
    client. Set `EXPO_PUBLIC_VERIFICATION_URL=https://lazonev1-5da5a.web.app` only in
-   builds meant to show the entry. Leave it unset in production until step 4 ships.
+   builds meant to show the entry. Leave it unset in production until step 4 of the
+   plan ships.
+
+Both the app and the page hide handoff errors from the provider. To find why a handoff
+failed, read Cloud Logging, which shows each function's errors (`firebase functions:log`
+missed them):
+`gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name=("createwebsignincode" OR "redeemwebsignincode")' --project PROJECT_ID --limit 50`.
 
 ## Acceptance check
 
