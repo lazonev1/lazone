@@ -349,7 +349,7 @@ function CallTimes({ application }: { application: Application }) {
         </p>
       )}
       {state === 'saved' && <p className="ok" role="status">{t('verification.call.saved')}</p>}
-      <button type="button" className="secondary" onClick={() => void save()} disabled={state === 'saving'}>
+      <button type="button" className="soft" onClick={() => void save()} disabled={state === 'saving'}>
         {t('verification.call.save')}
       </button>
     </fieldset>

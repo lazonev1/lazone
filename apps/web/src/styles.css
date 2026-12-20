@@ -5,7 +5,9 @@
   --blue-tint: #e8f0f9;
   --orange: #ff9900;        /* secondary: always with dark text */
   --orange-dark: #e68a00;
-  --on-orange: #1b1b1b;
+  --orange-tint: #fff4e0;
+  --orange-tint-dark: #ffe6bd;
+  --on-orange-tint: #7a4200; /* 7.4:1 on the tint */
   --yellow: #fcbd02;        /* accent only: too light for text on white */
   --yellow-tint: #fff6d6;
   --red: #c0392b;           /* destructive text and borders; the app's #ff3b30 is too light for text */
@@ -42,8 +44,11 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .primary:hover:not(:disabled) { background: var(--accent-dark); }
 .secondary { background: #fff; color: var(--text); border-color: var(--border); }
 .link { background: none; color: var(--accent); min-height: 44px; padding: 8px; }
-.accent { background: var(--orange); color: var(--on-orange); font-weight: 600; }
-.accent:hover:not(:disabled) { background: var(--orange-dark); }
+.accent { background: var(--orange-tint); color: var(--on-orange-tint); border-color: var(--orange); }
+.accent:hover:not(:disabled) { background: var(--orange-tint-dark); }
+/* A lighter primary action: saving part of the form. */
+.soft { background: var(--blue-tint); color: var(--blue-dark); border-color: var(--blue); }
+.soft:hover:not(:disabled) { background: #d4e3f3; }
 .danger { background: #fff; color: var(--red); border-color: var(--red); }
 .danger:hover:not(:disabled) { background: var(--red-tint); }
 .tabs { display: flex; gap: 8px; margin: 16px 0 4px; }
