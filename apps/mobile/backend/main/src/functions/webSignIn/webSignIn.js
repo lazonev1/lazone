@@ -1,4 +1,5 @@
-// Sign-in handoff from the app to the verification web page.
+// Sign-in handoff from the app to the LaZone web page. Shared: any feature's page
+// (verification, payments) is opened signed in this way.
 //
 // The in-app browser tab does not share the app's Firebase session. The app asks
 // for a single-use code, opens the page with it in the URL fragment, and the page

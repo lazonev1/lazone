@@ -5,7 +5,7 @@ const { Buffer } = require('node:buffer');
 const { createHmac } = require('node:crypto');
 const {
   FedaPayError, fedapayEnvironment, fedapayRequest, verifyWebhookSignature, API_BASES,
-} = require('../verification/fedapayClient');
+} = require('../payments/fedapayClient');
 
 async function main() {
   // Environment follows the key.

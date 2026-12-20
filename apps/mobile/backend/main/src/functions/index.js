@@ -273,8 +273,8 @@ exports.sendBookingStatusNotification = onDocumentUpdated(
   }
 );
 
-// Provider verification: sign-in handoff from the app to the web page.
-const webSignIn = require('./verification/webSignIn');
+// Web sign-in handoff: opens the LaZone web page from the app, signed in.
+const webSignIn = require('./webSignIn/webSignIn');
 
 exports.createWebSignInCode = webSignIn.createWebSignInCode;
 exports.redeemWebSignInCode = webSignIn.redeemWebSignInCode;

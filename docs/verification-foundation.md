@@ -12,6 +12,9 @@ from the app signs them in.
 
 ## What changed
 
+This table describes step 2 as merged (PR #124). The layout has since changed; see
+[Restructured after step 2](#restructured-after-step-2).
+
 | Area | Change |
 | --- | --- |
 | Firestore rules | `verificationApplications` and `verificationPayments`: the owner reads them, and nobody writes. `verificationEvents`, `fedapayEvents`, `webSignInCodes` and `webSignInLimits`: no client access at all. |
@@ -19,6 +22,26 @@ from the app signs them in.
 | Functions | `createWebSignInCode` and `redeemWebSignInCode` (`verification/webSignIn.js`). `verification/fedapayClient.js` declares the FedaPay secrets and provides a `fetch` request helper and the webhook signature check. No function uses the FedaPay client yet. |
 | Web | New `apps/web`: Vite, React, TypeScript, Firebase Hosting. Sign-in by phone (SMS) or email, the handoff from the app, French first with English. Only providers get past sign-in; the page then says applications open soon. |
 | App | `lazone://` URL scheme. A **Get verified** card on the business tab and an explanation screen (`/verification`) that open the web page in an in-app browser tab, signed in. Both stay hidden until `EXPO_PUBLIC_VERIFICATION_URL` is set. |
+
+## Restructured after step 2
+
+Verification and payments are independent features
+([design](provider-verification.md#verification-and-payments-are-independent)), so step
+2's code was split on `feature/verification-and-payment`:
+
+| Before | After |
+| --- | --- |
+| `verification/webSignIn.js` | `webSignIn/webSignIn.js`, with its own `collections.js`. Shared by every web page. |
+| `verification/fedapayClient.js` | `payments/fedapayClient.js` |
+| `verification/collections.js` listed every collection | One `collections.js` per feature: verification, payments and web sign-in |
+| `verificationPayments` collection | `payments`, with a `purpose` field instead of an `applicationId` |
+| `testVerificationRules.mjs` covered all six collections | `testVerificationRules.mjs`, `testPaymentRules.mjs` and `testWebSignInRules.mjs`, sharing `rulesTestKit.mjs` |
+| — | `test:boundaries` (`testFeatureBoundaries.mjs`), also in CI: neither feature may import the other or name its collections |
+
+Function names and behaviour are unchanged, so the deployed functions keep working.
+The Firestore rules changed (`verificationPayments` became `payments`) and need
+deploying with `--only firestore:rules`. Both collections were empty on
+`lazonev1-5da5a` when this changed (2026-12-20), so no data moves.
 
 ## Departures from the design
 
@@ -75,9 +98,10 @@ App                         Functions                        Web page
 From the root, with Java 21 and the usual emulator ports free:
 
 ```sh
-pnpm --filter ./apps/mobile test:rules:emulator     # now includes testVerificationRules.mjs
+pnpm --filter ./apps/mobile test:rules:emulator     # verification, payment and web sign-in rules
 pnpm --filter ./apps/mobile test:storage:emulator   # now also starts Firestore (port 8080)
 pnpm --filter ./apps/mobile test:fedapay            # no emulator, no network
+pnpm --filter ./apps/mobile test:boundaries         # verification and payments stay independent
 pnpm --filter ./apps/web test                       # FR/EN keys and placeholders
 pnpm --filter ./apps/web test:sign-in:emulator      # Auth + Firestore + Functions, demo-web-sign-in
 pnpm --filter ./apps/web build

@@ -2,8 +2,9 @@
 // `fedapay` package pins axios 0.28, which has unpatched high advisories, and
 // this module runs with the FedaPay secret key.
 //
-// Step 2 provides configuration, the request helper and webhook signature checks.
-// Endpoint calls (transactions, tokens, Mobile Money requests) arrive in step 4.
+// Part of payments, not verification: nothing outside payments/ imports it.
+// Provides configuration, the request helper and webhook signature checks.
+// Endpoint calls (transactions, tokens, Mobile Money requests) arrive with step 4.
 const { Buffer } = require('node:buffer');
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { defineSecret } = require('firebase-functions/params');
