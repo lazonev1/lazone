@@ -1,0 +1,46 @@
+{
+  "language": { "switch": "English", "switchLabel": "Switch to English" },
+  "loading": "Chargement…",
+  "handoff": {
+    "signingIn": "Connexion avec votre compte de l'application…",
+    "failed": "La connexion automatique n'a pas fonctionné. Connectez-vous ci-dessous."
+  },
+  "signIn": {
+    "title": "Connectez-vous à LaZone",
+    "subtitle": "Utilisez le même compte que dans l'application LaZone.",
+    "methods": "Mode de connexion",
+    "withPhone": "Téléphone",
+    "withEmail": "E-mail",
+    "phoneLabel": "Numéro de téléphone",
+    "phoneHint": "Sans indicatif, nous ajoutons +229 (Bénin).",
+    "sendCode": "Recevoir un code par SMS",
+    "codeLabel": "Code reçu par SMS",
+    "codeSentTo": "Nous avons envoyé un code au {{phone}}.",
+    "verifyCode": "Se connecter",
+    "changeNumber": "Utiliser un autre numéro",
+    "emailLabel": "Adresse e-mail",
+    "passwordLabel": "Mot de passe",
+    "submit": "Se connecter"
+  },
+  "errors": {
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
+    "tooManyRequests": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "invalidPhone": "Ce numéro de téléphone n'est pas valide.",
+    "invalidCode": "Ce code n'est pas le bon. Vérifiez le SMS et réessayez.",
+    "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
+    "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+    "generic": "Une erreur est survenue. Réessayez.",
+    "noAccount": "Aucun compte LaZone n'utilise ce numéro. Créez d'abord votre compte dans l'application LaZone.",
+    "retry": "Réessayer"
+  },
+  "account": {
+    "incomplete": "Terminez la création de votre compte dans l'application LaZone, puis revenez ici.",
+    "notProvider": "La vérification est réservée aux prestataires. Créez d'abord votre activité dans l'application LaZone."
+  },
+  "home": {
+    "greeting": "Bonjour {{name}}",
+    "signedInAs": "Connecté en tant que {{account}}",
+    "comingSoon": "Les demandes de vérification ouvrent bientôt. Vous pourrez commencer la vôtre ici.",
+    "signOut": "Se déconnecter"
+  }
+}

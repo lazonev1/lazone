@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/useToast';
 import { getStatusBackgroundColor, getStatusColor, getStatusLabel } from '@/components/booking/BookingStatus';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/localization';
+import GetVerifiedCard from '@/components/verification/GetVerifiedCard';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -194,6 +195,8 @@ export default function BusinessScreen() {
             </TouchableOpacity>
           </View>
         )}
+
+        <GetVerifiedCard />
 
         {/* ── Performance Metrics ────────────────────────── */}
         <View style={styles.metricsGrid}>

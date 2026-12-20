@@ -189,5 +189,23 @@
     "justNow": "Just now",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago"
+  },
+  "verification": {
+    "entryTitle": "Get verified",
+    "entrySubtitle": "Have LaZone check your identity, business and qualifications.",
+    "entryHint": "Explains the verification service before opening the LaZone web page.",
+    "title": "Verification",
+    "heading": "Verified by LaZone",
+    "intro": "We will verify your identity and your qualifications for the services that you offer:",
+    "checks": {
+      "identity": "Your identity: an ID document and a selfie.",
+      "business": "Your business registration: your IFU (Imprimé Fiscal Unique) or any similar document.",
+      "qualifications": "Your qualifications for each service category.",
+      "call": "A phone call with you at a time you choose."
+    },
+    "review": "We review your application within 48 hours of payment. If everything checks out, your profile shows the Verified by LaZone badge.",
+    "paid": "Verification is an optional paid service. The fee pays for the review, whatever the outcome, and isn’t refunded. You apply and pay on the LaZone web page.",
+    "continue": "Continue on the web",
+    "unavailable": "Verification isn’t available yet."
   }
 }

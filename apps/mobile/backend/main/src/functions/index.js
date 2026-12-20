@@ -272,3 +272,9 @@ exports.sendBookingStatusNotification = onDocumentUpdated(
     await removeInvalidTokens(new Map([[recipientId, tokens]]), invalidTokens);
   }
 );
+
+// Provider verification: sign-in handoff from the app to the web page.
+const webSignIn = require('./verification/webSignIn');
+
+exports.createWebSignInCode = webSignIn.createWebSignInCode;
+exports.redeemWebSignInCode = webSignIn.redeemWebSignInCode;

@@ -189,5 +189,23 @@
     "justNow": "À l'instant",
     "hoursAgo": "il y a {{count}} h",
     "daysAgo": "il y a {{count}} j"
+  },
+  "verification": {
+    "entryTitle": "Faire vérifier mon profil",
+    "entrySubtitle": "Nous allons vérifie votre identité, votre activité et vos qualifications.",
+    "entryHint": "Présente le service de vérification avant d’ouvrir la page web de LaZone.",
+    "title": "Vérification",
+    "heading": "Vérifié par LaZone",
+    "intro": "L’équipe LaZone vérifie que vous êtes bien la personne indiquée et que vous êtes qualifié pour les services que vous proposez :",
+    "checks": {
+      "identity": "Votre identité : une pièce d’identité et un selfie.",
+      "business": "L’enregistrement de votre activité : IFU (Imprimé Fiscal Unique) ou autres documents similaires.",
+      "qualifications": "Vos qualifications pour chaque catégorie de service.",
+      "call": "Un appel téléphonique avec vous, au moment de votre choix."
+    },
+    "review": "Nous examinons votre demande dans les 48 heures suivant le paiement. Si tout est en ordre, votre profil affiche le badge Vérifié par LaZone.",
+    "paid": "La vérification est un service payant et facultatif. Les frais couvrent l’examen, quel qu’en soit le résultat, et ne sont pas remboursés. Vous faites votre demande et payez sur la page web de LaZone.",
+    "continue": "Continuer sur le web",
+    "unavailable": "La vérification n’est pas encore disponible."
   }
 }

@@ -39,6 +39,30 @@ service firebase.storage {
       allow delete: if isOwner(providerId);
     }
 
+    // Provider verification documents (docs/verification-foundation.md). Private:
+    // no client reads or listing. Reviewers get short-lived signed URLs from a
+    // Cloud Function. A provider writes only into their own application, and only
+    // while it is a draft or has changes requested.
+    function isVerificationDocument() {
+      return request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    }
+
+    function isEditableApplication(userId, applicationId) {
+      let application = firestore.get(/databases/(default)/documents/verificationApplications/$(applicationId)).data;
+      return application.uid == userId
+        && application.status in ['draft', 'changes_requested'];
+    }
+
+    match /verification/{userId}/{applicationId}/{documentId} {
+      allow read: if false;
+      allow create, update: if isOwner(userId)
+        && isVerificationDocument()
+        && isEditableApplication(userId, applicationId);
+      allow delete: if isOwner(userId) && isEditableApplication(userId, applicationId);
+    }
+
     // Reserved for private evidence. No client access until a separately
     // reviewed persistence/retrieval/retention flow is implemented (P01/S07).
     match /private/{allPaths=**} {
