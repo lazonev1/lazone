@@ -196,10 +196,10 @@
     "entryHint": "Explains the verification service before opening the LaZone web page.",
     "title": "Verification",
     "heading": "Verified by LaZone",
-    "intro": "LaZone staff check that you are who you say you are and that you are qualified for the services you offer:",
+    "intro": "We will verify your identity and your qualifications for the services that you offer:",
     "checks": {
       "identity": "Your identity: an ID document and a selfie.",
-      "business": "Your business registration: IFU or RCCM.",
+      "business": "Your business registration: your IFU (Imprimé Fiscal Unique) or any similar document.",
       "qualifications": "Your qualifications for each service category.",
       "call": "A phone call with you at a time you choose."
     },
