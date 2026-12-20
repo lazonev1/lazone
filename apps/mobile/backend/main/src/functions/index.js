@@ -278,3 +278,11 @@ const webSignIn = require('./webSignIn/webSignIn');
 
 exports.createWebSignInCode = webSignIn.createWebSignInCode;
 exports.redeemWebSignInCode = webSignIn.redeemWebSignInCode;
+
+// Provider verification: drafts, submission, fee waiver and hourly housekeeping.
+const verification = require('./verification/functions');
+
+exports.saveVerificationDraft = verification.saveVerificationDraft;
+exports.submitVerificationApplication = verification.submitVerificationApplication;
+exports.reviewerAction = verification.reviewerAction;
+exports.runVerificationSchedule = verification.runVerificationSchedule;

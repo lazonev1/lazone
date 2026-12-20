@@ -9,7 +9,9 @@ imports the other or names the other's collections; `pnpm test:boundaries` check
 [provider verification](../../../../../../docs/provider-verification.md).
 
 - `verification/`: provider verification. Its collections are `verificationApplications` and
-  `verificationEvents`.
+  `verificationEvents`. Functions: `saveVerificationDraft`, `submitVerificationApplication`,
+  `reviewerAction` and the hourly `runVerificationSchedule`. `fees.js` is the only entry point
+  for settling a fee. See [applications](../../../../../../docs/verification-applications.md).
 - `payments/`: the `fetch`-based FedaPay client. Its collections are `payments` (the ledger)
   and `fedapayEvents`. Payments will settle a verification fee only through verification's
   fee entry point.
