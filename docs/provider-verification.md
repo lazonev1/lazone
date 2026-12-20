@@ -227,8 +227,8 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
   3. The page calls `redeemWebSignInCode`, which deletes the code and returns a Firebase custom token for that uid. The page signs in with it and removes the fragment from the address.
   4. A used, expired or unknown code fails. The page then shows the normal sign-in.
 
-  The custom token never appears in a URL. The code alone is worth one sign-in within 60 seconds.
-- **Return to the app:** the page links back with a custom URL scheme (`lazone://verification`), opened with `openAuthSessionAsync`. The app doesn't define a scheme yet; step 2 adds it.
+  The custom token never appears in a URL. The code alone is worth one sign-in within 60 seconds. The session lasts as long as the tab, survives reloads, and stays out of the browser's shared storage.
+- **Return to the app:** the provider closes the tab. The page has no link back while it has nothing to report to the app. The tab opens with `openAuthSessionAsync` and the app's `lazone://verification` scheme, which step 2 adds, so a later step can send the provider back after an action such as payment.
 - **Store rules:** Apple and Google treat an in-app browser tab like the browser. Opening the payment page this way is allowed for a real-world service (Apple 3.1.3(e)).
 
 ## Privacy and security
@@ -255,15 +255,17 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 
 Each step ships on its own branch and PR, in this order.
 
-| Step | Delivers | Done when |
-| --- | --- | --- |
-| 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. |
-| 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. |
-| 3 | Application drafts and document uploads. | A provider can save, leave and resume a complete application. |
-| 4 | Payment: ledger, Mobile Money requests, hosted fallback, webhook, reconciliation. | A sandbox payment moves the application to review exactly once. |
-| 5 | Reviewer pages, checklist, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. |
-| 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. |
-| 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. |
+| Step | Delivers | Done when | Status |
+| --- | --- | --- | --- |
+| 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. | Merged (PR #123). |
+| 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Met on `lazonev1-5da5a`, 2026-12-19: deployed, handoff confirmed on a device. PR from `feature/verification-foundation` awaits merge. Left: Firestore TTL policies. |
+| 3 | Application drafts and document uploads. | A provider can save, leave and resume a complete application. | Next. |
+| 4 | Payment: ledger, Mobile Money requests, hosted fallback, webhook, reconciliation. | A sandbox payment moves the application to review exactly once. | Not started. Needs the FedaPay secrets. |
+| 5 | Reviewer pages, checklist, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
+| 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
+| 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
+
+Step 2's runbook, deployment status and traps are in `docs/verification-foundation.md` on `feature/verification-foundation`.
 
 ## Open questions
 
