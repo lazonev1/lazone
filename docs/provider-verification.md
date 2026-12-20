@@ -23,9 +23,10 @@ Providers can choose to pay a one-time fee for LaZone to check their identity, b
 Verification is the service; payments is how its fee gets paid. They're separate features with separate code, collections, rules, tests and web pages, built on one branch only for convenience. Removing payments must leave verification working as usual.
 
 - **Verification owns the fee.** It decides whether a fee applies (`VERIFICATION_FEE_XOF`, a Functions parameter; `0` means no fee) and when it's settled. An application waits in `awaiting_fee` until its fee is settled, or skips that state when no fee applies.
-- **One entry point.** `verification/fees.js` exposes `feeDue(applicationId)` and `settleFee(applicationId, { source, reference, amountXof })`. `source` is `payment` or `waiver`; `reference` is opaque to verification. `settleFee` is idempotent: it moves the application to review only if it's still `awaiting_fee`, and returns whether it did.
+- **One entry point.** `verification/fees.js` exposes `feeDue(applicationId)` and `settleFee(applicationId, { source, reference, amountXof })`. `source` is `payment` or `waiver`; `reference` is opaque to verification. `settleFee` is idempotent and returns whether it applied. On an `awaiting_fee` application it records the fee and moves it to review. On a `draft` (the provider edited while a Mobile Money request was pending) it records the fee and leaves the draft as it is, so the next submission goes straight to review without asking for payment again. It refuses a fee already settled, and a closed, rejected or approved application.
 - **Payments knows only a purpose.** A ledger entry records what it pays for as `purpose: { type: "verification", id }`. A small adapter in `payments/` maps that purpose to `verification/fees.js`. It's the only place payments imports verification, and verification never imports payments.
 - **No shared collections.** Verification never reads or writes `payments` or `fedapayEvents`. Payments never reads or writes `verificationApplications` or `verificationEvents`. `pnpm test:boundaries` fails the build if either does.
+- **In the provider's flow**, payment is part of submitting: when a fee is configured, submitting prompts the provider to pay right away, and the payment step appears inside the verification flow. Payments owns that step and all its errors; verification only waits for `settleFee`.
 - **Without payments**, staff settle fees with a waiver from the reviewer tools, or the fee is set to `0`. Everything else (drafts, uploads, review, badge) is unchanged.
 - **Shared by both:** the web app (`apps/web`) and the web sign-in handoff (`webSignIn/`), which opens any LaZone page signed in from the app.
 
@@ -58,8 +59,8 @@ Every check must pass for approval. A check that is only incomplete (blurry phot
 2. **Sign in.** Opened from the app, the web page signs the provider in automatically with the same LaZone account. Opened any other way, they sign in by email or phone (A04).
 3. **Check eligibility.** Before taking any money, the page lists the documents needed for the provider's categories, and the provider confirms they have them.
 4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later.
-5. **Submit.** The provider submits the application. If a fee applies, a summary shows it in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the application waits for the fee.
-6. **Pay** (payments). The page hands over to payments: a Mobile Money request to the provider's phone, or the FedaPay hosted page. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
+5. **Submit.** The provider submits the application. If a fee applies, submitting is also the prompt to pay: a summary shows the fee in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the page goes straight into payment. The application waits in `awaiting_fee` meanwhile.
+6. **Pay** (payments). Payments runs the whole payment step inside the submission: carrier and number, the Mobile Money request to the provider's phone or the FedaPay hosted page, the waiting screen, and every processing error (declined, expired, network, a wrong number) with its retry. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
 7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the 48-hour clock starts. The provider sees the status on the web page and in the app.
 8. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, SMS or email.
 
@@ -99,26 +100,28 @@ stateDiagram-v2
   draft --> in_review: provider submits, no fee
   awaiting_fee --> draft: provider edits
   awaiting_fee --> in_review: fee settled (payment or waiver)
+  awaiting_fee --> closed: unpaid after 7 business days
   in_review --> changes_requested: something missing or unreadable
   changes_requested --> in_review: provider resubmits
   changes_requested --> closed: no reply in 14 days
   in_review --> approved: all checks pass
   in_review --> rejected: a check fails
-  approved --> revoked: fraud, complaint or expired licence
+  approved --> revoked: fraud or complaint
 ```
 
 | Status | Badge | Meaning |
 | --- | --- | --- |
-| `draft` | No | Documents being added. No fee settled. |
-| `awaiting_fee` | No | Submitted, waiting for the fee to be settled. Skipped when no fee applies. Verification doesn't know or care how the fee gets paid. |
+| `draft` | No | Documents being added. Usually no fee settled; if a payment arrived after an edit, the fee is recorded and the next submission skips `awaiting_fee`. |
+| `awaiting_fee` | No | Submitted, waiting for the fee to be settled. Skipped when no fee applies or the fee is already settled. Verification doesn't know or care how the fee gets paid. Closes after 7 business days unpaid. |
 | `in_review` | No | Fee settled, or none applies. A reviewer has 48 hours. |
 | `changes_requested` | No | The reviewer needs a new document or a call. The clock is paused. |
 | `approved` | Yes | All checks passed. |
 | `rejected` | No | A check failed. The reason is shown. Reapplying needs a new fee. |
-| `closed` | No | The requested changes never arrived. No refund. |
+| `closed` | No | The requested changes never arrived (no refund), or the fee wasn't settled within 7 business days. Its documents are deleted. |
 | `revoked` | Removed | Verification withdrawn later, with a reason. |
 
 - One open application per provider at a time.
+- **Unpaid submissions** close after 7 business days in `awaiting_fee` (Monday to Friday). The provider is warned 2 business days before, and the application's documents are deleted when it closes. They can start a new application at once.
 - Up to two change requests per application. A third problem is a rejection.
 - After a rejection, a provider can reapply after 30 days, with a new fee.
 - Fraud (forged documents, someone else's ID) is rejected, may lead to account suspension, and blocks reapplying.
@@ -135,7 +138,7 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 - **Same transaction for every retry.** A declined or canceled transaction is paid again. The hosted-page fallback generates a token for that same transaction. A new attempt is created only after the previous one expired (24 hours).
 - **Approve, then fulfil.** Approval and fulfilment are two steps, because payments can't write verification data. First the ledger entry becomes `approved`, once, in a Firestore transaction. Then payments calls `settleFee` and records the result on the entry (`fulfilment: applied | refused`). An approved entry with no fulfilment is retried by the hourly reconciliation, and `settleFee` is idempotent, so a crash between the two steps costs only a delay.
 - **Never trust the incoming status.** The webhook checks the signature, then fetches the transaction from FedaPay. An hourly job asks FedaPay about anything still pending, because expired payments send no webhook.
-- **If `settleFee` refuses** (the fee was already settled, waived, or the application left `awaiting_fee`), the money was still taken. The entry is flagged for staff to handle manually. FedaPay refunds can only be done by hand, for MTN only.
+- **If `settleFee` refuses** (the fee was already settled or waived, or the application was closed, rejected or approved), the money was still taken. The entry is flagged for staff to handle manually. FedaPay refunds can only be done by hand, for MTN only.
 - **The amount is copied into the ledger entry** when it is created, so a later price change doesn't affect a payment in progress.
 
 ## Review operations
@@ -155,7 +158,8 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 - **Tapping it** shows what was checked and the approval date: identity, business registration, qualifications for the listed categories, phone call. No documents or numbers are shown.
 - **Search:** verified providers get a ranking boost as a trust signal, the same for every verified provider.
 - **Category changes:** adding a category after approval doesn't extend the badge to it. The badge details list only the categories that were checked.
-- **Revocation:** the badge is removed for fraud, serious complaints, or an expired licence in a regulated category. The provider is told why and can contact support.
+- **Revocation:** the badge is removed for fraud or serious complaints. The provider is told why and can contact support.
+- **Expiry:** licence and ID expiry aren't tracked for now (decided 2026-12-20). A document must be valid when reviewed; a badge doesn't lapse when a document later expires.
 
 ## Data model
 
@@ -219,7 +223,7 @@ Functions live in `apps/mobile/backend/main/src/functions`, next to the existing
 | `submitVerificationApplication` | Callable | Checks that all required documents exist in Storage, then moves the draft to `awaiting_fee`, or straight to `in_review` when no fee applies or after a change request. |
 | `reviewerAction` | Callable, reviewers only | Claim, record a check, waive the fee, request changes, approve, reject, revoke. Writes the audit log, and updates `users.verified` and the public profile together. |
 | `getVerificationDocumentUrl` | Callable, reviewers only | Returns a 5-minute signed URL for one document and logs the access. |
-| `runVerificationSchedule` | Scheduled, hourly | Deadline alerts, closing applications after 14 days without changes, deleting documents past retention. |
+| `runVerificationSchedule` | Scheduled, hourly | Deadline alerts, warning and then closing unpaid submissions (7 business days in `awaiting_fee`), closing applications after 14 days without changes, deleting documents past retention. |
 
 `verification/fees.js` isn't a deployed function. It's the entry point payments calls: `feeDue` and `settleFee`, described above. Parameter: `VERIFICATION_FEE_XOF`.
 
@@ -295,7 +299,7 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 
 - **Rules:** separate suites for verification, payments and web sign-in. No client writes to applications, payments, events or `verified`. Storage uploads are limited to the owner's draft folder, size and type.
 - **Independence:** `pnpm test:boundaries` checks that neither feature imports the other or names its collections. Verification's emulator tests run end to end with no payment code: a waiver and a zero fee both reach review.
-- **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, `settleFee` called twice or after a waiver, a crash between approval and fulfilment, the deadline pausing and resuming, two reviewers claiming at once, approval updating the public profile.
+- **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, `settleFee` called twice, after a waiver, on a draft (the next submission skips the fee) and after the application closed, an unpaid submission closing after 7 business days across a weekend, a crash between approval and fulfilment, the deadline pausing and resuming, two reviewers claiming at once, approval updating the public profile.
 - **Sandbox:** `momo_test` success and failure numbers, the hosted page fallback.
 - **Live, before launch:** one small real payment per carrier, and one full application from upload to approval with a staff test account.
 - **App review dry run:** check the copy against Apple 3.1.3(e) and Google Play's Payments policy.
@@ -323,18 +327,14 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 | Fee in FCFA. | Product | Step 4 |
 | Providers working informally, without IFU or RCCM: excluded, or a different badge? | Product | Step 3 |
 | Which qualification documents count for each category, and which categories are regulated. | Product, operations | Step 3 |
-| Is the 48 hours calendar time or working hours? Weekend coverage. | Operations | Step 5 |
-| When an ID or licence expires: keep the badge, or require a re-check (paid or free)? | Product | Step 6 |
+| Is the 48 hours calendar time or working hours? Weekend coverage. Do Benin public holidays count as business days (also for closing unpaid submissions)? | Operations | Step 5 |
 | Document retention period (90 days proposed) and APDP obligations. | Product, legal | Step 3 |
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |
 | FedaPay: Celtiis Mobile Money requests, fees, limits, webhook IPs. | Engineering, with FedaPay | As we go |
-| Payment arriving after an edit: a provider edits while a Mobile Money request is pending, then approves it on their phone. The money is taken, but the application is back in `draft`, so `settleFee` refuses and staff must step in. Should verification block edits while `awaiting_fee` (it can't see a pending payment, by design), or should `settleFee` record the fee on a draft so the next submission skips `awaiting_fee`? | Product, engineering | Step 3 |
 | Free verification by an admin: the App Store section relies on it to show the search boost isn't bought. The fee waiver now records it (`fee.source: waiver`). Who qualifies for one? | Product | Step 5 |
 | Search boost: "Don't sell visibility" sits next to a ranking boost for verified providers. Keep the boost and accept the store review risk, or make the badge display-only? | Product | Step 6 |
-| Licence expiry: revoking for an expired licence needs its expiry date, but documents have no expiry field and are deleted after 90 days. Record expiry dates during review? | Product, engineering | Step 3 |
-| Unpaid submissions: `awaiting_fee` never times out, and it blocks a new application. Close it after how long? | Product | Step 3 |
 | Missed calls: two unanswered calls create a change request, and a third change request means rejection. Should rescheduling a call count toward that limit? | Operations | Step 5 |
 
 ## FedaPay facts this design depends on
