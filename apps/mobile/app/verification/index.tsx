@@ -11,7 +11,7 @@ import { openVerificationPage, verificationPageUrl } from '@/services/verificati
 const CHECKS = ['identity', 'business', 'qualifications', 'call'] as const;
 
 // Explains the paid verification service before opening the web page. Also the
-// target of lazone://verification, which the web page links back to.
+// target of lazone://verification, the return URL of the in-app browser session.
 export default function VerificationScreen() {
   const { t } = useTranslation(['provider', 'common']);
   const navigation = useNavigation();

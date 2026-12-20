@@ -49,7 +49,6 @@ App                         Functions                        Web page
  │                           delete it in a transaction,
  │                           check expiry and account ─────▶ custom token
  │                                                           signInWithCustomToken
- │ ◀──────────────── lazone://verification ("Back to the app")
 ```
 
 - Codes are stored by hash, so even a reader of `webSignInCodes` can't use them.
@@ -125,9 +124,8 @@ On a development build with `EXPO_PUBLIC_VERIFICATION_URL` set, and a provider a
 
 1. Business tab → **Get verified** → **Continue on the web**. The page opens in an in-app
    tab, already signed in as the same account, with no `#code` left in the address.
-2. **Back to the app** closes the tab and returns to the verification screen. On
-   Android, check that this doesn't push a second verification screen: Expo Router also
-   receives the `lazone://verification` link that ends the browser session.
+2. Closing the tab (✕ or back) returns to the verification screen. The page has no
+   link back to the app: it has nothing to report to it yet.
 3. Open the page in a desktop browser and sign in by phone and by email with the same
    account: both work.
 4. A requester account sees "Verification is for providers". An unknown phone number

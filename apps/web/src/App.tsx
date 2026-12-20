@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { APP_RETURN_URL, hasHandoffCode, openedFromApp, redeemHandoffCode } from './handoff';
+import { hasHandoffCode, redeemHandoffCode } from './handoff';
 import { useI18n, type MessageKey } from './i18n';
 import { SignIn } from './SignIn';
 
@@ -90,7 +90,6 @@ function SignedIn({ user, account, onRetry }: { user: User; account: Account; on
 
   const actions = (
     <div className="actions">
-      {openedFromApp() && <a className="button primary" href={APP_RETURN_URL}>{t('home.backToApp')}</a>}
       <button type="button" className="secondary" onClick={() => void signOut(auth)}>{t('home.signOut')}</button>
     </div>
   );

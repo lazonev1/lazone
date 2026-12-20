@@ -41,7 +41,6 @@
     "greeting": "Hello {{name}}",
     "signedInAs": "Signed in as {{account}}",
     "comingSoon": "Verification applications open soon. You'll be able to start yours here.",
-    "backToApp": "Back to the app",
     "signOut": "Sign out"
   }
 }

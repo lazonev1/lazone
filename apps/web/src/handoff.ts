@@ -7,9 +7,6 @@ import { browserSessionPersistence, setPersistence, signInWithCustomToken, signO
 import { httpsCallable } from 'firebase/functions';
 import { auth, functions } from './firebase';
 
-const OPENED_FROM_APP_KEY = 'lazone.openedFromApp';
-export const APP_RETURN_URL = 'lazone://verification';
-
 function readAndClearCode(): string | null {
   const hash = window.location.hash;
   if (!hash) return null;
@@ -19,11 +16,6 @@ function readAndClearCode(): string | null {
 }
 
 const handoffCode = readAndClearCode();
-if (handoffCode) sessionStorage.setItem(OPENED_FROM_APP_KEY, '1');
-
-export function openedFromApp(): boolean {
-  return sessionStorage.getItem(OPENED_FROM_APP_KEY) === '1';
-}
 
 export function hasHandoffCode(): boolean {
   return handoffCode !== null;

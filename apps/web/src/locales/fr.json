@@ -41,7 +41,6 @@
     "greeting": "Bonjour {{name}}",
     "signedInAs": "Connecté en tant que {{account}}",
     "comingSoon": "Les demandes de vérification ouvrent bientôt. Vous pourrez commencer la vôtre ici.",
-    "backToApp": "Retour à l'application",
     "signOut": "Se déconnecter"
   }
 }
