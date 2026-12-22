@@ -42,17 +42,26 @@ so no composite index is needed. The schedule records a warning on the applicati
 (`warnedAt`) and in the audit log, and the page shows it; push, SMS and email delivery
 come with notifications (step 5).
 
-## Owner actions on `lazonev1-5da5a`
+## Deployment on `lazonev1-5da5a`
 
-1. **Deploy the functions**, from `apps/mobile`:
-   `pnpm dlx firebase-tools@15.5.1 deploy --project lazonev1-5da5a --only functions:saveVerificationDraft,functions:submitVerificationApplication,functions:reviewerAction,functions:runVerificationSchedule`.
-   The scheduled function needs the Cloud Scheduler API; the CLI offers to enable it.
-2. **Deploy hosting**, from `apps/web`: `pnpm build`, then `--only hosting`.
-3. **Fee:** leave it at `0` until payments (step 4) ship. With a fee and no payments,
-   only a waiver can move an application to review.
-4. **Reviewers:** give staff the `reviewer` custom claim (Admin SDK
-   `setCustomUserClaims(uid, { reviewer: true })`). Until the reviewer pages (step 5),
-   a waiver is a `reviewerAction` call with `{ action: 'waive_fee', applicationId }`.
+Deployed 2026-12-20, checked 2026-12-21:
+
+- **Functions:** `saveVerificationDraft`, `submitVerificationApplication`,
+  `reviewerAction` and `runVerificationSchedule` were deployed at 07:16 UTC, after the
+  last backend change (`155aa14`). Cloud Scheduler runs `runVerificationSchedule` every
+  60 minutes.
+- **Fee:** `VERIFICATION_FEE_XOF=0` (no fee). Leave it at `0` until payments (step 4)
+  ship. With a fee and no payments, only a waiver can move an application to review.
+- **Hosting:** last deployed at 08:01 UTC. Its JS and CSS asset hashes match a build of
+  `639b8c1`, so the live page is the branch's current page.
+
+To redeploy, from `apps/mobile`:
+`pnpm dlx firebase-tools@15.5.1 deploy --project lazonev1-5da5a --only functions:saveVerificationDraft,functions:submitVerificationApplication,functions:reviewerAction,functions:runVerificationSchedule`.
+For hosting, from `apps/web`: `pnpm build`, then `--only hosting`.
+
+**Still to do:** give staff the `reviewer` custom claim (Admin SDK
+`setCustomUserClaims(uid, { reviewer: true })`). Until the reviewer pages (step 5), a
+waiver is a `reviewerAction` call with `{ action: 'waive_fee', applicationId }`.
 
 ## Tests
 
