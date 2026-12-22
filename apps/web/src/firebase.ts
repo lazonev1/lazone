@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { browserLocalPersistence, browserSessionPersistence, connectAuthEmulator, initializeAuth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { connectStorageEmulator, getStorage } from 'firebase/storage';
 import { isAppTab } from './appTab';
 
 // Public web client configuration (the same project as the mobile app). Local
@@ -10,12 +11,13 @@ import { isAppTab } from './appTab';
 const useEmulators = import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true';
 
 const firebaseConfig = useEmulators
-  ? { apiKey: 'demo-api-key', projectId: 'demo-web-sign-in', authDomain: 'demo-web-sign-in.firebaseapp.com', appId: 'demo-web' }
+  ? { apiKey: 'demo-api-key', projectId: 'demo-web-sign-in', authDomain: 'demo-web-sign-in.firebaseapp.com', storageBucket: 'demo-web-sign-in.appspot.com', appId: 'demo-web' }
   : {
       apiKey: 'AIzaSyAN1QiM1LLgHC4DjNL6ds3QCIfafmfnBJY',
       authDomain: 'lazonev1-5da5a.firebaseapp.com',
       projectId: 'lazonev1-5da5a',
-      storageBucket: 'lazonev1-5da5a.appspot.com',
+      // The project's only bucket (google-services.json); the appspot.com one doesn't exist.
+      storageBucket: 'lazonev1-5da5a.firebasestorage.app',
       messagingSenderId: '732284471327',
       appId: '1:732284471327:web:7d36a6cc3a773089552d2a',
     };
@@ -29,10 +31,12 @@ export const auth = initializeAuth(app, { persistence: isAppTab ? browserSession
 export const db = getFirestore(app);
 // Same region as the existing notification functions.
 export const functions = getFunctions(app, 'us-central1');
+export const storage = getStorage(app);
 
 if (useEmulators) {
   const host = import.meta.env.VITE_FIREBASE_EMULATOR_HOST || '127.0.0.1';
   connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
   connectFirestoreEmulator(db, host, 8080);
   connectFunctionsEmulator(functions, host, 5001);
+  connectStorageEmulator(storage, host, 9199);
 }

@@ -1,6 +1,20 @@
+/* LaZone brand colors, the same as the app (packages/ui/src/buttonTokens.ts). */
 :root {
-  --accent: #0a7c5a;
-  --accent-dark: #075c43;
+  --blue: #0a58a5;          /* primary */
+  --blue-dark: #084785;
+  --blue-tint: #e8f0f9;
+  --orange: #ff9900;        /* secondary: always with dark text */
+  --orange-dark: #e68a00;
+  --orange-tint: #fff4e0;
+  --orange-tint-dark: #ffe6bd;
+  --on-orange-tint: #7a4200; /* 7.4:1 on the tint */
+  --yellow: #fcbd02;        /* accent only: too light for text on white */
+  --yellow-tint: #fff6d6;
+  --red: #c0392b;           /* destructive text and borders; the app's #ff3b30 is too light for text */
+  --red-tint: #fdecea;
+  --green: #287a16;         /* success */
+  --accent: var(--blue);
+  --accent-dark: var(--blue-dark);
   --text: #1b1f23;
   --muted: #5b636b;
   --border: #d5d9dd;
@@ -13,7 +27,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--border); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 4px solid var(--yellow); }
 .brand { font-weight: 700; font-size: 1.2rem; color: var(--accent); }
 .card { max-width: 440px; margin: 32px auto; padding: 24px; background: #fff; border-radius: 12px; border: 1px solid var(--border); }
 h1 { font-size: 1.5rem; margin: 0 0 8px; }
@@ -30,8 +44,43 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .primary:hover:not(:disabled) { background: var(--accent-dark); }
 .secondary { background: #fff; color: var(--text); border-color: var(--border); }
 .link { background: none; color: var(--accent); min-height: 44px; padding: 8px; }
+.accent { background: var(--orange-tint); color: var(--on-orange-tint); border-color: var(--orange); }
+.accent:hover:not(:disabled) { background: var(--orange-tint-dark); }
+/* A lighter primary action: saving part of the form. */
+.danger { background: #fff; color: var(--red); border-color: var(--red); }
+.danger:hover:not(:disabled) { background: var(--red-tint); }
 .tabs { display: flex; gap: 8px; margin: 16px 0 4px; }
 .tab { flex: 1; background: #fff; border-color: var(--border); color: var(--text); }
-.tab.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tab.active { border-color: var(--accent); background: var(--blue-tint); color: var(--accent); font-weight: 600; }
 .actions { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .actions .primary { margin-top: 0; }
+
+/* Verification application */
+.card.wide { max-width: 640px; }
+h2 { font-size: 1.25rem; margin: 24px 0 8px; }
+h3 { font-size: 1rem; margin: 16px 0 4px; }
+ul { margin: 4px 0 12px; padding-left: 20px; }
+fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px 16px; margin: 16px 0 0; }
+legend { font-weight: 700; padding: 0 4px; color: var(--blue); }
+fieldset .hint { margin-bottom: 8px; }
+.slot { padding: 8px 0; border-top: 1px solid var(--border); }
+.slot:first-of-type { border-top: none; }
+.slot label { display: block; margin-top: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.field { display: flex; flex-direction: column; }
+.check { display: flex; gap: 12px; align-items: flex-start; }
+.check input { margin-top: 4px; width: 22px; height: 22px; flex-shrink: 0; }
+.check label { font-weight: 400; margin-top: 0; }
+.ok { color: var(--green); font-weight: 600; margin: 4px 0; }
+.ok::before { content: '✓ '; }
+.notice { background: var(--yellow-tint); border: 1px solid var(--yellow); border-left-width: 6px; padding: 12px; border-radius: 8px; margin: 16px 0 0; }
+.fee { font-size: 1.25rem; font-weight: 700; color: var(--blue); }
+.alert { border-left: 6px solid var(--red); }
+progress { width: 100%; height: 12px; accent-color: var(--accent); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* One save status for the whole draft, kept in view while scrolling. */
+.save-status { position: sticky; top: 0; z-index: 1; background: #fff; padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+.save-ok { color: var(--green); font-weight: 600; }
+.save-ok::before { content: '✓ '; }
+.save-failed { color: var(--alert-text); font-weight: 600; }

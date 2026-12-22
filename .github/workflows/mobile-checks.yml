@@ -46,6 +46,8 @@ jobs:
       - run: node --check apps/mobile/backend/main/src/functions/index.js
       - run: pnpm --filter ./apps/mobile test:fedapay
       - run: pnpm --filter ./apps/mobile test:boundaries
+      - run: pnpm --filter ./apps/mobile test:verification
+      - run: pnpm --filter ./apps/mobile test:verification:emulator
       - run: pnpm --filter ./apps/web test
       - run: pnpm --filter ./apps/web build
       - run: pnpm --filter ./apps/web test:sign-in:emulator
