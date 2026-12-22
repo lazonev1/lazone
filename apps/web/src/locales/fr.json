@@ -65,6 +65,12 @@
       "expiry": "Enregistrée au fur et à mesure. Un brouillon non modifié pendant 30 jours est supprimé avec ses documents.",
       "warned": "Ce brouillon sera supprimé avec ses documents le {{date}} si vous ne le modifiez pas."
     },
+    "save": {
+      "saving": "Enregistrement…",
+      "savedAt": "Enregistré à {{time}}",
+      "savedOn": "Enregistré le {{date}}",
+      "failed": "Vos dernières modifications ne sont pas enregistrées."
+    },
     "documents": {
       "identityTitle": "Pièce d'identité",
       "identityHint": "Photos ou PDF, 10 Mo au maximum. Tous les détails doivent être lisibles.",
@@ -95,10 +101,7 @@
     "call": {
       "title": "Créneaux d'appel",
       "hint": "Choisissez deux ou trois créneaux dans les 30 prochains jours où nous pouvons vous appeler au numéro de votre profil LaZone.",
-      "slot": "Créneau {{number}}",
-      "save": "Enregistrer les créneaux",
-      "saved": "Créneaux enregistrés.",
-      "needTwo": "Choisissez au moins deux créneaux."
+      "slot": "Créneau {{number}}"
     },
     "consent": {
       "title": "Votre accord",

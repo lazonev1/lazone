@@ -65,6 +65,12 @@
       "expiry": "Saved as you go. A draft you don't change for 30 days is deleted with its documents.",
       "warned": "This draft will be deleted with its documents on {{date}} unless you change it."
     },
+    "save": {
+      "saving": "Saving…",
+      "savedAt": "Saved at {{time}}",
+      "savedOn": "Saved on {{date}}",
+      "failed": "Your latest changes aren't saved."
+    },
     "documents": {
       "identityTitle": "Identity document",
       "identityHint": "Photos or PDFs, 10 MB at most. Every detail must be readable.",
@@ -95,10 +101,7 @@
     "call": {
       "title": "Call times",
       "hint": "Choose two or three times in the next 30 days when we can call you at the number on your LaZone profile.",
-      "slot": "Time {{number}}",
-      "save": "Save call times",
-      "saved": "Call times saved.",
-      "needTwo": "Choose at least two times."
+      "slot": "Time {{number}}"
     },
     "consent": {
       "title": "Your agreement",

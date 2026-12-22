@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { UploadTask } from 'firebase/storage';
 import { useI18n, type MessageKey } from './i18n';
 import {
-  ACCEPTED_TYPES, DOCUMENT_LIMITS, MAX_CALL_SLOTS, MIN_CALL_SLOTS, checkFile, failureReason, newDocumentId, saveDraft,
+  ACCEPTED_TYPES, DOCUMENT_LIMITS, MAX_CALL_SLOTS, checkCallSlots, checkFile, failureReason, newDocumentId, saveDraft,
   submitApplication, uploadDocument, watchApplication,
   type Application, type DocumentKind, type StoredDocument,
 } from './verification';
@@ -19,6 +19,11 @@ function useFormat() {
   const locale = language === 'fr' ? 'fr-BJ' : 'en-GB';
   return {
     date: (date: Date) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short', timeZone: TIME_ZONE }).format(date),
+    time: (date: Date) => new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone: TIME_ZONE }).format(date),
+    isToday: (date: Date) => {
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE });
+      return day.format(date) === day.format(new Date());
+    },
     amount: (xof: number) => new Intl.NumberFormat(locale).format(xof),
     // "850 KB", "2.4 MB": the unit follows the size.
     size: (bytes: number) => new Intl.NumberFormat(locale, {
@@ -88,6 +93,92 @@ function Intro({ previous }: { previous: Application | null }) {
   );
 }
 
+// Every save on the draft goes through this, so the page shows one status for
+// all of them. A failure is kept under its key until that part saves again or
+// is forgotten; a failure with no task (an invalid entry) can't be retried.
+type Saves = {
+  run: (key: string, task: () => Promise<unknown>) => Promise<void>;
+  hold: () => () => void;
+  block: (key: string) => void;
+  forget: (key: string) => void;
+};
+const SavesContext = createContext<Saves | null>(null);
+const useSaves = () => useContext(SavesContext) as Saves;
+
+function useSaveTracker() {
+  const [pending, setPending] = useState(0);
+  const failures = useRef(new Map<string, (() => Promise<unknown>) | null>());
+  const [failed, setFailed] = useState({ count: 0, retryable: 0 });
+  const saves = useMemo<Saves>(() => {
+    const sync = () => {
+      const tasks = [...failures.current.values()];
+      setFailed({ count: tasks.length, retryable: tasks.filter(Boolean).length });
+    };
+    const hold = () => {
+      setPending(count => count + 1);
+      let held = true;
+      return () => {
+        if (!held) return;
+        held = false;
+        setPending(count => count - 1);
+      };
+    };
+    return {
+      hold,
+      run: async (key, task) => {
+        const release = hold();
+        try {
+          await task();
+          failures.current.delete(key);
+        } catch (caught) {
+          failures.current.set(key, task);
+          throw caught;
+        } finally {
+          sync();
+          release();
+        }
+      },
+      block: key => { failures.current.set(key, null); sync(); },
+      forget: key => { if (failures.current.delete(key)) sync(); },
+    };
+  }, []);
+  const retry = () => {
+    for (const [key, task] of [...failures.current]) {
+      if (task) void saves.run(key, task).catch(() => undefined);
+    }
+  };
+  return { saves, pending, failed, retry };
+}
+
+function SaveStatus({ pending, failed, retry, savedAt }: {
+  pending: number; failed: { count: number; retryable: number }; retry: () => void; savedAt: Date | null;
+}) {
+  const { t } = useI18n();
+  const format = useFormat();
+  let body;
+  if (pending > 0) {
+    body = <span className="muted">{t('verification.save.saving')}</span>;
+  } else if (failed.count > 0) {
+    body = (
+      <>
+        <span className="save-failed">{t('verification.save.failed')}</span>
+        {failed.retryable > 0 && <> <button type="button" className="link" onClick={retry}>{t('errors.retry')}</button></>}
+      </>
+    );
+  } else if (savedAt) {
+    body = (
+      <span className="save-ok">
+        {format.isToday(savedAt)
+          ? t('verification.save.savedAt', { time: format.time(savedAt) })
+          : t('verification.save.savedOn', { date: format.date(savedAt) })}
+      </span>
+    );
+  } else {
+    return null;
+  }
+  return <div className="save-status" role="status">{body}</div>;
+}
+
 type Commit = (change: (documents: { id: string; kind: DocumentKind }[]) => { id: string; kind: DocumentKind }[]) => Promise<void>;
 
 function DraftForm({ uid, application }: { uid: string; application: Application }) {
@@ -98,6 +189,16 @@ function DraftForm({ uid, application }: { uid: string; application: Application
   );
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const { saves, pending, failed, retry } = useSaveTracker();
+
+  // Leaving while something is saving, or didn't save, loses it: ask first.
+  const unsaved = pending > 0 || failed.count > 0;
+  useEffect(() => {
+    if (!unsaved) return undefined;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
 
   // Saves run one after another, each from the list the previous one saved, so
   // two uploads finishing together don't overwrite each other. With no save in
@@ -136,72 +237,75 @@ function DraftForm({ uid, application }: { uid: string; application: Application
   };
 
   return (
-    <section aria-labelledby="draft-title">
-      <h2 id="draft-title">{t('verification.draft.title')}</h2>
-      <p className="hint">
-        {application.warnedAt && application.expiresAt
-          ? t('verification.draft.warned', { date: format.date(application.expiresAt) })
-          : t('verification.draft.expiry')}
-      </p>
+    <SavesContext.Provider value={saves}>
+      <section aria-labelledby="draft-title">
+        <h2 id="draft-title">{t('verification.draft.title')}</h2>
+        <SaveStatus pending={pending} failed={failed} retry={retry} savedAt={application.updatedAt} />
+        <p className="hint">
+          {application.warnedAt && application.expiresAt
+            ? t('verification.draft.warned', { date: format.date(application.expiresAt) })
+            : t('verification.draft.expiry')}
+        </p>
 
-      <fieldset>
-        <legend>{t('verification.documents.identityTitle')}</legend>
-        <p className="hint">{t('verification.documents.identityHint')}</p>
-        <div className="tabs" role="radiogroup" aria-label={t('verification.documents.identityTitle')}>
-          {(['id_card', 'passport'] as const).map(choice => (
-            <button key={choice} type="button" role="radio" aria-checked={identity === choice}
-              className={`tab${identity === choice ? ' active' : ''}`} onClick={() => setIdentity(choice)}>
-              {t(choice === 'id_card' ? 'verification.documents.choiceIdCard' : 'verification.documents.choicePassport')}
-            </button>
+        <fieldset>
+          <legend>{t('verification.documents.identityTitle')}</legend>
+          <p className="hint">{t('verification.documents.identityHint')}</p>
+          <div className="tabs" role="radiogroup" aria-label={t('verification.documents.identityTitle')}>
+            {(['id_card', 'passport'] as const).map(choice => (
+              <button key={choice} type="button" role="radio" aria-checked={identity === choice}
+                className={`tab${identity === choice ? ' active' : ''}`} onClick={() => setIdentity(choice)}>
+                {t(choice === 'id_card' ? 'verification.documents.choiceIdCard' : 'verification.documents.choicePassport')}
+              </button>
+            ))}
+          </div>
+          {identity === 'id_card'
+            ? <>{slot('id_front', 'verification.documents.idFront')}{slot('id_back', 'verification.documents.idBack')}</>
+            : slot('passport', 'verification.documents.passport')}
+        </fieldset>
+
+        <fieldset>
+          <legend>{t('verification.documents.selfie')}</legend>
+          <p className="hint">{t('verification.documents.selfieHint')}</p>
+          {slot('selfie', 'verification.documents.selfie', 'user')}
+        </fieldset>
+
+        <fieldset>
+          <legend>{t('verification.documents.businessTitle')}</legend>
+          <p className="hint">{t('verification.documents.businessHint')}</p>
+          {slot('ifu', 'verification.documents.ifu')}
+          {slot('rccm', 'verification.documents.rccm')}
+        </fieldset>
+
+        <fieldset>
+          <legend>{t('verification.documents.qualificationsTitle')}</legend>
+          <p className="hint">{t('verification.documents.qualificationsHint')}</p>
+          {byKind('qualification').map(item => (
+            <DocumentSlot key={item.id} uid={uid} applicationId={application.id} kind="qualification"
+              label="verification.documents.qualification" existing={item} commit={commit} />
           ))}
-        </div>
-        {identity === 'id_card'
-          ? <>{slot('id_front', 'verification.documents.idFront')}{slot('id_back', 'verification.documents.idBack')}</>
-          : slot('passport', 'verification.documents.passport')}
-      </fieldset>
+          {byKind('qualification').length < DOCUMENT_LIMITS.qualification && (
+            <DocumentSlot key={`add-${byKind('qualification').length}`} uid={uid} applicationId={application.id} kind="qualification"
+              label="verification.documents.addQualification" commit={commit} adds />
+          )}
+        </fieldset>
 
-      <fieldset>
-        <legend>{t('verification.documents.selfie')}</legend>
-        <p className="hint">{t('verification.documents.selfieHint')}</p>
-        {slot('selfie', 'verification.documents.selfie', 'user')}
-      </fieldset>
+        <CallTimes application={application} />
+        <Consent application={application} />
 
-      <fieldset>
-        <legend>{t('verification.documents.businessTitle')}</legend>
-        <p className="hint">{t('verification.documents.businessHint')}</p>
-        {slot('ifu', 'verification.documents.ifu')}
-        {slot('rccm', 'verification.documents.rccm')}
-      </fieldset>
-
-      <fieldset>
-        <legend>{t('verification.documents.qualificationsTitle')}</legend>
-        <p className="hint">{t('verification.documents.qualificationsHint')}</p>
-        {byKind('qualification').map(item => (
-          <DocumentSlot key={item.id} uid={uid} applicationId={application.id} kind="qualification"
-            label="verification.documents.qualification" existing={item} commit={commit} />
-        ))}
-        {byKind('qualification').length < DOCUMENT_LIMITS.qualification && (
-          <DocumentSlot key={`add-${byKind('qualification').length}`} uid={uid} applicationId={application.id} kind="qualification"
-            label="verification.documents.addQualification" commit={commit} adds />
+        {application.missing.length > 0 && (
+          <div className="notice">
+            <p>{t('verification.submit.missingTitle')}</p>
+            <ul>{application.missing.map(item => <li key={item}>{t(`verification.submit.missing.${item}` as MessageKey)}</li>)}</ul>
+          </div>
         )}
-      </fieldset>
-
-      <CallTimes application={application} />
-      <Consent application={application} />
-
-      {application.missing.length > 0 && (
-        <div className="notice">
-          <p>{t('verification.submit.missingTitle')}</p>
-          <ul>{application.missing.map(item => <li key={item}>{t(`verification.submit.missing.${item}` as MessageKey)}</li>)}</ul>
-        </div>
-      )}
-      {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
-      <p className="hint">{t('verification.submit.hint')}</p>
-      <button type="button" className="primary" onClick={() => void submit()}
-        disabled={submitting || application.missing.length > 0}>
-        {t('verification.submit.button')}
-      </button>
-    </section>
+        {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
+        <p className="hint">{t('verification.submit.hint')}</p>
+        <button type="button" className="primary" onClick={() => void submit()}
+          disabled={submitting || unsaved || application.missing.length > 0}>
+          {t('verification.submit.button')}
+        </button>
+      </section>
+    </SavesContext.Provider>
   );
 }
 
@@ -216,12 +320,16 @@ function DocumentSlot({ uid, applicationId, kind, label, existing, commit, captu
 }) {
   const { t } = useI18n();
   const format = useFormat();
+  const saves = useSaves();
+  const [saveKey] = useState(() => `document-${newDocumentId()}`);
+  useEffect(() => () => saves.forget(saveKey), [saves, saveKey]);
   const [upload, setUpload] = useState<UploadState>({ state: 'idle' });
   const [removing, setRemoving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const inputId = `file-${kind}-${existing?.id ?? 'new'}`;
 
   const start = (file: File) => {
+    saves.forget(saveKey);
     const problem = checkFile(file);
     if (problem) {
       setUpload({ state: 'failed', reason: problem, file: null });
@@ -229,15 +337,22 @@ function DocumentSlot({ uid, applicationId, kind, label, existing, commit, captu
     }
     const documentId = newDocumentId();
     const task = uploadDocument(uid, applicationId, documentId, file);
+    const release = saves.hold();
     setUpload({ state: 'uploading', percent: 0, task });
     task.on('state_changed', snapshot => {
       setUpload({ state: 'uploading', percent: Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100), task });
     }, caught => {
       setUpload({ state: 'failed', reason: failureReason(caught), file });
+      release();
     }, () => {
       // Recorded only once stored; a replacement takes the old file's place.
-      commit(documents => [...documents.filter(item => item.id !== existing?.id), { id: documentId, kind }])
-        .then(() => setUpload({ state: 'idle' }), caught => setUpload({ state: 'failed', reason: failureReason(caught), file }));
+      // A failed save is retried from the status bar without uploading again.
+      void saves.run(saveKey, () => commit(documents => [...documents.filter(item => item.id !== existing?.id), { id: documentId, kind }])
+        .then(() => setUpload({ state: 'idle' }), caught => {
+          setUpload({ state: 'failed', reason: failureReason(caught), file });
+          throw caught;
+        })).catch(() => undefined);
+      release();
     });
   };
 
@@ -247,16 +362,21 @@ function DocumentSlot({ uid, applicationId, kind, label, existing, commit, captu
     if (file) start(file);
   };
 
-  const remove = async () => {
+  const remove = () => {
     if (!existing) return;
-    setRemoving(true);
-    try {
-      await commit(documents => documents.filter(item => item.id !== existing.id));
-    } catch (caught) {
-      setUpload({ state: 'failed', reason: failureReason(caught), file: null });
-    } finally {
-      setRemoving(false);
-    }
+    saves.forget(saveKey);
+    void saves.run(saveKey, async () => {
+      setRemoving(true);
+      try {
+        await commit(documents => documents.filter(item => item.id !== existing.id));
+        setUpload({ state: 'idle' });
+      } catch (caught) {
+        setUpload({ state: 'failed', reason: failureReason(caught), file: null });
+        throw caught;
+      } finally {
+        setRemoving(false);
+      }
+    }).catch(() => undefined);
   };
 
   return (
@@ -290,7 +410,7 @@ function DocumentSlot({ uid, applicationId, kind, label, existing, commit, captu
             {t(existing ? 'verification.documents.replace' : adds ? 'verification.documents.addFile' : 'verification.documents.upload')}
           </button>
           {existing && (
-            <button type="button" className="danger" onClick={() => void remove()} disabled={removing}>
+            <button type="button" className="danger" onClick={remove} disabled={removing}>
               {t('verification.documents.remove')}
             </button>
           )}
@@ -306,30 +426,54 @@ function toInputValue(date: Date) {
   return local.toISOString().slice(0, 16);
 }
 
+// Call times save a moment after the last change, like the rest of the draft.
+const CALL_SAVE_DELAY_MS = 800;
+
 function CallTimes({ application }: { application: Application }) {
   const { t } = useI18n();
+  const saves = useSaves();
   const [values, setValues] = useState<string[]>(() =>
     Array.from({ length: MAX_CALL_SLOTS }, (_, index) => (application.callSlots[index] ? toInputValue(application.callSlots[index]) : '')));
-  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const timer = useRef<{ id: number; release: () => void } | null>(null);
   const min = toInputValue(new Date(Date.now() + 60 * 60 * 1000));
   const max = toInputValue(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
 
-  const save = async () => {
-    const slots = values.filter(Boolean).map(value => new Date(value).getTime());
-    if (slots.length < MIN_CALL_SLOTS) {
-      setError('call_slots_count');
-      return;
-    }
-    setState('saving');
+  const cancelPending = () => {
+    if (!timer.current) return;
+    window.clearTimeout(timer.current.id);
+    timer.current.release();
+    timer.current = null;
+  };
+  useEffect(() => cancelPending, []);
+
+  const save = (times: number[]) => saves.run('call-times', async () => {
     setError(null);
     try {
-      await saveDraft({ callSlots: slots });
-      setState('saved');
+      await saveDraft({ callSlots: times });
     } catch (caught) {
       setError(failureReason(caught));
-      setState('idle');
+      throw caught;
     }
+  });
+
+  const change = (index: number, value: string) => {
+    const next = [...values];
+    next[index] = value;
+    setValues(next);
+    cancelPending();
+    saves.forget('call-times');
+    const release = saves.hold();
+    const id = window.setTimeout(() => {
+      timer.current = null;
+      const times = next.filter(Boolean).map(item => new Date(item).getTime());
+      const problem = checkCallSlots(times);
+      setError(problem);
+      if (problem) saves.block('call-times');
+      else void save(times).catch(() => undefined);
+      release();
+    }, CALL_SAVE_DELAY_MS);
+    timer.current = { id, release };
   };
 
   return (
@@ -340,45 +484,39 @@ function CallTimes({ application }: { application: Application }) {
         <div key={index} className="field">
           <label htmlFor={`slot-${index}`}>{t('verification.call.slot', { number: String(index + 1) })}</label>
           <input id={`slot-${index}`} type="datetime-local" value={value} min={min} max={max}
-            onChange={event => { const next = [...values]; next[index] = event.target.value; setValues(next); setState('idle'); }} />
+            onChange={event => change(index, event.target.value)} />
         </div>
       ))}
-      {error && (
-        <p className="alert" role="alert">
-          {t(error === 'call_slots_count' ? 'verification.call.needTwo' : errorKey(error))}
-        </p>
-      )}
-      {state === 'saved' && <p className="ok" role="status">{t('verification.call.saved')}</p>}
-      <button type="button" className="soft" onClick={() => void save()} disabled={state === 'saving'}>
-        {t('verification.call.save')}
-      </button>
+      {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
     </fieldset>
   );
 }
 
 function Consent({ application }: { application: Application }) {
   const { t } = useI18n();
+  const saves = useSaves();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const change = async (consent: boolean) => {
+  const change = (consent: boolean) => void saves.run('consent', async () => {
     setBusy(true);
     setError(null);
     try {
       await saveDraft({ consent });
     } catch (caught) {
       setError(failureReason(caught));
+      throw caught;
     } finally {
       setBusy(false);
     }
-  };
+  }).catch(() => undefined);
 
   return (
     <fieldset>
       <legend>{t('verification.consent.title')}</legend>
       <div className="check">
         <input id="consent" type="checkbox" checked={application.consented} disabled={busy}
-          onChange={event => void change(event.target.checked)} />
+          onChange={event => change(event.target.checked)} />
         <label htmlFor="consent">{t('verification.consent.label')}</label>
       </div>
       {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}

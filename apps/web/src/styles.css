@@ -47,8 +47,6 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .accent { background: var(--orange-tint); color: var(--on-orange-tint); border-color: var(--orange); }
 .accent:hover:not(:disabled) { background: var(--orange-tint-dark); }
 /* A lighter primary action: saving part of the form. */
-.soft { background: var(--blue-tint); color: var(--blue-dark); border-color: var(--blue); }
-.soft:hover:not(:disabled) { background: #d4e3f3; }
 .danger { background: #fff; color: var(--red); border-color: var(--red); }
 .danger:hover:not(:disabled) { background: var(--red-tint); }
 .tabs { display: flex; gap: 8px; margin: 16px 0 4px; }
@@ -80,3 +78,9 @@ fieldset .hint { margin-bottom: 8px; }
 .alert { border-left: 6px solid var(--red); }
 progress { width: 100%; height: 12px; accent-color: var(--accent); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* One save status for the whole draft, kept in view while scrolling. */
+.save-status { position: sticky; top: 0; z-index: 1; background: #fff; padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+.save-ok { color: var(--green); font-weight: 600; }
+.save-ok::before { content: '✓ '; }
+.save-failed { color: var(--alert-text); font-weight: 600; }

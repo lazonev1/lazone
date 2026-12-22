@@ -26,6 +26,7 @@ export type Application = {
   warnedAt: Date | null;
   closedReason: string | null;
   createdAt: Date | null;
+  updatedAt: Date | null;
 };
 
 // Same limits as the server (verification/requirements.js) and storage.rules.
@@ -36,6 +37,8 @@ export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'applica
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MIN_CALL_SLOTS = 2;
 export const MAX_CALL_SLOTS = 3;
+const CALL_SLOT_MIN_LEAD_MS = 60 * 60 * 1000;
+const CALL_SLOT_MAX_AHEAD_MS = 30 * 24 * 60 * 60 * 1000;
 const OPEN: ApplicationStatus[] = ['draft', 'awaiting_fee', 'in_review', 'changes_requested'];
 
 const toDate = (value: unknown) => (value && typeof (value as Timestamp).toDate === 'function' ? (value as Timestamp).toDate() : null);
@@ -54,6 +57,7 @@ function toApplication(id: string, data: Record<string, unknown>): Application {
     warnedAt: toDate(data.warnedAt),
     closedReason: typeof data.closedReason === 'string' ? data.closedReason : null,
     createdAt: toDate(data.createdAt),
+    updatedAt: toDate(data.updatedAt),
   };
 }
 
@@ -102,6 +106,14 @@ export function newDocumentId(): string {
 // Starts uploading one file into the application's private folder.
 export function uploadDocument(uid: string, applicationId: string, documentId: string, file: File): UploadTask {
   return uploadBytesResumable(ref(storage, `verification/${uid}/${applicationId}/${documentId}`), file, { contentType: file.type });
+}
+
+// Same rules as the server's parseCallSlots, so an invalid time is caught here
+// instead of failing the whole save.
+export function checkCallSlots(times: number[], now = Date.now()): 'call_slots_invalid' | null {
+  if (times.length > MAX_CALL_SLOTS || new Set(times).size !== times.length) return 'call_slots_invalid';
+  const outOfRange = times.some(time => !Number.isFinite(time) || time - now < CALL_SLOT_MIN_LEAD_MS || time - now > CALL_SLOT_MAX_AHEAD_MS);
+  return outOfRange ? 'call_slots_invalid' : null;
 }
 
 export function checkFile(file: File): 'file_type' | 'file_size' | null {
