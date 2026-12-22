@@ -30,7 +30,7 @@ it. A waiver or a zero fee moves it to review.
 | --- | --- |
 | Functions (`verification/`) | `saveVerificationDraft`, `submitVerificationApplication`, `reviewerAction` (only `waive_fee` for now; reviewers need the `reviewer` custom claim), `runVerificationSchedule` (hourly). Logic in `applications.js`, `fees.js` (`feeDue`, `settleFee`), `schedule.js`, `requirements.js` and `businessDays.js`; `functions.js` only wraps it. |
 | Fee setting | `VERIFICATION_FEE_XOF`, a Functions parameter. `functions/.env` sets `0` (no fee). Set a project's fee in `functions/.env.<projectId>`. |
-| Web | The signed-in page now shows the application: start, upload with progress, retry and cancel, replace and remove, call times, consent, submit, with one save status for the whole draft (saving, saved at a time or on a date, or not saved with a retry) and call times saved automatically; then the fee-due, in-review and closed states. French and English. |
+| Web | The signed-in page now shows the application: start, upload with progress, retry and cancel, replace and remove, call times (in Benin time, whatever the device's zone), consent, submit, with one save status for the whole draft (saving, saved at a time or on a date, or not saved with a retry) and call times saved automatically; then the fee-due, in-review and closed states. French and English. |
 | Web config | `storageBucket` is `lazonev1-5da5a.firebasestorage.app`, the project's only bucket. The previous `lazonev1-5da5a.appspot.com` doesn't exist. |
 | Rules | Unchanged. Storage already limits uploads to the owner's folder while the application is `draft` or `changes_requested`. |
 
@@ -52,8 +52,9 @@ Deployed 2026-12-20, checked 2026-12-21:
   60 minutes.
 - **Fee:** `VERIFICATION_FEE_XOF=0` (no fee). Leave it at `0` until payments (step 4)
   ship. With a fee and no payments, only a waiver can move an application to review.
-- **Hosting:** redeployed 2026-12-22 at 01:40 UTC from `6543422` (the save status and
-  automatic call-time saving); the live JS and CSS asset hashes match that build.
+- **Hosting:** redeployed 2026-12-22 from `8e1c1c0` (the save status, automatic
+  call-time saving, and call times in Benin time); the live JS and CSS asset hashes
+  match that build.
 
 To redeploy, from `apps/mobile`:
 `pnpm dlx firebase-tools@15.5.1 deploy --project lazonev1-5da5a --only functions:saveVerificationDraft,functions:submitVerificationApplication,functions:reviewerAction,functions:runVerificationSchedule`.
