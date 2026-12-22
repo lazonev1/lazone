@@ -100,7 +100,7 @@
     },
     "call": {
       "title": "Call times",
-      "hint": "Choose two or three times in the next 30 days when we can call you at the number on your LaZone profile.",
+      "hint": "Choose two or three times in the next 30 days, in Benin time (UTC+1), when we can call you at the number on your LaZone profile.",
       "slot": "Time {{number}}"
     },
     "consent": {

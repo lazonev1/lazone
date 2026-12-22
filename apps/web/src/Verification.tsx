@@ -420,10 +420,15 @@ function DocumentSlot({ uid, applicationId, kind, label, existing, commit, captu
   );
 }
 
-// datetime-local works in the browser's time zone.
+// Call times are read and written in Benin time, like every date on the page,
+// whatever zone the device is set to. datetime-local values carry no zone, so
+// they're converted here. Benin is UTC+1 all year (no daylight saving).
+const BENIN_OFFSET_MS = 60 * 60 * 1000;
 function toInputValue(date: Date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
+  return new Date(date.getTime() + BENIN_OFFSET_MS).toISOString().slice(0, 16);
+}
+function fromInputValue(value: string) {
+  return new Date(`${value}:00+01:00`).getTime();
 }
 
 // Call times save a moment after the last change, like the rest of the draft.
@@ -466,7 +471,7 @@ function CallTimes({ application }: { application: Application }) {
     const release = saves.hold();
     const id = window.setTimeout(() => {
       timer.current = null;
-      const times = next.filter(Boolean).map(item => new Date(item).getTime());
+      const times = next.filter(Boolean).map(fromInputValue);
       const problem = checkCallSlots(times);
       setError(problem);
       if (problem) saves.block('call-times');

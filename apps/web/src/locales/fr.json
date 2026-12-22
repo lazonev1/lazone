@@ -100,7 +100,7 @@
     },
     "call": {
       "title": "Créneaux d'appel",
-      "hint": "Choisissez deux ou trois créneaux dans les 30 prochains jours où nous pouvons vous appeler au numéro de votre profil LaZone.",
+      "hint": "Choisissez deux ou trois créneaux dans les 30 prochains jours, à l'heure du Bénin (UTC+1), où nous pouvons vous appeler au numéro de votre profil LaZone.",
       "slot": "Créneau {{number}}"
     },
     "consent": {
