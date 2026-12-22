@@ -155,20 +155,20 @@ async function run() {
   const applicationData = async id => (await db.collection('verificationApplications').doc(id).get()).data();
   const entry = async reference => (await db.collection('payments').doc(reference).get()).data();
   const purpose = id => ({ type: 'verification', id });
-  const momo = (id, phone) => ({ purpose: purpose(id), channel: 'payment_request', carrier: 'mtn', phone });
-  // Simulates time passing since the last Mobile Money request.
-  const allowNextRequest = reference => db.collection('payments').doc(reference).update({ lastRequestAt: ts(new Date(0)) });
+  const momo = (id, phone) => ({ purpose: purpose(id), channel: 'payment_request', carrier: 'mtn', phone, acceptNoRefund: true });
+  const hostedPage = id => ({ purpose: purpose(id), channel: 'hosted_page', acceptNoRefund: true });
 
   // ---- Refusals before any money moves.
   const a = await application('appa');
   await expectError(call('startPayment', momo(a, '64000001')), 'UNAUTHENTICATED', 'unauthenticated', 'signed out');
   await expectError(call('startPayment', { ...momo(a, '64000001'), carrier: 'orange' }, provider), 'INVALID_ARGUMENT', 'carrier_invalid', 'carrier');
   await expectError(call('startPayment', momo(a, '12'), provider), 'INVALID_ARGUMENT', 'phone_invalid', 'phone');
+  await expectError(call('startPayment', { ...momo(a, '64000001'), acceptNoRefund: false }, provider), 'FAILED_PRECONDITION', 'terms_not_accepted', 'no-refund rule not accepted');
   await expectError(call('startPayment', momo(a, '64000001'), other), 'NOT_FOUND', 'purpose_not_found', 'someone else\'s application');
   const waived = await application('waived', { status: 'in_review', fee: { source: 'waiver', amountXof: 0, reference: 'waiver:x' } });
   await expectError(call('startPayment', momo(waived, '64000001'), provider), 'FAILED_PRECONDITION', 'nothing_due', 'fee already waived');
   assert.equal(fake.transactions.size, 0, 'no FedaPay transaction for a refusal');
-  step('refusals: signed out, carrier, phone, another provider\'s application, nothing due; no transaction created');
+  step('refusals: signed out, carrier, phone, no-refund rule not accepted, another provider\'s application, nothing due; no transaction created');
 
   // ---- A declined request, then a retry that pays the same transaction.
   const declined = await call('startPayment', momo(a, '97000001'), provider);
@@ -180,16 +180,20 @@ async function run() {
   assert.equal(ledger.fedapayMode, 'momo_test');
   assert.equal(ledger.phone, '+22997000001');
   assert.equal(ledger.uid, provider.uid);
+  assert.ok(ledger.noRefundAcceptedAt, 'acceptance of the no-refund rule recorded');
   assert.deepEqual(fake.requests.at(-1), { transactionId: ledger.fedapayTransactionId, number: '97000001', country: 'BJ' });
   const [created] = transactionsFor(`ver_${a}_`);
   assert.equal(created.amount, FEE);
   assert.match(created.callback_url, new RegExp(`\\?payment=ver_${a}_1$`));
   step('Mobile Money request: ledger entry ver_<id>_1, amount, carrier, mode and number recorded; FedaPay asked once');
 
+  fake.transactions.get(created.id).status = 'pending';
   await expectError(call('startPayment', momo(a, '64000001'), provider), 'RESOURCE_EXHAUSTED', 'request_too_soon', 'second request at once');
-  step('a second request within 20 seconds is refused');
+  step('a second request within 20 seconds of one still waiting on the phone is refused');
+  fake.transactions.get(created.id).status = 'declined';
 
-  await allowNextRequest(`ver_${a}_1`);
+  // FedaPay declined the first request; no webhook yet. The retry refreshes the
+  // entry first, so it isn't held back by the 20-second gap.
   const paid = await call('startPayment', momo(a, '64000001'), provider);
   assert.equal(paid.data.reference, `ver_${a}_1`);
   assert.equal(transactionsFor(`ver_${a}_`).length, 1, 'the retry pays the same transaction');
@@ -242,7 +246,7 @@ async function run() {
   const { fedapayRequest } = require('../payments/fedapayClient');
   const api = fedapayApi((method, path, body) => fedapayRequest(method, path, body, { secretKey: SECRET_KEY }));
   const b = await application('appb');
-  const hosted = await call('startPayment', { purpose: purpose(b), channel: 'hosted_page' }, provider);
+  const hosted = await call('startPayment', hostedPage(b), provider);
   const transactionB = (await entry(`ver_${b}_1`)).fedapayTransactionId;
   assert.deepEqual(hosted.data, { reference: `ver_${b}_1`, status: 'pending', url: `https://process.fedapay.test/tok_${transactionB}` });
   assert.equal((await entry(`ver_${b}_1`)).channel, 'hosted_page');
@@ -269,7 +273,7 @@ async function run() {
 
   // ---- Payment arriving after the provider went back to editing: kept on the draft.
   const d = await application('appd');
-  await call('startPayment', { purpose: purpose(d), channel: 'hosted_page' }, provider);
+  await call('startPayment', hostedPage(d), provider);
   await db.collection('verificationApplications').doc(d).update({ status: 'draft' });
   const transactionD = (await entry(`ver_${d}_1`)).fedapayTransactionId;
   approve(transactionD);
@@ -282,7 +286,7 @@ async function run() {
 
   // ---- Payment arriving after the application closed: flagged for staff.
   const e = await application('appe');
-  await call('startPayment', { purpose: purpose(e), channel: 'hosted_page' }, provider);
+  await call('startPayment', hostedPage(e), provider);
   await db.collection('verificationApplications').doc(e).update({ status: 'closed', closedReason: 'unpaid' });
   const transactionE = (await entry(`ver_${e}_1`)).fedapayTransactionId;
   approve(transactionE);
@@ -296,7 +300,7 @@ async function run() {
 
   // ---- The amount taken differs from the amount asked: not fulfilled.
   const f = await application('appf');
-  await call('startPayment', { purpose: purpose(f), channel: 'hosted_page' }, provider);
+  await call('startPayment', hostedPage(f), provider);
   const transactionF = (await entry(`ver_${f}_1`)).fedapayTransactionId;
   approve(transactionF, FEE - 1);
   await webhook('transaction.approved', transactionF);
@@ -308,11 +312,11 @@ async function run() {
 
   // ---- An expired attempt: a new transaction under attempt 2.
   const g = await application('appg');
-  await call('startPayment', { purpose: purpose(g), channel: 'hosted_page' }, provider);
+  await call('startPayment', hostedPage(g), provider);
   const transactionG = (await entry(`ver_${g}_1`)).fedapayTransactionId;
   fake.transactions.get(transactionG).status = 'expired';
   await db.collection('payments').doc(`ver_${g}_1`).update({ createdAt: ts(new Date(Date.now() - 25 * HOUR)) });
-  const renewed = await call('startPayment', { purpose: purpose(g), channel: 'hosted_page' }, provider);
+  const renewed = await call('startPayment', hostedPage(g), provider);
   assert.equal(renewed.data.reference, `ver_${g}_2`);
   assert.equal((await entry(`ver_${g}_1`)).status, 'expired');
   assert.equal(transactionsFor(`ver_${g}_`).length, 2);
@@ -320,7 +324,7 @@ async function run() {
 
   // ---- Two starts at once: one entry, one FedaPay transaction.
   const h = await application('apph');
-  const both = await Promise.all([1, 2].map(() => call('startPayment', { purpose: purpose(h), channel: 'hosted_page' }, provider)));
+  const both = await Promise.all([1, 2].map(() => call('startPayment', hostedPage(h), provider)));
   const references = both.map(item => item.data && item.data.reference).filter(Boolean);
   assert.ok(references.length >= 1, JSON.stringify(both));
   assert.ok(references.every(reference => reference === `ver_${h}_1`), JSON.stringify(both));

@@ -26,8 +26,8 @@ async function main() {
 
   // Request parsing.
   const purpose = { type: 'verification', id: 'app123' };
-  assert.deepEqual(parseRequest({ purpose, channel: 'hosted_page' }, 'live').purpose, purpose);
-  const request = parseRequest({ purpose, channel: 'payment_request', carrier: 'moov', phone: '01 97 00 00 00' }, 'live');
+  assert.deepEqual(parseRequest({ purpose, channel: 'hosted_page', acceptNoRefund: true }, 'live').purpose, purpose);
+  const request = parseRequest({ purpose, channel: 'payment_request', carrier: 'moov', phone: '01 97 00 00 00', acceptNoRefund: true }, 'live');
   assert.equal(request.phone, '0197000000');
   assert.equal(request.carrier, 'moov');
   const reasons = [
@@ -35,8 +35,10 @@ async function main() {
     [{ purpose: { type: 'verification', id: 'a/b' }, channel: 'hosted_page' }, 'purpose_invalid'],
     [{ purpose: { type: 'toString', id: 'a' }, channel: 'hosted_page' }, 'purpose_invalid'],
     [{ purpose, channel: 'card' }, 'channel_invalid'],
-    [{ purpose, channel: 'payment_request', carrier: 'orange', phone: '0197000000' }, 'carrier_invalid'],
-    [{ purpose, channel: 'payment_request', carrier: 'mtn', phone: '97000000' }, 'phone_invalid'],
+    [{ purpose, channel: 'hosted_page' }, 'terms_not_accepted'],
+    [{ purpose, channel: 'hosted_page', acceptNoRefund: 'yes' }, 'terms_not_accepted'],
+    [{ purpose, channel: 'payment_request', carrier: 'orange', phone: '0197000000', acceptNoRefund: true }, 'carrier_invalid'],
+    [{ purpose, channel: 'payment_request', carrier: 'mtn', phone: '97000000', acceptNoRefund: true }, 'phone_invalid'],
     [undefined, 'purpose_invalid'],
   ];
   for (const [data, reason] of reasons) {

@@ -36,12 +36,14 @@ function fedapayMode(carrier, environment) {
 }
 
 function parseRequest(data, environment) {
-  const { purpose, channel, carrier, phone } = data || {};
+  const { purpose, channel, carrier, phone, acceptNoRefund } = data || {};
   const adapter = purpose && typeof purpose === 'object' ? purposeAdapter(purpose.type) : null;
   if (!adapter || typeof purpose.id !== 'string' || !PURPOSE_ID_PATTERN.test(purpose.id)) {
     throw new PaymentError('invalid-argument', 'purpose_invalid');
   }
   if (!CHANNELS.includes(channel)) throw new PaymentError('invalid-argument', 'channel_invalid');
+  // The payer accepts that the fee isn't refunded before any request is sent.
+  if (acceptNoRefund !== true) throw new PaymentError('failed-precondition', 'terms_not_accepted');
   if (channel === 'hosted_page') return { adapter, purpose: { type: adapter.type, id: purpose.id }, channel };
 
   if (!CARRIERS.includes(carrier)) throw new PaymentError('invalid-argument', 'carrier_invalid');
@@ -96,14 +98,16 @@ async function ensureTransaction(db, api, reference, entry, adapter, callbackUrl
   return transaction.id;
 }
 
-// Reserves one Mobile Money request on the entry, or refuses: at most one every
-// 20 seconds and five an hour, so nobody's phone gets flooded.
+// Reserves one Mobile Money request on the entry, or refuses: five an hour, and
+// no new one within 20 seconds of a request still waiting on the phone, so
+// nobody's phone gets flooded. After a decline the payer can retry at once.
 async function reserveRequest(db, reference, now) {
   const ref = payments(db).doc(reference);
   await db.runTransaction(async firestore => {
     const entry = (await firestore.get(ref)).data();
     const last = entry.lastRequestAt ? entry.lastRequestAt.toMillis() : 0;
-    if (now.getTime() - last < REQUEST_MIN_INTERVAL_MS) {
+    const stillWaiting = entry.status === 'pending';
+    if (stillWaiting && now.getTime() - last < REQUEST_MIN_INTERVAL_MS) {
       throw new PaymentError('resource-exhausted', 'request_too_soon');
     }
     const windowStart = entry.requestWindowStart ? entry.requestWindowStart.toMillis() : 0;
@@ -183,7 +187,9 @@ async function startPayment(db, api, uid, data, { secretKey, callbackBaseUrl, no
     throw unavailable(error);
   }
 
-  const update = { channel: request.channel, status: 'pending', updatedAt: Timestamp.fromDate(now) };
+  const update = {
+    channel: request.channel, status: 'pending', noRefundAcceptedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
+  };
   if (request.channel === 'payment_request') {
     const mode = fedapayMode(request.carrier, environment);
     try {

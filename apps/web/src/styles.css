@@ -84,3 +84,8 @@ progress { width: 100%; height: 12px; accent-color: var(--accent); }
 .save-ok { color: var(--green); font-weight: 600; }
 .save-ok::before { content: '✓ '; }
 .save-failed { color: var(--alert-text); font-weight: 600; }
+
+/* Payment history: one line per payment, the receipt link last. */
+.payments { list-style: none; padding: 0; margin: 0; }
+.payments li { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.payments a { color: var(--accent); font-weight: 600; }

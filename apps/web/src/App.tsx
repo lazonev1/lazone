@@ -5,6 +5,7 @@ import { auth, db } from './firebase';
 import { hasHandoffCode, redeemHandoffCode } from './handoff';
 import { useI18n, type MessageKey } from './i18n';
 import { SignIn } from './SignIn';
+import { PaymentHistory, PaymentStep } from './Payment';
 import { Verification } from './Verification';
 
 type Profile = { firstName?: string; role?: string };
@@ -120,7 +121,11 @@ function SignedIn({ user, account, onRetry }: { user: User; account: Account; on
     <main className="card wide">
       <h1>{t('home.greeting', { name: account.profile.firstName ?? '' }).trim()}</h1>
       {accountLabel && <p className="muted">{t('home.signedInAs', { account: accountLabel })}</p>}
-      <Verification uid={user.uid} />
+      <Verification uid={user.uid} feeStep={application => (
+        <PaymentStep uid={user.uid} purpose={{ type: 'verification', id: application.id }}
+          amountXof={application.feeDueXof} defaultPhone={user.phoneNumber} />
+      )} />
+      <PaymentHistory uid={user.uid} />
       {actions}
     </main>
   );

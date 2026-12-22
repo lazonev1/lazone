@@ -121,7 +121,7 @@
     "fee": {
       "title": "Demande envoyée : frais à régler",
       "amount": "Frais de vérification : {{amount}} FCFA",
-      "soon": "Le paiement ouvrira bientôt sur cette page. Votre demande est enregistrée.",
+      "soon": "Votre demande est enregistrée et attend le règlement des frais.",
       "closesOn": "Si les frais ne sont pas réglés d'ici le {{date}}, la demande est clôturée et ses documents sont supprimés.",
       "edit": "Modifier ma demande"
     },
@@ -153,6 +153,50 @@
       "file_size": "Ce fichier est trop lourd : 10 Mo au maximum.",
       "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
       "generic": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "payment": {
+    "title": "Payer les frais de vérification",
+    "lead": "Choisissez votre réseau Mobile Money et saisissez votre numéro. Vous validerez le paiement sur votre téléphone avec votre code secret.",
+    "carrier": "Réseau Mobile Money",
+    "carriers": {
+      "mtn": "MTN",
+      "moov": "Moov",
+      "celtiis": "Celtiis"
+    },
+    "phone": "Numéro Mobile Money",
+    "phoneHint": "10 chiffres, commençant par 01.",
+    "noRefund": "Je comprends que les frais de {{amount}} FCFA paient la vérification et ne sont pas remboursés, quel qu'en soit le résultat.",
+    "pay": "Payer {{amount}} FCFA",
+    "hostedPage": "Payer plutôt sur la page FedaPay",
+    "waitingRequest": "Nous avons envoyé une demande de {{amount}} FCFA au {{phone}}. Validez-la sur votre téléphone avec votre code secret Mobile Money.",
+    "waitingHosted": "Terminez le paiement de {{amount}} FCFA sur la page FedaPay.",
+    "waiting": "En attente de confirmation… Cette page se met à jour toute seule.",
+    "resend": "Renvoyer la demande",
+    "resendIn": "Renvoyer dans {{seconds}} s",
+    "reopenHosted": "Ouvrir la page FedaPay",
+    "changeNumber": "Utiliser un autre numéro",
+    "useRequest": "Payer plutôt par demande Mobile Money",
+    "declined": "Le dernier paiement a été refusé ou annulé : aucun montant n'a été prélevé. Vous pouvez réessayer.",
+    "expired": "La dernière demande de paiement a expiré : aucun montant n'a été prélevé. Vous pouvez recommencer.",
+    "received": "Paiement reçu. Votre demande passe en vérification.",
+    "historyTitle": "Vos paiements",
+    "purposes": {
+      "verification": "Frais de vérification"
+    },
+    "amount": "{{amount}} FCFA",
+    "receipt": "Reçu",
+    "errors": {
+      "phone_invalid": "Saisissez un numéro Mobile Money du Bénin : 10 chiffres commençant par 01.",
+      "carrier_invalid": "Choisissez votre réseau Mobile Money.",
+      "terms_not_accepted": "Cochez la case pour accepter que les frais ne soient pas remboursés.",
+      "request_too_soon": "Une demande vient d'être envoyée. Attendez quelques secondes avant d'en envoyer une autre.",
+      "too_many_requests": "Trop de demandes pour ce paiement. Réessayez dans une heure.",
+      "payment_unavailable": "Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.",
+      "payment_refused": "FedaPay n'a pas pu lancer ce paiement. Vérifiez le numéro et le réseau, puis réessayez.",
+      "nothing_due": "Il n'y a plus de frais à payer pour cette demande.",
+      "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+      "generic": "Une erreur s'est produite. Réessayez."
     }
   }
 }
