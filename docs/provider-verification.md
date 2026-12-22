@@ -205,11 +205,15 @@ payments/{merchantReference}              // "ver_{applicationId}_{attempt}"
   fedapayMode?: "mtn_open" | "moov" | "sbin"
   phone?: "+229…"                        // readable by the owner only
   status: "pending" | "approved" | "declined" | "canceled" | "expired"
-  fedapayTransactionId, fedapayStatus, fees?, receiptUrl?
-  fulfilment?: "applied" | "refused", fulfilledAt?
+  fedapayTransactionId, fedapayStatus, fees?, receiptUrl?, lastErrorCode?
+  noRefundAcceptedAt                     // the payer ticked the no-refund rule
+  lastRequestAt?, requestWindowStart?, requestCount?  // Mobile Money request limits
+  fulfilment?: "applied" | "refused", fulfilmentReason?, fulfilledAt?
+  needsAttention?                        // money taken but not applied: staff decide
   createdAt, updatedAt, approvedAt?
 
-fedapayEvents/{eventId}                   // webhook deliveries already handled
+fedapayEvents/{sha256 of the raw body}   // webhook deliveries already handled
+  name, transactionId, reference, result, receivedAt, expireAt  // TTL: 30 days
 ```
 
 The web sign-in handoff keeps `webSignInCodes` and `webSignInLimits`, both server-only.
@@ -318,7 +322,7 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. | Merged (PR #123). |
 | 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Merged (PR #124). Deployed on `lazonev1-5da5a`, handoff confirmed on a device, 2026-12-19. Left: Firestore TTL policies. |
 | 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Built on `feature/verification-and-payment`; see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
-| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, hosted fallback, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Not started. Needs the FedaPay secrets. |
+| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, hosted fallback, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Built on `feature/verification-and-payment` and tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Left: the sandbox run, which needs the FedaPay secrets. Not deployed. |
 | 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
 | 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
 | 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
@@ -336,7 +340,8 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |
-| FedaPay: Celtiis Mobile Money requests, fees, limits, webhook IPs. | Engineering, with FedaPay | As we go |
+| FedaPay: fees, limits, webhook IPs. Celtiis requests use mode `sbin` (payment-methods page); to confirm live. | Engineering, with FedaPay | As we go |
+| The number format FedaPay expects for live Mobile Money requests: we send the 10-digit local number (`01…`) with country `BJ`. | Engineering, with FedaPay | Step 7 |
 | Free verification by an admin: the App Store section relies on it to show the search boost isn't bought. The fee waiver now records it (`fee.source: waiver`). Who qualifies for one? | Product | Step 5 |
 | Search boost: "Don't sell visibility" sits next to a ranking boost for verified providers. Keep the boost and accept the store review risk, or make the badge display-only? | Product | Step 6 |
 | Missed calls: two unanswered calls create a change request, and a third change request means rejection. Should rescheduling a call count toward that limit? | Operations | Step 5 |
@@ -353,3 +358,5 @@ Checked against docs.fedapay.com on 2026-11-28.
 - The status sent to the callback URL must not be trusted; always fetch the transaction.
 - There's no refund API. Refunds are done by hand in the dashboard, for MTN only.
 - Sandbox has one fake Mobile Money mode, `momo_test`, where numbers `64000001` and `66000001` succeed.
+- Live modes for Benin without redirection: MTN `mtn_open`, Moov `moov`, Celtiis `sbin` (checked 2026-12-21).
+- A Mobile Money request is `POST /v1/{mode}` with `{ token, phone_number: { number, country } }`, the token coming from `POST /transactions/{id}/token`. Single resources come back wrapped by class, `{ "v1/transaction": { … } }`, and webhook bodies are `{ name, entity }`: both from FedaPay's own Node SDK and its tests, since the docs don't show raw responses. To confirm in the sandbox.
