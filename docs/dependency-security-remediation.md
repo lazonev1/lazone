@@ -61,8 +61,9 @@ After reconciling this branch with current `develop` and the 2026-11-06 registry
 | Advisory | Path and reachability | Decision | Owner / expiry |
 | --- | --- | --- | --- |
 | `GHSA-3g3m-2fjr-6pw4` / `GHSA-g3hv-75wg-m249` (`glob` / `minimatch`) | Expo fingerprinting and Google Firestore package-maintenance paths; app users do not supply these glob patterns. Available fixes require incompatible major versions. | Track upstream Expo/Google releases; do not pass user-controlled patterns to fingerprint or cleanup tooling. | Engineering / 2026-11-17 |
+| `GHSA-rwwr-mcmf-whxp` / CVE-2026-124078 (`plist` < 5.0.1, high) | `expo` → `@expo/cli` / `@expo/config-plugins` → `xcode` 4.0.0 → `simple-plist` 1.3.1 → `plist` 3.1.0: build tooling that edits the project's own iOS files; not shipped in the app, and users can't supply plists to it. The flaw is in the binary parser `parseBinary`, which `plist` 3.1.0 doesn't contain (it only parses and builds XML; `simple-plist` reads binary plists with `bplist-parser`). The fix, `plist` 5.0.1, is an ESM-only major release that `simple-plist` loads with `require`, so a workspace override would break the compatible-release-line rule. No release of `xcode`, `simple-plist` or `@expo/config-plugins` depends on it yet. | Accepted in `scripts/auditProduction.mjs` (2026-12-22, started failing CI on 2026-12-21). Remove the acceptance once Expo's dependency chain resolves `plist` ≥ 5.0.1. | Engineering / 2027-03-31 |
 
-The allowlist mechanism lives in `scripts/auditProduction.mjs` and is currently empty. Critical findings always fail. High findings fail unless their exact advisory ID has a non-expired acceptance, so newly reported advisories cannot silently inherit an exception.
+The allowlist mechanism lives in `scripts/auditProduction.mjs` and holds one acceptance, `GHSA-rwwr-mcmf-whxp` until 2027-03-31. Critical findings always fail. High findings fail unless their exact advisory ID has a non-expired acceptance, so newly reported advisories cannot silently inherit an exception.
 
 ## Verification evidence
 
