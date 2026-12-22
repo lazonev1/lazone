@@ -286,3 +286,10 @@ exports.saveVerificationDraft = verification.saveVerificationDraft;
 exports.submitVerificationApplication = verification.submitVerificationApplication;
 exports.reviewerAction = verification.reviewerAction;
 exports.runVerificationSchedule = verification.runVerificationSchedule;
+
+// Payments: FedaPay collection for a purpose (today, the verification fee).
+const payments = require('./payments/functions');
+
+exports.startPayment = payments.startPayment;
+exports.fedapayWebhook = payments.fedapayWebhook;
+exports.reconcilePendingPayments = payments.reconcilePendingPayments;

@@ -22,6 +22,8 @@
     "test:booking-sync": "node scripts/testBookingSync.mjs",
     "test:business": "node scripts/testBusinessMetrics.mjs",
     "test:fedapay": "node backend/main/src/functions/scripts/test-fedapay-client.js",
+    "test:payments": "node backend/main/src/functions/scripts/test-payments-logic.js",
+    "test:payments:emulator": "node scripts/withFedapayTestSecrets.mjs pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-payments --only auth,firestore,functions \"node backend/main/src/functions/scripts/test-payments-flow.js\"",
     "test:boundaries": "node scripts/testFeatureBoundaries.mjs",
     "test:verification": "node backend/main/src/functions/scripts/test-verification-logic.js",
     "test:verification:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-verification --only auth,firestore,functions,storage \"node scripts/testVerificationFlow.mjs && node backend/main/src/functions/scripts/test-verification-schedule.js\" && pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-verification-fee --only auth,firestore,functions,storage \"VERIFICATION_TEST_FEE=5000 node scripts/testVerificationFlow.mjs\"",
