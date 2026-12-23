@@ -10,9 +10,9 @@ it charges for a purpose (`{ type: "verification", id }`) and tells verification
 **Done when:** a sandbox payment settles a verification fee exactly once. With payments
 removed, step 3's tests still pass.
 
-**Status (2026-12-22):** built and tested on the emulators against a fake FedaPay server.
-Payments-removed check done. **Not yet run against the FedaPay sandbox**: that needs the
-sandbox keys (owner actions below). Not deployed.
+**Status (2026-12-23):** deployed on `lazonev1-5da5a` (the test project) with sandbox keys
+and a 5,000 FCFA fee. A sandbox payment on 2026-12-23 settled its fee exactly once, through
+the webhook. Payments-removed check done.
 
 ## What changed
 
@@ -21,7 +21,7 @@ sandbox keys (owner actions below). Not deployed.
 | Functions (`payments/`) | `startPayment` (callable), `fedapayWebhook` (HTTPS) and `reconcilePendingPayments` (hourly). Logic in `start.js`, `webhook.js`, `reconcile.js` and `ledger.js`; FedaPay endpoints in `fedapay.js`; `functions.js` only wraps them. |
 | Purposes | `purposes.js` lists what a payment can pay for. `verificationPurpose.js` is the only file in payments that imports verification, and only `verification/fees.js`. |
 | Ledger | `payments/{merchantReference}`, `ver_{applicationId}_{attempt}`. Approved once in a transaction, then fulfilled through `settleFee`. A refusal (application closed, fee already settled, amount mismatch) sets `needsAttention` for staff. |
-| Web | `Payment.tsx` and `payments.ts`: the payment step (network, number, no-refund rule, waiting screen with a resend countdown, FedaPay's hosted page as a fallback) and the payment history with receipts. `App.tsx` plugs the step into the verification page through its `feeStep` slot; without it, the page says the fee is waiting to be settled. |
+| Web | `Payment.tsx` and `payments.ts`: the payment step (network, number, no-refund rule, waiting screen with a resend countdown, FedaPay's hosted page as a fallback) and the payment history. `PaymentConfirmation.tsx`: a printable confirmation per approved payment (`?receipt=<reference>`), in place of FedaPay's receipt. `App.tsx` plugs the step into the verification page through its `feeStep` slot; without it, the page says the fee is waiting to be settled. |
 | Settings | `PAYMENTS_RETURN_URL` (functions `.env`): where FedaPay's hosted page sends the payer back, with `?payment=<reference>`. |
 | Boundaries | `pnpm test:boundaries` now also checks the web files: `Verification.tsx` / `verification.ts` and `Payment.tsx` / `payments.ts` don't import each other or name each other's collections. |
 | Rules | Unchanged: the owner reads their `payments` entries, nobody writes; `fedapayEvents` is server-only. |
@@ -40,6 +40,19 @@ sandbox keys (owner actions below). Not deployed.
    seconds of one still waiting on the phone; after a decline the payer can retry at once.
 4. FedaPay's webhook, or the hourly reconciliation for entries pending 15 minutes, fetches
    the transaction from FedaPay and applies it. An approved entry never goes back.
+5. The payment history opens LaZone's own confirmation page, built from the ledger entry.
+   FedaPay's `receipt_url` was missing 45 minutes after a sandbox payment whose receipt
+   nobody had opened in the FedaPay dashboard. The hourly reconciliation still saves the
+   link in the ledger if it appears within 24 hours of approval (`RECEIPT_LOOKUP_MS`).
+   "Paid by" is the name of the transaction's FedaPay customer (`GET /customers/{id}`, saved
+   as `payerName`), never the LaZone profile's. The webhook reads it once; without a name,
+   the line is left out. FedaPay's "Unknown Unknown" (always, in the sandbox so far) counts
+   as no name. We send FedaPay no customer name, so live payments may have none either.
+
+**FedaPay's fees.** LaZone pays them, so the payer is charged exactly the price shown. This
+is a FedaPay dashboard setting, separate for sandbox and live: Preferences > Frais, with
+every payment method unticked. When ticked, FedaPay adds its fee to the payer's charge: the
+first sandbox payment took 5,208 FCFA for a 5,000 FCFA fee.
 
 **Modes.** Live: MTN `mtn_open`, Moov `moov`, Celtiis `sbin` (FedaPay's payment-methods
 page). Sandbox: `momo_test` for every carrier; numbers `64000001` and `66000001` succeed,
@@ -53,8 +66,8 @@ accept only 10-digit Benin numbers (`01…`).
    `https://us-central1-<project>.cloudfunctions.net/fedapayWebhook` with the
    `transaction.*` events. Then, from `apps/mobile`:
    `pnpm dlx firebase-tools@15.5.1 functions:secrets:set FEDAPAY_SECRET_KEY --project <project>`
-   and the same for `FEDAPAY_WEBHOOK_SECRET`. The Secret Manager API isn't enabled on
-   `lazonev1-5da5a` yet; the CLI offers to enable it. Sandbox keys go on a test project,
+   and the same for `FEDAPAY_WEBHOOK_SECRET`. Both are set on
+   `lazonev1-5da5a` (sandbox). Sandbox keys go on a test project,
    live keys on production only.
 2. **Deploy** from `apps/mobile`:
    `pnpm dlx firebase-tools@15.5.1 deploy --project <project> --only functions:startPayment,functions:fedapayWebhook,functions:reconcilePendingPayments`.
@@ -94,8 +107,8 @@ pnpm --filter ./apps/mobile test:fedapay
 to `functions/.secret.local` for the run and removes them afterwards, even when stopped.
 The flow covers: refusals before any money moves; a declined request and a retry on the
 same transaction; the 20-second gap; forged, repeated, re-signed and out-of-order
-webhooks; the fee settled exactly once; the hosted page; the reconciliation; a crash
-between approval and fulfilment; a payment arriving on a draft or after the application
+webhooks; the fee settled exactly once; the hosted page; the reconciliation; a receipt
+link added after approval; a crash between approval and fulfilment; a payment arriving on a draft or after the application
 closed; an amount mismatch; expiry and a second attempt; two starts at once; foreign
 webhooks.
 
