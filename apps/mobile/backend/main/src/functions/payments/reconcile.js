@@ -1,15 +1,21 @@
 // Hourly reconciliation (docs/provider-verification.md, "Payment"). Expired
 // FedaPay transactions send no webhook, and a webhook can be lost, so entries
 // pending for a while are checked with FedaPay. Approved entries whose purpose
-// wasn't told yet (a crash between the two steps) are fulfilled.
+// wasn't told yet (a crash between the two steps) are fulfilled, and recently
+// approved entries without a receipt link get it once FedaPay has one.
 const { Timestamp } = require('firebase-admin/firestore');
 const logger = require('firebase-functions/logger');
-const { RECONCILE_AFTER_MS, TRANSACTION_LIFETIME_MS } = require('./config');
+const { RECEIPT_LOOKUP_MS, RECONCILE_AFTER_MS, TRANSACTION_LIFETIME_MS } = require('./config');
 const { applyTransaction, fulfil, payments } = require('./ledger');
+
+function needsReceipt(entry, now) {
+  return !entry.receiptUrl && Boolean(entry.fedapayTransactionId) && Boolean(entry.approvedAt)
+    && now.getTime() - entry.approvedAt.toMillis() < RECEIPT_LOOKUP_MS;
+}
 
 // Single-field queries only: no composite index needed.
 async function reconcilePayments(db, api, now = new Date()) {
-  const result = { checked: 0, updated: 0, fulfilled: 0, expired: 0, failed: 0 };
+  const result = { checked: 0, updated: 0, fulfilled: 0, expired: 0, receipts: 0, failed: 0 };
   const cutoff = now.getTime() - RECONCILE_AFTER_MS;
 
   const pending = await payments(db).where('status', '==', 'pending').get();
@@ -38,12 +44,26 @@ async function reconcilePayments(db, api, now = new Date()) {
 
   const approved = await payments(db).where('status', '==', 'approved').get();
   for (const doc of approved.docs) {
-    if (doc.get('fulfilment')) continue;
-    try {
-      if (await fulfil(db, doc.id, now)) result.fulfilled += 1;
-    } catch (error) {
-      result.failed += 1;
-      logger.error('Payment fulfilment failed.', { reference: doc.id, error: error.message });
+    const entry = doc.data();
+    if (!entry.fulfilment) {
+      try {
+        if (await fulfil(db, doc.id, now)) result.fulfilled += 1;
+      } catch (error) {
+        result.failed += 1;
+        logger.error('Payment fulfilment failed.', { reference: doc.id, error: error.message });
+      }
+    }
+    if (needsReceipt(entry, now)) {
+      try {
+        const transaction = await api.getTransaction(entry.fedapayTransactionId);
+        if (transaction.receiptUrl) {
+          await applyTransaction(db, doc.id, transaction, now);
+          result.receipts += 1;
+        }
+      } catch (error) {
+        result.failed += 1;
+        logger.warn('Payment receipt lookup failed.', { reference: doc.id, error: error.message });
+      }
     }
   }
   return result;

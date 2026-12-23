@@ -60,11 +60,11 @@ async function main() {
   assert.deepEqual(unwrap({ id: 1 }, 'v1/transaction'), { id: 1 });
   const transaction = toTransaction({ 'v1/transaction': {
     id: '42', status: 'approved', amount: 5000, merchant_reference: 'ver_a_1', mode: 'mtn_open', fees: 90,
-    receipt_url: 'https://fedapay.test/receipt', last_error_code: 'NO_ERROR',
+    receipt_url: 'https://fedapay.test/receipt', customer_id: 9, last_error_code: 'NO_ERROR',
   } });
   assert.deepEqual(transaction, {
     id: 42, status: 'approved', amount: 5000, merchantReference: 'ver_a_1', mode: 'mtn_open', fees: 90,
-    receiptUrl: 'https://fedapay.test/receipt', lastErrorCode: 'NO_ERROR',
+    receiptUrl: 'https://fedapay.test/receipt', customerId: 9, lastErrorCode: 'NO_ERROR',
   });
   assert.throws(() => toTransaction({ 'v1/transaction': {} }), FedaPayError);
 
@@ -100,6 +100,14 @@ async function main() {
   replies.push({ 'v1/transaction': { id: 7, status: 'declined', amount: 5000 } });
   assert.equal((await api.getTransaction(7)).status, 'declined');
   assert.deepEqual(calls.at(-1), { method: 'GET', path: '/transactions/7', body: undefined });
+
+  replies.push({ 'v1/customer': { id: 9, firstname: ' Afi ', lastname: 'Dossou' } });
+  assert.equal(await api.getCustomerName(9), 'Afi Dossou');
+  assert.deepEqual(calls.at(-1), { method: 'GET', path: '/customers/9', body: undefined });
+  replies.push({ 'v1/customer': { id: 9, firstname: 'Unknown', lastname: 'Unknown' } });
+  assert.equal(await api.getCustomerName(9), null, 'FedaPay has no name');
+  replies.push({ 'v1/customer': { id: 9, firstname: null, lastname: '' } });
+  assert.equal(await api.getCustomerName(9), null);
 
   replies.push(new FedaPayError('not found', { status: 404 }));
   assert.equal(await api.findByMerchantReference('ver_a_2'), null);

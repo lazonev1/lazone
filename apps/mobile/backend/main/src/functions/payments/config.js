@@ -28,6 +28,9 @@ module.exports = {
   REQUEST_MAX_PER_WINDOW: 5,
   // The hourly reconciliation asks FedaPay about entries pending this long.
   RECONCILE_AFTER_MS: 15 * MINUTE_MS,
+  // FedaPay may add the receipt link after approval; the reconciliation looks for
+  // a missing one this long.
+  RECEIPT_LOOKUP_MS: 24 * HOUR_MS,
   // Handled webhook deliveries are kept this long (Firestore TTL on expireAt).
   EVENT_RETENTION_MS: 30 * 24 * HOUR_MS,
 };

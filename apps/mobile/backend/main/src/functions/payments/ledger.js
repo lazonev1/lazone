@@ -90,6 +90,18 @@ async function applyTransaction(db, reference, transaction, now = new Date()) {
   });
 }
 
+// Keeps the payer's name for the confirmation page. Read once, when the payment
+// is confirmed; a failure never holds up the payment, the name is just absent.
+async function savePayerName(db, api, reference, entry, customerId) {
+  if (entry.status !== 'approved' || entry.payerName || !customerId) return;
+  try {
+    const payerName = await api.getCustomerName(customerId);
+    if (payerName) await payments(db).doc(reference).update({ payerName });
+  } catch (error) {
+    logger.warn('Could not read the payer name.', { reference, error: error.message });
+  }
+}
+
 // Tells the purpose an approved entry was paid, once. Safe to repeat: the
 // adapter is idempotent for the same reference, and the result is recorded
 // only if none was recorded yet. Returns the fulfilment, or null if not due.
@@ -136,4 +148,5 @@ module.exports = {
   isLedgerReference,
   merchantReference,
   payments,
+  savePayerName,
 };

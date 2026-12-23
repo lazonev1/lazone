@@ -24,6 +24,7 @@ function toTransaction(raw) {
     mode: typeof transaction.mode === 'string' ? transaction.mode : null,
     fees: Number.isFinite(Number(transaction.fees)) ? Number(transaction.fees) : null,
     receiptUrl: typeof transaction.receipt_url === 'string' ? transaction.receipt_url : null,
+    customerId: Number.isInteger(transaction.customer_id) ? transaction.customer_id : null,
     lastErrorCode: typeof transaction.last_error_code === 'string' ? transaction.last_error_code : null,
   };
 }
@@ -55,6 +56,16 @@ function fedapayApi(request = fedapayRequest) {
 
     async getTransaction(transactionId) {
       return toTransaction(await request('GET', `/transactions/${transactionId}`, undefined));
+    },
+
+    // The name of the transaction's customer, the person paying. FedaPay
+    // writes "Unknown" when it has no name: that counts as none (null).
+    async getCustomerName(customerId) {
+      const customer = unwrap(await request('GET', `/customers/${customerId}`, undefined), 'v1/customer') || {};
+      const name = [customer.firstname, customer.lastname]
+        .filter(part => typeof part === 'string').map(part => part.trim())
+        .filter(part => part && part.toLowerCase() !== 'unknown').join(' ');
+      return name.slice(0, 200) || null;
     },
 
     // null when FedaPay has no transaction with this reference.

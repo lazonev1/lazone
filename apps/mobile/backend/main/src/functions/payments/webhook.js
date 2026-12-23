@@ -10,7 +10,7 @@ const logger = require('firebase-functions/logger');
 const { FEDAPAY_EVENTS } = require('./collections');
 const { EVENT_RETENTION_MS } = require('./config');
 const { verifyWebhookSignature } = require('./fedapayClient');
-const { applyTransaction, fulfil, isLedgerReference } = require('./ledger');
+const { applyTransaction, fulfil, isLedgerReference, savePayerName } = require('./ledger');
 
 // Returns { status, body } for the HTTP response. A 5xx makes FedaPay retry.
 async function handleWebhook(db, api, { rawBody, signature, secret, now = new Date() }) {
@@ -41,6 +41,7 @@ async function handleWebhook(db, api, { rawBody, signature, secret, now = new Da
     const entry = await applyTransaction(db, reference, transaction, now);
     if (entry) {
       await fulfil(db, reference, now);
+      await savePayerName(db, api, reference, entry, transaction.customerId);
       result = 'applied';
     }
   }

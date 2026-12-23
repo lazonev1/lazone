@@ -4,7 +4,7 @@
 //
 // Covers the design's list: one transaction per purpose, retries on the same
 // transaction, duplicate and out-of-order webhooks, the hosted page, the hourly
-// reconciliation, a crash between approval and fulfilment, a payment arriving
+// reconciliation, a late receipt link, a crash between approval and fulfilment, a payment arriving
 // on a draft or after the application closed, expiry, and concurrent starts.
 const assert = require('node:assert/strict');
 const { createHmac } = require('node:crypto');
@@ -22,7 +22,7 @@ const HOUR = 60 * 60 * 1000;
 const functionsUrl = name => `http://${host}:5001/${projectId}/us-central1/${name}`;
 
 // ---- Fake FedaPay -------------------------------------------------------------
-const fake = { transactions: new Map(), requests: [], nextId: 1000, approveAmount: null };
+const fake = { transactions: new Map(), requests: [], reads: [], nextId: 1000, approveAmount: null };
 const SUCCESS_NUMBERS = new Set(['64000001', '66000001']);
 const wrap = transaction => ({ 'v1/transaction': transaction });
 
@@ -42,7 +42,7 @@ function fakeFedaPay() {
         }
         const transaction = {
           id: fake.nextId++, status: 'pending', amount: body.amount, merchant_reference: body.merchant_reference,
-          description: body.description, callback_url: body.callback_url, mode: null, fees: null, receipt_url: null,
+          description: body.description, callback_url: body.callback_url, mode: null, fees: null, receipt_url: null, customer_id: 77, // no name: "Unknown Unknown"
         };
         fake.transactions.set(transaction.id, transaction);
         return send(201, wrap(transaction));
@@ -67,8 +67,14 @@ function fakeFedaPay() {
         return transaction ? send(200, wrap(transaction)) : send(404, { message: 'Not found' });
       }
       if (req.method === 'GET' && (match = path.match(/^\/transactions\/(\d+)$/))) {
+        fake.reads.push(Number(match[1]));
         const transaction = fake.transactions.get(Number(match[1]));
         return transaction ? send(200, wrap(transaction)) : send(404, { message: 'Not found' });
+      }
+      if (req.method === 'GET' && path === '/customers/78') return send(200, { 'v1/customer': { id: 78, firstname: 'Afi', lastname: 'Dossou' } });
+      if (req.method === 'GET' && path === '/customers/77') {
+        if (fake.customerDown) return send(503, { message: 'Down' });
+        return send(200, { 'v1/customer': { id: 77, firstname: 'Unknown', lastname: 'Unknown' } });
       }
       return send(404, { message: `No route ${req.method} ${req.url}` });
     });
@@ -218,6 +224,7 @@ async function run() {
   assert.equal(ledger.fulfilment, 'applied');
   assert.equal(ledger.fees, 90);
   assert.equal(ledger.receiptUrl, `https://fedapay.test/receipts/${transactionA}`);
+  assert.equal(ledger.payerName, undefined, 'FedaPay\'s "Unknown Unknown" is not kept as a name');
   let appA = await applicationData(a);
   assert.equal(appA.status, 'in_review');
   assert.deepEqual({ source: appA.fee.source, reference: appA.fee.reference, amountXof: appA.fee.amountXof },
@@ -260,6 +267,42 @@ async function run() {
   assert.equal((await applicationData(b)).status, 'in_review');
   step('hosted page returns FedaPay\'s URL; the reconciliation settles it without a webhook after 15 minutes');
 
+  // ---- FedaPay adds the receipt link some time after approval.
+  const r = await application('appr');
+  await call('startPayment', hostedPage(r), provider);
+  const receiptRef = db.collection('payments').doc(`ver_${r}_1`);
+  const transactionR = (await receiptRef.get()).get('fedapayTransactionId');
+  const readsOfR = () => fake.reads.filter(id => id === transactionR).length;
+  approve(transactionR);
+  fake.transactions.get(transactionR).receipt_url = null;
+  fake.customerDown = true;
+  await webhook('transaction.approved', transactionR);
+  fake.customerDown = false;
+  assert.equal((await entry(`ver_${r}_1`)).fulfilment, 'applied');
+  await reconcilePayments(db, api);
+  assert.equal((await entry(`ver_${r}_1`)).receiptUrl, undefined, 'no link yet');
+  assert.equal((await entry(`ver_${r}_1`)).payerName, undefined, 'an unreadable name never holds up the payment');
+  fake.transactions.get(transactionR).receipt_url = 'https://fedapay.test/receipts/late';
+  const { approvedAt } = await entry(`ver_${r}_1`);
+  await receiptRef.update({ approvedAt: ts(new Date(Date.now() - 25 * HOUR)) });
+  let reads = readsOfR();
+  await reconcilePayments(db, api);
+  assert.equal(readsOfR(), reads, 'FedaPay is no longer asked a day after approval');
+  await receiptRef.update({ approvedAt });
+  result = await reconcilePayments(db, api);
+  assert.equal(result.receipts, 1, JSON.stringify(result));
+  ledger = await entry(`ver_${r}_1`);
+  assert.equal(ledger.receiptUrl, 'https://fedapay.test/receipts/late');
+  assert.equal(ledger.payerName, undefined, 'the reconciliation does not look for the name');
+  assert.equal(ledger.status, 'approved');
+  assert.ok(ledger.approvedAt.isEqual(approvedAt), 'approval date unchanged');
+  reads = readsOfR();
+  await reconcilePayments(db, api);
+  assert.equal(readsOfR(), reads, 'FedaPay is not asked again once the link is saved');
+  const eventsR = await db.collection('verificationEvents').where('applicationId', '==', r).get();
+  assert.equal(eventsR.docs.filter(doc => doc.get('action') === 'fee_settled').length, 1);
+  step('a receipt link FedaPay adds after approval is saved by the reconciliation, looked for during one day only');
+
   // ---- Crash between approval and fulfilment.
   const c = await application('appc');
   await db.collection('payments').doc(`ver_${c}_1`).set({
@@ -277,8 +320,10 @@ async function run() {
   await db.collection('verificationApplications').doc(d).update({ status: 'draft' });
   const transactionD = (await entry(`ver_${d}_1`)).fedapayTransactionId;
   approve(transactionD);
+  fake.transactions.get(transactionD).customer_id = 78;
   await webhook('transaction.approved', transactionD);
   assert.equal((await entry(`ver_${d}_1`)).fulfilment, 'applied');
+  assert.equal((await entry(`ver_${d}_1`)).payerName, 'Afi Dossou', 'the customer\'s name is kept');
   const appD = await applicationData(d);
   assert.equal(appD.status, 'draft');
   assert.equal(appD.fee.reference, `ver_${d}_1`);
