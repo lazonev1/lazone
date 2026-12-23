@@ -13,7 +13,6 @@ const {
 const { PaymentError, applyTransaction, fulfil, merchantReference, payments } = require('./ledger');
 const { purposeAdapter } = require('./purposes');
 
-const CHANNELS = ['payment_request', 'hosted_page'];
 const PURPOSE_ID_PATTERN = /^[A-Za-z0-9]{1,128}$/;
 // Sandbox success numbers are 8 digits (64000001, 66000001).
 const SANDBOX_TEST_NUMBER = /^\d{8}$/;
@@ -36,20 +35,17 @@ function fedapayMode(carrier, environment) {
 }
 
 function parseRequest(data, environment) {
-  const { purpose, channel, carrier, phone, acceptNoRefund } = data || {};
+  const { purpose, carrier, phone, acceptNoRefund } = data || {};
   const adapter = purpose && typeof purpose === 'object' ? purposeAdapter(purpose.type) : null;
   if (!adapter || typeof purpose.id !== 'string' || !PURPOSE_ID_PATTERN.test(purpose.id)) {
     throw new PaymentError('invalid-argument', 'purpose_invalid');
   }
-  if (!CHANNELS.includes(channel)) throw new PaymentError('invalid-argument', 'channel_invalid');
   // The payer accepts that the fee isn't refunded before any request is sent.
   if (acceptNoRefund !== true) throw new PaymentError('failed-precondition', 'terms_not_accepted');
-  if (channel === 'hosted_page') return { adapter, purpose: { type: adapter.type, id: purpose.id }, channel };
-
   if (!CARRIERS.includes(carrier)) throw new PaymentError('invalid-argument', 'carrier_invalid');
   const number = normalizeBeninPhone(phone, environment);
   if (!number) throw new PaymentError('invalid-argument', 'phone_invalid');
-  return { adapter, purpose: { type: adapter.type, id: purpose.id }, channel, carrier, phone: number };
+  return { adapter, purpose: { type: adapter.type, id: purpose.id }, carrier, phone: number };
 }
 
 // The caller's latest ledger entry for this purpose. A provider has few
@@ -76,14 +72,14 @@ function unavailable(error) {
 
 // Makes sure the entry has its FedaPay transaction: finds it by merchant
 // reference (a previous call may have created it and then failed), or creates it.
-async function ensureTransaction(db, api, reference, entry, adapter, callbackUrl, now) {
+async function ensureTransaction(db, api, reference, entry, adapter, now) {
   if (entry.fedapayTransactionId) return entry.fedapayTransactionId;
   let transaction;
   try {
     transaction = await api.findByMerchantReference(reference);
     if (!transaction) {
       try {
-        transaction = await api.createTransaction({ amountXof: entry.amountXof, description: adapter.description, merchantReference: reference, callbackUrl });
+        transaction = await api.createTransaction({ amountXof: entry.amountXof, description: adapter.description, merchantReference: reference });
       } catch (error) {
         // FedaPay refuses a reference it already has: another call created it.
         if (!(error instanceof FedaPayError && error.status && error.status < 500)) throw error;
@@ -122,9 +118,8 @@ async function reserveRequest(db, reference, now) {
   });
 }
 
-// Starts or resumes paying a purpose. Returns { reference, status } and, for the
-// hosted page, its url.
-async function startPayment(db, api, uid, data, { secretKey, callbackBaseUrl, now = new Date() }) {
+// Starts or resumes paying a purpose. Returns { reference, status }.
+async function startPayment(db, api, uid, data, { secretKey, now = new Date() }) {
   const environment = fedapayEnvironment(secretKey);
   const request = parseRequest(data, environment);
   const { adapter, purpose } = request;
@@ -176,38 +171,32 @@ async function startPayment(db, api, uid, data, { secretKey, callbackBaseUrl, no
     }
   }
 
-  const callbackUrl = `${callbackBaseUrl}${callbackBaseUrl.includes('?') ? '&' : '?'}payment=${reference}`;
-  const transactionId = await ensureTransaction(db, api, reference, entry, adapter, callbackUrl, now);
+  const transactionId = await ensureTransaction(db, api, reference, entry, adapter, now);
 
-  if (request.channel === 'payment_request') await reserveRequest(db, reference, now);
-  let token;
+  await reserveRequest(db, reference, now);
+  const mode = fedapayMode(request.carrier, environment);
   try {
-    token = await api.createToken(transactionId);
+    const { token } = await api.createToken(transactionId);
+    await api.sendMobileMoneyRequest(mode, token, request.phone);
   } catch (error) {
     throw unavailable(error);
   }
 
   const update = {
-    channel: request.channel, status: 'pending', noRefundAcceptedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
+    carrier: request.carrier,
+    fedapayMode: mode,
+    phone: `+229${request.phone}`,
+    status: 'pending',
+    noRefundAcceptedAt: Timestamp.fromDate(now),
+    updatedAt: Timestamp.fromDate(now),
   };
-  if (request.channel === 'payment_request') {
-    const mode = fedapayMode(request.carrier, environment);
-    try {
-      await api.sendMobileMoneyRequest(mode, token.token, request.phone);
-    } catch (error) {
-      throw unavailable(error);
-    }
-    Object.assign(update, { carrier: request.carrier, fedapayMode: mode, phone: `+229${request.phone}` });
-  }
   // A webhook may have approved the entry meanwhile: never move it back.
   const ref = payments(db).doc(reference);
   await db.runTransaction(async firestore => {
     if ((await firestore.get(ref)).get('status') === 'approved') delete update.status;
     firestore.update(ref, update);
   });
-  return request.channel === 'hosted_page'
-    ? { reference, status: 'pending', url: token.url }
-    : { reference, status: 'pending' };
+  return { reference, status: 'pending' };
 }
 
 module.exports = { startPayment, normalizeBeninPhone, fedapayMode, parseRequest };

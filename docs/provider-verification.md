@@ -60,7 +60,7 @@ Identity and the phone call are always checked. Business registration and qualif
 3. **Check eligibility.** Before taking any money, the page lists the documents needed for the provider's categories, and the provider confirms they have them.
 4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later. A draft untouched for 30 days is deleted with its documents, after a warning 5 days before.
 5. **Submit.** The provider submits the application. If a fee applies, submitting is also the prompt to pay: a summary shows the fee in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the page goes straight into payment. The application waits in `awaiting_fee` meanwhile.
-6. **Pay** (payments). Payments runs the whole payment step inside the submission: carrier and number, the Mobile Money request to the provider's phone or the FedaPay hosted page, the waiting screen, and every processing error (declined, expired, network, a wrong number) with its retry. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
+6. **Pay** (payments). Payments runs the whole payment step inside the submission: carrier and number, the Mobile Money request to the provider's phone, the waiting screen, and every processing error (declined, expired, network, a wrong number) with its retry. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
 7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the 48-hour clock starts. The provider sees the status on the web page and in the app.
 8. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, SMS or email.
 
@@ -136,7 +136,7 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 - **Amount from the purpose.** `startPayment` asks the purpose's adapter what's due (`feeDue`). It refuses to charge if nothing is due, for example when the fee was waived or the application is no longer waiting for it.
 - **Carrier and number.** The provider picks their carrier (MTN, Moov or Celtiis) and enters their Mobile Money number. We don't guess the carrier from the number, because Benin numbers are 10 digits and people can keep their number when they change carrier. The server checks the number format for Benin (`+229`, 10 digits).
 - **One transaction per purpose.** The ledger document ID is the FedaPay `merchant_reference`: `ver_{applicationId}_{attempt}` for a verification fee. FedaPay refuses a duplicate reference.
-- **Same transaction for every retry.** A declined or canceled transaction is paid again. The hosted-page fallback generates a token for that same transaction. A new attempt is created only after the previous one expired (24 hours).
+- **Same transaction for every retry.** A declined or canceled transaction is paid again. A new attempt is created only after the previous one expired (24 hours).
 - **Approve, then fulfil.** Approval and fulfilment are two steps, because payments can't write verification data. First the ledger entry becomes `approved`, once, in a Firestore transaction. Then payments calls `settleFee` and records the result on the entry (`fulfilment: applied | refused`). An approved entry with no fulfilment is retried by the hourly reconciliation, and `settleFee` is idempotent, so a crash between the two steps costs only a delay.
 - **Never trust the incoming status.** The webhook checks the signature, then fetches the transaction from FedaPay. An hourly job asks FedaPay about anything still pending, because expired payments send no webhook.
 - **If `settleFee` refuses** (the fee was already settled or waived, or the application was closed, rejected or approved), the money was still taken. The entry is flagged for staff to handle manually. FedaPay refunds can only be done by hand, for MTN only.
@@ -200,7 +200,6 @@ Payments has its own collections, which verification never reads:
 payments/{merchantReference}              // "ver_{applicationId}_{attempt}"
   uid, purpose: { type: "verification", id }
   attempt, amountXof
-  channel: "payment_request" | "hosted_page"
   carrier?: "mtn" | "moov" | "celtiis"   // payment requests only
   fedapayMode?: "mtn_open" | "moov" | "sbin"
   phone?: "+229…"                        // readable by the owner only
@@ -240,7 +239,7 @@ Functions live in `apps/mobile/backend/main/src/functions`, next to the existing
 
 | Function | Type | Does |
 | --- | --- | --- |
-| `startPayment` | Callable | Takes a purpose, asks its adapter what's due, checks the carrier and the Benin number format, reuses or creates the FedaPay transaction, then sends the Mobile Money request or returns the hosted page URL. Rate-limited per user. |
+| `startPayment` | Callable | Takes a purpose, asks its adapter what's due, checks the carrier and the Benin number format, reuses or creates the FedaPay transaction, then sends the Mobile Money request. Rate-limited per user. |
 | `fedapayWebhook` | HTTPS | Checks the signature on the raw body, skips repeats, fetches the transaction, approves the ledger entry, then fulfils it through the purpose's adapter. |
 | `reconcilePendingPayments` | Scheduled, hourly | Asks FedaPay about entries pending for more than 15 minutes, and retries approved entries not yet fulfilled. Uses the same apply step as the webhook. |
 
@@ -260,7 +259,7 @@ The Firebase Blaze plan is required.
 **Web (`apps/web`, Firebase Hosting)**
 
 - **Verification pages:** sign-in, eligibility, upload with progress and retry, call times, submission, and the application's status.
-- **Payment pages** (payments): carrier and number, a live waiting screen, the hosted-page fallback, and payment history with a printable confirmation. Verification links to them only while an application is `awaiting_fee`; without payments, that link is simply absent.
+- **Payment pages** (payments): carrier and number, a live waiting screen, a link to the terms (`/terms`), and payment history with a printable confirmation. Verification links to them only while an application is `awaiting_fee`; without payments, that link is simply absent.
 - **Reviewer pages:** queue with time left, document viewer, checklist, call notes, decision buttons, audit history. Reviewers only.
 - French first, English second.
 
@@ -309,7 +308,7 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 - **Rules:** separate suites for verification, payments and web sign-in. No client writes to applications, payments, events or `verified`. Storage uploads are limited to the owner's draft folder, size and type.
 - **Independence:** `pnpm test:boundaries` checks that neither feature imports the other or names its collections. Verification's emulator tests run end to end with no payment code: a waiver and a zero fee both reach review.
 - **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, `settleFee` called twice, after a waiver, on a draft (the next submission skips the fee) and after the application closed, an unpaid submission closing after 7 business days across a weekend, a crash between approval and fulfilment, the deadline pausing and resuming, two reviewers claiming at once, approval updating the public profile.
-- **Sandbox:** `momo_test` success and failure numbers, the hosted page fallback.
+- **Sandbox:** `momo_test` success and failure numbers.
 - **Live, before launch:** one small real payment per carrier, and one full application from upload to approval with a staff test account.
 - **App review dry run:** check the copy against Apple 3.1.3(e) and Google Play's Payments policy.
 
@@ -322,7 +321,7 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. | Merged (PR #123). |
 | 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Merged (PR #124). Deployed on `lazonev1-5da5a`, handoff confirmed on a device, 2026-12-19. Left: Firestore TTL policies. |
 | 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Built on `feature/verification-and-payment`; see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
-| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, hosted fallback, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Built on `feature/verification-and-payment` and tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; a sandbox payment settled its fee exactly once, 2026-12-23. |
+| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Built on `feature/verification-and-payment` and tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; a sandbox payment settled its fee exactly once, 2026-12-23. |
 | 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
 | 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
 | 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
@@ -333,13 +332,12 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 
 | Question | Owner | Needed by |
 | --- | --- | --- |
-| Fee in FCFA. | Product | Step 4 |
 | Which categories are regulated, and whether they need a licence despite qualifications being optional. | Product, operations | Step 5 |
 | Is the 48 hours calendar time or working hours? Weekend coverage. Do Benin public holidays count as business days (also for closing unpaid submissions)? | Operations | Step 5 |
 | Document retention after a decision (90 days proposed) and APDP obligations. Drafts: 30 days untouched (decided). | Product, legal | Step 5 |
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
-| Terms of service for verification: no refund, reapply rules, revocation. | Product, legal | Step 4 |
+| Terms of service for verification: no refund, reapply rules, revocation. The page exists (`/terms`) with placeholder text. | Product, legal | Before real payments |
 | FedaPay: fees, limits, webhook IPs. Celtiis requests use mode `sbin` (payment-methods page); to confirm live. | Engineering, with FedaPay | As we go |
 | The number format FedaPay expects for live Mobile Money requests: we send the 10-digit local number (`01…`) with country `BJ`. | Engineering, with FedaPay | Step 7 |
 | Free verification by an admin: the App Store section relies on it to show the search boost isn't bought. The fee waiver now records it (`fee.source: waiver`). Who qualifies for one? | Product | Step 5 |

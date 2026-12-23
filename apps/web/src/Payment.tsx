@@ -3,6 +3,7 @@
 // only as { type, id }; the verification page never imports this file.
 import { useEffect, useState } from 'react';
 import { useI18n, type MessageKey } from './i18n';
+import { TERMS_PATH } from './Terms';
 import {
   CARRIERS, REQUEST_MIN_INTERVAL_MS, paymentFailure, startPayment, watchPayments,
   type Carrier, type Payment, type Purpose,
@@ -63,7 +64,7 @@ export function PaymentStep({ uid, purpose, amountXof, defaultPhone }: {
 
   const latest = payments.filter(item => samePurpose(item.purpose, purpose)).sort((a, b) => b.attempt - a.attempt)[0];
   if (latest?.status === 'approved') return <p className="ok" role="status">{t('payment.received')}</p>;
-  if (latest?.status === 'pending' && latest.channel && !editing) {
+  if (latest?.status === 'pending' && latest.carrier && !editing) {
     return <Waiting payment={latest} purpose={purpose} onChange={() => setEditing(true)} />;
   }
   return (
@@ -96,12 +97,8 @@ function PaymentForm({ purpose, amountXof, previous, defaultPhone, onStarted }: 
   };
 
   const payByRequest = () => run(async () => {
-    await startPayment({ purpose, channel: 'payment_request', carrier, phone, acceptNoRefund: true });
+    await startPayment({ purpose, carrier, phone, acceptNoRefund: true });
     onStarted();
-  });
-  const payOnFedaPay = () => run(async () => {
-    const { url } = await startPayment({ purpose, channel: 'hosted_page', acceptNoRefund: true });
-    if (url) window.location.assign(url);
   });
 
   const notice = previous?.status === 'expired' ? 'payment.expired'
@@ -132,13 +129,11 @@ function PaymentForm({ purpose, amountXof, previous, defaultPhone, onStarted }: 
         <input id="no-refund" type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
         <label htmlFor="no-refund">{t('payment.noRefund', { amount: format.amount(amountXof) })}</label>
       </div>
+      <p><a href={TERMS_PATH} target="_blank" rel="noopener noreferrer">{t('payment.terms')}</a></p>
 
       {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
       <button type="button" className="primary" onClick={() => void payByRequest()} disabled={busy || !accepted || !phone.trim()}>
         {t('payment.pay', { amount: format.amount(amountXof) })}
-      </button>
-      <button type="button" className="link" onClick={() => void payOnFedaPay()} disabled={busy || !accepted}>
-        {t('payment.hostedPage')}
       </button>
     </fieldset>
   );
@@ -156,14 +151,7 @@ function Waiting({ payment, purpose, onChange }: { payment: Payment; purpose: Pu
     setBusy(true);
     setError(null);
     try {
-      if (payment.channel === 'hosted_page') {
-        const { url } = await startPayment({ purpose, channel: 'hosted_page', acceptNoRefund: true });
-        if (url) window.location.assign(url);
-      } else {
-        await startPayment({
-          purpose, channel: 'payment_request', carrier: payment.carrier ?? 'mtn', phone: payment.phone ?? '', acceptNoRefund: true,
-        });
-      }
+      await startPayment({ purpose, carrier: payment.carrier ?? 'mtn', phone: payment.phone ?? '', acceptNoRefund: true });
     } catch (caught) {
       setError(paymentFailure(caught));
     } finally {
@@ -171,25 +159,18 @@ function Waiting({ payment, purpose, onChange }: { payment: Payment; purpose: Pu
     }
   };
 
-  const byRequest = payment.channel === 'payment_request';
   return (
     <fieldset>
       <legend>{t('payment.title')}</legend>
-      <p>
-        {byRequest
-          ? t('payment.waitingRequest', { amount: format.amount(payment.amountXof), phone: localNumber(payment.phone) })
-          : t('payment.waitingHosted', { amount: format.amount(payment.amountXof) })}
-      </p>
+      <p>{t('payment.waitingRequest', { amount: format.amount(payment.amountXof), phone: localNumber(payment.phone) })}</p>
       <p className="muted" role="status">{t('payment.waiting')}</p>
       {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
       <div className="row">
-        <button type="button" className="secondary" onClick={() => void again()} disabled={busy || (byRequest && secondsLeft > 0)}>
-          {byRequest
-            ? (secondsLeft > 0 ? t('payment.resendIn', { seconds: String(secondsLeft) }) : t('payment.resend'))
-            : t('payment.reopenHosted')}
+        <button type="button" className="secondary" onClick={() => void again()} disabled={busy || secondsLeft > 0}>
+          {secondsLeft > 0 ? t('payment.resendIn', { seconds: String(secondsLeft) }) : t('payment.resend')}
         </button>
         <button type="button" className="link" onClick={onChange} disabled={busy}>
-          {t(byRequest ? 'payment.changeNumber' : 'payment.useRequest')}
+          {t('payment.changeNumber')}
         </button>
       </div>
     </fieldset>

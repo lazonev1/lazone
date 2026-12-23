@@ -31,22 +31,21 @@ function toTransaction(raw) {
 
 function fedapayApi(request = fedapayRequest) {
   return {
-    async createTransaction({ amountXof, description, merchantReference, callbackUrl }) {
+    async createTransaction({ amountXof, description, merchantReference }) {
       return toTransaction(await request('POST', '/transactions', {
         description,
         amount: amountXof,
         currency: { iso: 'XOF' },
-        callback_url: callbackUrl,
         merchant_reference: merchantReference,
         custom_metadata: { merchant_reference: merchantReference },
       }));
     },
 
-    // A payment token for the hosted page, also needed for a Mobile Money request.
+    // A payment token, needed to send a Mobile Money request.
     async createToken(transactionId) {
       const body = unwrap(await request('POST', `/transactions/${transactionId}/token`, undefined), 'v1/token');
       if (!body || typeof body.token !== 'string') throw new FedaPayError('FedaPay returned no payment token');
-      return { token: body.token, url: typeof body.url === 'string' ? body.url : null };
+      return { token: body.token };
     },
 
     // Asks the payer's phone to approve the payment.

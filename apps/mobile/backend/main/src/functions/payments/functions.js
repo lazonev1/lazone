@@ -8,7 +8,7 @@ const { HttpsError, onCall, onRequest } = require('firebase-functions/v2/https')
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const logger = require('firebase-functions/logger');
 const { getFirestore } = require('firebase-admin/firestore');
-const { PAYMENTS_RETURN_URL, REGION } = require('./config');
+const { REGION } = require('./config');
 const { fedapayApi } = require('./fedapay');
 const { FEDAPAY_SECRET_KEY, FEDAPAY_WEBHOOK_SECRET } = require('./fedapayClient');
 const { PaymentError } = require('./ledger');
@@ -37,7 +37,6 @@ const startPayment = onCall({ region: REGION, invoker: 'public', secrets: [FEDAP
   if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.', { reason: 'unauthenticated' });
   return start(getFirestore(), fedapayApi(), uid, request.data, {
     secretKey: FEDAPAY_SECRET_KEY.value(),
-    callbackBaseUrl: PAYMENTS_RETURN_URL.value(),
   });
 }));
 

@@ -3,7 +3,7 @@
 // (project demo-payments: fee 5,000 FCFA, sandbox key, FedaPay at :9333).
 //
 // Covers the design's list: one transaction per purpose, retries on the same
-// transaction, duplicate and out-of-order webhooks, the hosted page, the hourly
+// transaction, duplicate and out-of-order webhooks, the hourly
 // reconciliation, a late receipt link, a crash between approval and fulfilment, a payment arriving
 // on a draft or after the application closed, expiry, and concurrent starts.
 const assert = require('node:assert/strict');
@@ -24,6 +24,7 @@ const functionsUrl = name => `http://${host}:5001/${projectId}/us-central1/${nam
 // ---- Fake FedaPay -------------------------------------------------------------
 const fake = { transactions: new Map(), requests: [], reads: [], nextId: 1000, approveAmount: null };
 const SUCCESS_NUMBERS = new Set(['64000001', '66000001']);
+const PENDING_NUMBER = '65000000'; // the payer hasn't answered yet
 const wrap = transaction => ({ 'v1/transaction': transaction });
 
 function fakeFedaPay() {
@@ -42,7 +43,7 @@ function fakeFedaPay() {
         }
         const transaction = {
           id: fake.nextId++, status: 'pending', amount: body.amount, merchant_reference: body.merchant_reference,
-          description: body.description, callback_url: body.callback_url, mode: null, fees: null, receipt_url: null, customer_id: 77, // no name: "Unknown Unknown"
+          description: body.description, mode: null, fees: null, receipt_url: null, customer_id: 77, // no name: "Unknown Unknown"
         };
         fake.transactions.set(transaction.id, transaction);
         return send(201, wrap(transaction));
@@ -58,7 +59,7 @@ function fakeFedaPay() {
         fake.requests.push({ transactionId: transaction.id, number: body.phone_number.number, country: body.phone_number.country });
         // Sandbox: two numbers succeed, any other is declined.
         if (SUCCESS_NUMBERS.has(body.phone_number.number)) approve(transaction.id);
-        else transaction.status = 'declined';
+        else if (body.phone_number.number !== PENDING_NUMBER) transaction.status = 'declined';
         transaction.mode = 'momo_test';
         return send(200, { message: 'success' });
       }
@@ -161,8 +162,8 @@ async function run() {
   const applicationData = async id => (await db.collection('verificationApplications').doc(id).get()).data();
   const entry = async reference => (await db.collection('payments').doc(reference).get()).data();
   const purpose = id => ({ type: 'verification', id });
-  const momo = (id, phone) => ({ purpose: purpose(id), channel: 'payment_request', carrier: 'mtn', phone, acceptNoRefund: true });
-  const hostedPage = id => ({ purpose: purpose(id), channel: 'hosted_page', acceptNoRefund: true });
+  const momo = (id, phone) => ({ purpose: purpose(id), carrier: 'mtn', phone, acceptNoRefund: true });
+  const waiting = id => momo(id, PENDING_NUMBER);
 
   // ---- Refusals before any money moves.
   const a = await application('appa');
@@ -181,7 +182,6 @@ async function run() {
   assert.deepEqual(declined.data, { reference: `ver_${a}_1`, status: 'pending' });
   let ledger = await entry(`ver_${a}_1`);
   assert.equal(ledger.amountXof, FEE);
-  assert.equal(ledger.channel, 'payment_request');
   assert.equal(ledger.carrier, 'mtn');
   assert.equal(ledger.fedapayMode, 'momo_test');
   assert.equal(ledger.phone, '+22997000001');
@@ -190,7 +190,6 @@ async function run() {
   assert.deepEqual(fake.requests.at(-1), { transactionId: ledger.fedapayTransactionId, number: '97000001', country: 'BJ' });
   const [created] = transactionsFor(`ver_${a}_`);
   assert.equal(created.amount, FEE);
-  assert.match(created.callback_url, new RegExp(`\\?payment=ver_${a}_1$`));
   step('Mobile Money request: ledger entry ver_<id>_1, amount, carrier, mode and number recorded; FedaPay asked once');
 
   fake.transactions.get(created.id).status = 'pending';
@@ -247,16 +246,15 @@ async function run() {
   assert.equal(transactionsFor(`ver_${a}_`).length, 1);
   step('starting again after approval returns the approved payment and charges nothing');
 
-  // ---- Hosted page, settled by the hourly reconciliation (no webhook).
+  // ---- No webhook: settled by the hourly reconciliation.
   const { reconcilePayments } = require('../payments/reconcile');
   const { fedapayApi } = require('../payments/fedapay');
   const { fedapayRequest } = require('../payments/fedapayClient');
   const api = fedapayApi((method, path, body) => fedapayRequest(method, path, body, { secretKey: SECRET_KEY }));
   const b = await application('appb');
-  const hosted = await call('startPayment', hostedPage(b), provider);
+  const started = await call('startPayment', waiting(b), provider);
   const transactionB = (await entry(`ver_${b}_1`)).fedapayTransactionId;
-  assert.deepEqual(hosted.data, { reference: `ver_${b}_1`, status: 'pending', url: `https://process.fedapay.test/tok_${transactionB}` });
-  assert.equal((await entry(`ver_${b}_1`)).channel, 'hosted_page');
+  assert.deepEqual(started.data, { reference: `ver_${b}_1`, status: 'pending' });
   approve(transactionB);
   let result = await reconcilePayments(db, api);
   assert.equal((await entry(`ver_${b}_1`)).status, 'pending', 'recent entries are left to the webhook');
@@ -265,11 +263,11 @@ async function run() {
   assert.ok(result.updated >= 1 && result.fulfilled >= 1, JSON.stringify(result));
   assert.equal((await entry(`ver_${b}_1`)).fulfilment, 'applied');
   assert.equal((await applicationData(b)).status, 'in_review');
-  step('hosted page returns FedaPay\'s URL; the reconciliation settles it without a webhook after 15 minutes');
+  step('a payment whose webhook never came is settled by the reconciliation after 15 minutes');
 
   // ---- FedaPay adds the receipt link some time after approval.
   const r = await application('appr');
-  await call('startPayment', hostedPage(r), provider);
+  await call('startPayment', waiting(r), provider);
   const receiptRef = db.collection('payments').doc(`ver_${r}_1`);
   const transactionR = (await receiptRef.get()).get('fedapayTransactionId');
   const readsOfR = () => fake.reads.filter(id => id === transactionR).length;
@@ -316,7 +314,7 @@ async function run() {
 
   // ---- Payment arriving after the provider went back to editing: kept on the draft.
   const d = await application('appd');
-  await call('startPayment', hostedPage(d), provider);
+  await call('startPayment', waiting(d), provider);
   await db.collection('verificationApplications').doc(d).update({ status: 'draft' });
   const transactionD = (await entry(`ver_${d}_1`)).fedapayTransactionId;
   approve(transactionD);
@@ -331,7 +329,7 @@ async function run() {
 
   // ---- Payment arriving after the application closed: flagged for staff.
   const e = await application('appe');
-  await call('startPayment', hostedPage(e), provider);
+  await call('startPayment', waiting(e), provider);
   await db.collection('verificationApplications').doc(e).update({ status: 'closed', closedReason: 'unpaid' });
   const transactionE = (await entry(`ver_${e}_1`)).fedapayTransactionId;
   approve(transactionE);
@@ -345,7 +343,7 @@ async function run() {
 
   // ---- The amount taken differs from the amount asked: not fulfilled.
   const f = await application('appf');
-  await call('startPayment', hostedPage(f), provider);
+  await call('startPayment', waiting(f), provider);
   const transactionF = (await entry(`ver_${f}_1`)).fedapayTransactionId;
   approve(transactionF, FEE - 1);
   await webhook('transaction.approved', transactionF);
@@ -357,11 +355,11 @@ async function run() {
 
   // ---- An expired attempt: a new transaction under attempt 2.
   const g = await application('appg');
-  await call('startPayment', hostedPage(g), provider);
+  await call('startPayment', waiting(g), provider);
   const transactionG = (await entry(`ver_${g}_1`)).fedapayTransactionId;
   fake.transactions.get(transactionG).status = 'expired';
   await db.collection('payments').doc(`ver_${g}_1`).update({ createdAt: ts(new Date(Date.now() - 25 * HOUR)) });
-  const renewed = await call('startPayment', hostedPage(g), provider);
+  const renewed = await call('startPayment', waiting(g), provider);
   assert.equal(renewed.data.reference, `ver_${g}_2`);
   assert.equal((await entry(`ver_${g}_1`)).status, 'expired');
   assert.equal(transactionsFor(`ver_${g}_`).length, 2);
@@ -369,7 +367,7 @@ async function run() {
 
   // ---- Two starts at once: one entry, one FedaPay transaction.
   const h = await application('apph');
-  const both = await Promise.all([1, 2].map(() => call('startPayment', hostedPage(h), provider)));
+  const both = await Promise.all([1, 2].map(() => call('startPayment', waiting(h), provider)));
   const references = both.map(item => item.data && item.data.reference).filter(Boolean);
   assert.ok(references.length >= 1, JSON.stringify(both));
   assert.ok(references.every(reference => reference === `ver_${h}_1`), JSON.stringify(both));

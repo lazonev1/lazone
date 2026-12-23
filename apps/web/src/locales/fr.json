@@ -167,16 +167,13 @@
     "phone": "Numéro Mobile Money",
     "phoneHint": "10 chiffres, commençant par 01.",
     "noRefund": "Je comprends que les frais de {{amount}} FCFA paient la vérification et ne sont pas remboursés, quel qu'en soit le résultat.",
+    "terms": "Lire les conditions de la vérification",
     "pay": "Payer {{amount}} FCFA",
-    "hostedPage": "Payer plutôt sur la page FedaPay",
     "waitingRequest": "Nous avons envoyé une demande de {{amount}} FCFA au {{phone}}. Validez-la sur votre téléphone avec votre code secret Mobile Money.",
-    "waitingHosted": "Terminez le paiement de {{amount}} FCFA sur la page FedaPay.",
     "waiting": "En attente de confirmation… Cette page se met à jour toute seule.",
     "resend": "Renvoyer la demande",
     "resendIn": "Renvoyer dans {{seconds}} s",
-    "reopenHosted": "Ouvrir la page FedaPay",
     "changeNumber": "Utiliser un autre numéro",
-    "useRequest": "Payer plutôt par demande Mobile Money",
     "declined": "Le dernier paiement a été refusé ou annulé : aucun montant n'a été prélevé. Vous pouvez réessayer.",
     "expired": "La dernière demande de paiement a expiré : aucun montant n'a été prélevé. Vous pouvez recommencer.",
     "received": "Paiement reçu. Votre demande passe en vérification.",
@@ -197,7 +194,6 @@
       "date": "Date",
       "beninTime": "{{date}} (heure du Bénin)",
       "method": "Moyen de paiement",
-      "hostedPage": "Page de paiement FedaPay",
       "paidBy": "Payé par",
       "description": "Description",
       "quantity": "Quantité",
@@ -218,5 +214,13 @@
       "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
       "generic": "Une erreur s'est produite. Réessayez."
     }
+  },
+  "terms": {
+    "title": "Conditions de la vérification",
+    "draft": "Cette page est en cours de rédaction.",
+    "toFill": "À compléter.",
+    "refunds": "Paiement et remboursement",
+    "reapplying": "Refaire une demande",
+    "revocation": "Retrait du badge"
   }
 }

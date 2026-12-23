@@ -77,11 +77,8 @@ function Confirmation({ payment }: { payment: Payment }) {
   const { t } = useI18n();
   const format = useFormat();
   const amount = t('payment.amount', { amount: format.amount(payment.amountXof) });
-  const byRequest = payment.channel === 'payment_request' && payment.carrier;
-  const method = byRequest
-    ? `${t(`payment.carriers.${payment.carrier}` as MessageKey)} Mobile Money`
-    : t('payment.confirmation.hostedPage');
-  const number = byRequest ? maskedNumber(payment.phone) : '';
+  const method = payment.carrier ? `${t(`payment.carriers.${payment.carrier}` as MessageKey)} Mobile Money` : 'Mobile Money';
+  const number = maskedNumber(payment.phone);
 
   return (
     <article>

@@ -26,19 +26,18 @@ async function main() {
 
   // Request parsing.
   const purpose = { type: 'verification', id: 'app123' };
-  assert.deepEqual(parseRequest({ purpose, channel: 'hosted_page', acceptNoRefund: true }, 'live').purpose, purpose);
-  const request = parseRequest({ purpose, channel: 'payment_request', carrier: 'moov', phone: '01 97 00 00 00', acceptNoRefund: true }, 'live');
+  assert.deepEqual(parseRequest({ purpose, carrier: 'mtn', phone: '0197000000', acceptNoRefund: true }, 'live').purpose, purpose);
+  const request = parseRequest({ purpose, carrier: 'moov', phone: '01 97 00 00 00', acceptNoRefund: true }, 'live');
   assert.equal(request.phone, '0197000000');
   assert.equal(request.carrier, 'moov');
   const reasons = [
-    [{ purpose: { type: 'other', id: 'a' }, channel: 'hosted_page' }, 'purpose_invalid'],
-    [{ purpose: { type: 'verification', id: 'a/b' }, channel: 'hosted_page' }, 'purpose_invalid'],
-    [{ purpose: { type: 'toString', id: 'a' }, channel: 'hosted_page' }, 'purpose_invalid'],
-    [{ purpose, channel: 'card' }, 'channel_invalid'],
-    [{ purpose, channel: 'hosted_page' }, 'terms_not_accepted'],
-    [{ purpose, channel: 'hosted_page', acceptNoRefund: 'yes' }, 'terms_not_accepted'],
-    [{ purpose, channel: 'payment_request', carrier: 'orange', phone: '0197000000', acceptNoRefund: true }, 'carrier_invalid'],
-    [{ purpose, channel: 'payment_request', carrier: 'mtn', phone: '97000000', acceptNoRefund: true }, 'phone_invalid'],
+    [{ purpose: { type: 'other', id: 'a' } }, 'purpose_invalid'],
+    [{ purpose: { type: 'verification', id: 'a/b' } }, 'purpose_invalid'],
+    [{ purpose: { type: 'toString', id: 'a' } }, 'purpose_invalid'],
+    [{ purpose }, 'terms_not_accepted'],
+    [{ purpose, acceptNoRefund: 'yes' }, 'terms_not_accepted'],
+    [{ purpose, carrier: 'orange', phone: '0197000000', acceptNoRefund: true }, 'carrier_invalid'],
+    [{ purpose, carrier: 'mtn', phone: '97000000', acceptNoRefund: true }, 'phone_invalid'],
     [undefined, 'purpose_invalid'],
   ];
   for (const [data, reason] of reasons) {
@@ -80,15 +79,15 @@ async function main() {
   const api = fedapayApi(stub);
 
   replies.push({ 'v1/transaction': { id: 7, status: 'pending', amount: 5000, merchant_reference: 'ver_a_1' } });
-  const created = await api.createTransaction({ amountXof: 5000, description: 'Fee', merchantReference: 'ver_a_1', callbackUrl: 'https://x.test/?payment=ver_a_1' });
+  const created = await api.createTransaction({ amountXof: 5000, description: 'Fee', merchantReference: 'ver_a_1' });
   assert.equal(created.id, 7);
   assert.deepEqual(calls.at(-1), { method: 'POST', path: '/transactions', body: {
-    description: 'Fee', amount: 5000, currency: { iso: 'XOF' }, callback_url: 'https://x.test/?payment=ver_a_1',
+    description: 'Fee', amount: 5000, currency: { iso: 'XOF' },
     merchant_reference: 'ver_a_1', custom_metadata: { merchant_reference: 'ver_a_1' },
   } });
 
   replies.push({ token: 'tok', url: 'https://process.fedapay.test/tok' });
-  assert.deepEqual(await api.createToken(7), { token: 'tok', url: 'https://process.fedapay.test/tok' });
+  assert.deepEqual(await api.createToken(7), { token: 'tok' });
   assert.equal(calls.at(-1).path, '/transactions/7/token');
   replies.push({});
   await assert.rejects(api.createToken(7), FedaPayError);

@@ -16,7 +16,6 @@ export type Payment = {
   attempt: number;
   amountXof: number;
   status: PaymentStatus;
-  channel: 'payment_request' | 'hosted_page' | null;
   carrier: Carrier | null;
   phone: string | null;
   transactionId: number | null;
@@ -42,7 +41,6 @@ function toPayment(reference: string, data: Record<string, unknown>): Payment {
     attempt: Number(data.attempt) || 1,
     amountXof: Number(data.amountXof) || 0,
     status: data.status as PaymentStatus,
-    channel: (str(data.channel) as Payment['channel']) ?? null,
     carrier: (str(data.carrier) as Carrier | null) ?? null,
     phone: str(data.phone),
     transactionId: Number(data.fedapayTransactionId) || null,
@@ -66,10 +64,8 @@ export function watchPayments(uid: string, onChange: (payments: Payment[]) => vo
 }
 
 // acceptNoRefund: the provider ticked the no-refund rule; the server records it.
-type StartRequest =
-  | { purpose: Purpose; channel: 'payment_request'; carrier: Carrier; phone: string; acceptNoRefund: true }
-  | { purpose: Purpose; channel: 'hosted_page'; acceptNoRefund: true };
-type StartResult = { reference: string; status: PaymentStatus; url?: string };
+type StartRequest = { purpose: Purpose; carrier: Carrier; phone: string; acceptNoRefund: true };
+type StartResult = { reference: string; status: PaymentStatus };
 
 export async function startPayment(request: StartRequest): Promise<StartResult> {
   return (await httpsCallable<StartRequest, StartResult>(functions, 'startPayment')(request)).data;

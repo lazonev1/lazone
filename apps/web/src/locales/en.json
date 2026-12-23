@@ -167,16 +167,13 @@
     "phone": "Mobile Money number",
     "phoneHint": "10 digits, starting with 01.",
     "noRefund": "I understand that the {{amount}} FCFA fee pays for the check and isn't refunded, whatever the outcome.",
+    "terms": "Read the verification terms",
     "pay": "Pay {{amount}} FCFA",
-    "hostedPage": "Pay on FedaPay's page instead",
     "waitingRequest": "We sent a request for {{amount}} FCFA to {{phone}}. Approve it on your phone with your Mobile Money PIN.",
-    "waitingHosted": "Finish paying {{amount}} FCFA on FedaPay's page.",
     "waiting": "Waiting for confirmation… This page updates by itself.",
     "resend": "Send the request again",
     "resendIn": "Send again in {{seconds}} s",
-    "reopenHosted": "Open FedaPay's page",
     "changeNumber": "Use another number",
-    "useRequest": "Pay by Mobile Money request instead",
     "declined": "The last payment was declined or canceled, so no money was taken. You can try again.",
     "expired": "The last payment request expired, so no money was taken. You can start again.",
     "received": "Payment received. Your application is going to review.",
@@ -197,7 +194,6 @@
       "date": "Date",
       "beninTime": "{{date}} (Benin time)",
       "method": "Payment method",
-      "hostedPage": "FedaPay payment page",
       "paidBy": "Paid by",
       "description": "Description",
       "quantity": "Quantity",
@@ -218,5 +214,13 @@
       "network": "No connection. Check your network and try again.",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "terms": {
+    "title": "Verification terms",
+    "draft": "This page is still being written.",
+    "toFill": "To be filled in.",
+    "refunds": "Payment and refunds",
+    "reapplying": "Applying again",
+    "revocation": "Losing the badge"
   }
 }

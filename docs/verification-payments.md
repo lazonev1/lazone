@@ -21,8 +21,8 @@ the webhook. Payments-removed check done.
 | Functions (`payments/`) | `startPayment` (callable), `fedapayWebhook` (HTTPS) and `reconcilePendingPayments` (hourly). Logic in `start.js`, `webhook.js`, `reconcile.js` and `ledger.js`; FedaPay endpoints in `fedapay.js`; `functions.js` only wraps them. |
 | Purposes | `purposes.js` lists what a payment can pay for. `verificationPurpose.js` is the only file in payments that imports verification, and only `verification/fees.js`. |
 | Ledger | `payments/{merchantReference}`, `ver_{applicationId}_{attempt}`. Approved once in a transaction, then fulfilled through `settleFee`. A refusal (application closed, fee already settled, amount mismatch) sets `needsAttention` for staff. |
-| Web | `Payment.tsx` and `payments.ts`: the payment step (network, number, no-refund rule, waiting screen with a resend countdown, FedaPay's hosted page as a fallback) and the payment history. `PaymentConfirmation.tsx`: a printable confirmation per approved payment (`?receipt=<reference>`), in place of FedaPay's receipt. `App.tsx` plugs the step into the verification page through its `feeStep` slot; without it, the page says the fee is waiting to be settled. |
-| Settings | `PAYMENTS_RETURN_URL` (functions `.env`): where FedaPay's hosted page sends the payer back, with `?payment=<reference>`. |
+| Web | `Payment.tsx` and `payments.ts`: the payment step (network, number, no-refund rule, waiting screen with a resend countdown, a link to the terms) and the payment history. `PaymentConfirmation.tsx`: a printable confirmation per approved payment (`?receipt=<reference>`), in place of FedaPay's receipt. `App.tsx` plugs the step into the verification page through its `feeStep` slot; without it, the page says the fee is waiting to be settled. |
+| Terms | `Terms.tsx`, at `/terms`, no sign-in needed. **Placeholder text**: refunds, applying again and losing the badge must be written and approved before real payments. |
 | Boundaries | `pnpm test:boundaries` now also checks the web files: `Verification.tsx` / `verification.ts` and `Payment.tsx` / `payments.ts` don't import each other or name each other's collections. |
 | Rules | Unchanged: the owner reads their `payments` entries, nobody writes; `fedapayEvents` is server-only. |
 
@@ -35,8 +35,8 @@ the webhook. Payments-removed check done.
    verification what's due (`feeDue`), and reuses the entry's transaction or creates
    one. A new attempt (`_2`, `_3`…) is created only after the previous transaction
    expired (24 hours) or if the amount due changed.
-3. It sends the Mobile Money request (`POST /v1/{mode}` with a payment token) or returns
-   the hosted page URL. At most five requests an hour per entry, and none within 20
+3. It sends the Mobile Money request (`POST /v1/{mode}` with a payment token).
+   At most five requests an hour per entry, and none within 20
    seconds of one still waiting on the phone; after a decline the payer can retry at once.
 4. FedaPay's webhook, or the hourly reconciliation for entries pending 15 minutes, fetches
    the transaction from FedaPay and applies it. An approved entry never goes back.
@@ -73,8 +73,10 @@ accept only 10-digit Benin numbers (`01…`).
    `pnpm dlx firebase-tools@15.5.1 deploy --project <project> --only functions:startPayment,functions:fedapayWebhook,functions:reconcilePendingPayments`.
    Deploying fails until both secrets exist. Then hosting from `apps/web`.
 3. **Fee.** Set `VERIFICATION_FEE_XOF` in `functions/.env.<project>` and redeploy
-   `submitVerificationApplication`. The amount is still an open question.
+   `submitVerificationApplication`. The fee is 5,000 FCFA (decided
+   2026-12-23): set it on the live project too, where the default is `0`.
 4. **TTL policy** on `fedapayEvents.expireAt` (handled webhook deliveries are kept 30 days).
+   Created on `lazonev1-5da5a`, 2026-12-23; the live project needs its own.
 5. **Sandbox run (the step's "done when").** Submit an application with a fee, pay with
    `64000001`, and check: the entry is `approved` with `fulfilment: applied`, the
    application is `in_review` with `fee.source: payment`, and `verificationEvents` has
@@ -107,7 +109,7 @@ pnpm --filter ./apps/mobile test:fedapay
 to `functions/.secret.local` for the run and removes them afterwards, even when stopped.
 The flow covers: refusals before any money moves; a declined request and a retry on the
 same transaction; the 20-second gap; forged, repeated, re-signed and out-of-order
-webhooks; the fee settled exactly once; the hosted page; the reconciliation; a receipt
+webhooks; the fee settled exactly once; the reconciliation; a receipt
 link added after approval; a crash between approval and fulfilment; a payment arriving on a draft or after the application
 closed; an amount mismatch; expiry and a second attempt; two starts at once; foreign
 webhooks.
@@ -118,5 +120,4 @@ exports taken out of `index.js`: it passed.
 The page was exercised in headless Chrome against the emulators and a fake FedaPay: the
 step appears with the amount, Pay waits for the no-refund box, a request shows the waiting
 screen and countdown, a decline brings the form back, approval moves the application to
-review and lists the payment with its receipt, French, and the hosted-page button going to
-FedaPay's URL. That script isn't in the repo.
+review and lists the payment with its receipt, and French. That script isn't in the repo.

@@ -1,18 +1,8 @@
 // Settings for payments (docs/provider-verification.md, "Payment").
-const { defineString } = require('firebase-functions/params');
-
-// Where FedaPay's hosted page sends the payer back. The web page reads the
-// `payment` query parameter and shows that payment's status.
-const PAYMENTS_RETURN_URL = defineString('PAYMENTS_RETURN_URL', {
-  default: 'https://lazonev1-5da5a.web.app/',
-  description: 'Web page FedaPay returns to after the hosted payment page.',
-});
-
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 
 module.exports = {
-  PAYMENTS_RETURN_URL,
   REGION: 'us-central1',
   CARRIERS: ['mtn', 'moov', 'celtiis'],
   // FedaPay modes for a Mobile Money request without redirection, Benin.

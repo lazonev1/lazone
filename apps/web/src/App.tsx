@@ -7,6 +7,7 @@ import { useI18n, type MessageKey } from './i18n';
 import { SignIn } from './SignIn';
 import { PaymentHistory, PaymentStep } from './Payment';
 import { PaymentConfirmation, useOpenConfirmation } from './PaymentConfirmation';
+import { Terms, TERMS_PATH } from './Terms';
 import { Verification } from './Verification';
 
 type Profile = { firstName?: string; role?: string };
@@ -59,7 +60,9 @@ export function App() {
   }, [user, signInBusy, attempt]);
 
   let content;
-  if (user === undefined || handoffPending) {
+  if (window.location.pathname === TERMS_PATH) {
+    content = <Terms />;
+  } else if (user === undefined || handoffPending) {
     content = <p className="card muted" role="status">{t(handoffPending ? 'handoff.signingIn' : 'loading')}</p>;
   } else if (!user || signInBusy) {
     content = <SignIn notice={notice} onBusyChange={setSignInBusy} onNotice={setNotice} />;
