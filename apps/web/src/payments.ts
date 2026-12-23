@@ -19,7 +19,10 @@ export type Payment = {
   channel: 'payment_request' | 'hosted_page' | null;
   carrier: Carrier | null;
   phone: string | null;
-  receiptUrl: string | null;
+  transactionId: number | null;
+  payerName: string | null; // as FedaPay gives it
+  // Paid with FedaPay's sandbox: no real money moved.
+  test: boolean;
   createdAt: Date | null;
   approvedAt: Date | null;
   lastRequestAt: Date | null;
@@ -42,7 +45,9 @@ function toPayment(reference: string, data: Record<string, unknown>): Payment {
     channel: (str(data.channel) as Payment['channel']) ?? null,
     carrier: (str(data.carrier) as Carrier | null) ?? null,
     phone: str(data.phone),
-    receiptUrl: str(data.receiptUrl),
+    transactionId: Number(data.fedapayTransactionId) || null,
+    payerName: str(data.payerName),
+    test: data.fedapayMode === 'momo_test',
     createdAt: toDate(data.createdAt),
     approvedAt: toDate(data.approvedAt),
     lastRequestAt: toDate(data.lastRequestAt),

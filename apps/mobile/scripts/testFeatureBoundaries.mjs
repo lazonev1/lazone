@@ -44,13 +44,13 @@ const webRules = [
   {
     files: ['Verification.tsx', 'verification.ts'],
     forbidden: [
-      [/from\s+['"]\.\/(Payment|payments)['"]/, 'imports payments'],
+      [/from\s+['"]\.\/(Payment|PaymentConfirmation|payments)['"]/, 'imports payments'],
       [/['"](payments|fedapayEvents)['"]/, 'names a payment collection'],
       [/startPayment|fedapay/i, 'calls payments'],
     ],
   },
   {
-    files: ['Payment.tsx', 'payments.ts'],
+    files: ['Payment.tsx', 'PaymentConfirmation.tsx', 'payments.ts'],
     forbidden: [
       [/from\s+['"]\.\/(Verification|verification)['"]/, 'imports verification'],
       [/['"](verificationApplications|verificationEvents)['"]/, 'names a verification collection'],

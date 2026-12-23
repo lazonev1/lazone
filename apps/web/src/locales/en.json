@@ -185,7 +185,27 @@
       "verification": "Verification fee"
     },
     "amount": "{{amount}} FCFA",
-    "receipt": "Receipt",
+    "receipt": "Confirmation",
+    "confirmation": {
+      "title": "Payment confirmation",
+      "back": "Back",
+      "print": "Print or save as PDF",
+      "notFound": "This payment isn't on your account.",
+      "test": "Test payment: no real money was taken.",
+      "number": "Payment no.",
+      "transaction": "FedaPay transaction no.",
+      "date": "Date",
+      "beninTime": "{{date}} (Benin time)",
+      "method": "Payment method",
+      "hostedPage": "FedaPay payment page",
+      "paidBy": "Paid by",
+      "description": "Description",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "amount": "Amount",
+      "total": "Amount paid",
+      "help": "For any question about this payment, contact LaZone with the payment number. The payment was processed by FedaPay."
+    },
     "errors": {
       "phone_invalid": "Enter a Benin Mobile Money number: 10 digits starting with 01.",
       "carrier_invalid": "Choose your Mobile Money network.",

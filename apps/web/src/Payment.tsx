@@ -1,5 +1,5 @@
 // Payment pages (payments): the payment step shown inside a purpose's flow, and
-// the provider's payment history with FedaPay receipts. They know a purpose
+// the provider's payment history. They know a purpose
 // only as { type, id }; the verification page never imports this file.
 import { useEffect, useState } from 'react';
 import { useI18n, type MessageKey } from './i18n';
@@ -15,7 +15,7 @@ const ERROR_KEYS = new Set([
 ]);
 const errorKey = (reason: string) => `payment.errors.${ERROR_KEYS.has(reason) ? reason : 'generic'}` as MessageKey;
 
-function useFormat() {
+export function useFormat() {
   const { language } = useI18n();
   const locale = language === 'fr' ? 'fr-BJ' : 'en-GB';
   return {
@@ -24,7 +24,7 @@ function useFormat() {
   };
 }
 
-function usePayments(uid: string) {
+export function usePayments(uid: string) {
   const [payments, setPayments] = useState<Payment[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => watchPayments(uid, next => { setFailed(false); setPayments(next); }, () => setFailed(true)), [uid]);
@@ -45,7 +45,7 @@ function useSecondsLeft(until: number | null) {
 }
 
 // "+22901970000 00" -> "01 97 00 00 00" for display and the input.
-function localNumber(phone: string | null) {
+export function localNumber(phone: string | null) {
   if (!phone) return '';
   const digits = phone.replace(/^\+229/, '');
   return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
@@ -196,8 +196,8 @@ function Waiting({ payment, purpose, onChange }: { payment: Payment; purpose: Pu
   );
 }
 
-// Approved payments with their FedaPay receipt. Nothing when there are none.
-export function PaymentHistory({ uid }: { uid: string }) {
+// Approved payments, each with its confirmation page. Nothing when there are none.
+export function PaymentHistory({ uid, onOpen }: { uid: string; onOpen: (reference: string) => void }) {
   const { t } = useI18n();
   const format = useFormat();
   const { payments } = usePayments(uid);
@@ -212,9 +212,7 @@ export function PaymentHistory({ uid }: { uid: string }) {
             <span>{t(`payment.purposes.${item.purpose.type}` as MessageKey)}</span>
             <span>{t('payment.amount', { amount: format.amount(item.amountXof) })}</span>
             {item.approvedAt && <span className="muted">{format.date(item.approvedAt)}</span>}
-            {item.receiptUrl && (
-              <a href={item.receiptUrl} target="_blank" rel="noopener noreferrer">{t('payment.receipt')}</a>
-            )}
+            <button type="button" className="link" onClick={() => onOpen(item.reference)}>{t('payment.receipt')}</button>
           </li>
         ))}
       </ul>

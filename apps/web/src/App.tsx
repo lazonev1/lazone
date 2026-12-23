@@ -6,6 +6,7 @@ import { hasHandoffCode, redeemHandoffCode } from './handoff';
 import { useI18n, type MessageKey } from './i18n';
 import { SignIn } from './SignIn';
 import { PaymentHistory, PaymentStep } from './Payment';
+import { PaymentConfirmation, useOpenConfirmation } from './PaymentConfirmation';
 import { Verification } from './Verification';
 
 type Profile = { firstName?: string; role?: string };
@@ -88,6 +89,7 @@ export function App() {
 
 function SignedIn({ user, account, onRetry }: { user: User; account: Account; onRetry: () => void }) {
   const { t } = useI18n();
+  const confirmation = useOpenConfirmation();
   const accountLabel = user.email ?? user.phoneNumber ?? '';
 
   const actions = (
@@ -118,15 +120,21 @@ function SignedIn({ user, account, onRetry }: { user: User; account: Account; on
   }
 
   return (
-    <main className="card wide">
+    <>
+    {confirmation.reference && (
+      <PaymentConfirmation uid={user.uid} reference={confirmation.reference} onClose={() => confirmation.open(null)} />
+    )}
+    {/* Hidden, not removed, so a form being filled in keeps its state. */}
+    <main className="card wide" hidden={confirmation.reference !== null}>
       <h1>{t('home.greeting', { name: account.profile.firstName ?? '' }).trim()}</h1>
       {accountLabel && <p className="muted">{t('home.signedInAs', { account: accountLabel })}</p>}
       <Verification uid={user.uid} feeStep={application => (
         <PaymentStep uid={user.uid} purpose={{ type: 'verification', id: application.id }}
           amountXof={application.feeDueXof} defaultPhone={user.phoneNumber} />
       )} />
-      <PaymentHistory uid={user.uid} />
+      <PaymentHistory uid={user.uid} onOpen={confirmation.open} />
       {actions}
     </main>
+    </>
   );
 }
