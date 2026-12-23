@@ -7,6 +7,7 @@ import { useI18n, type MessageKey } from './i18n';
 import { localNumber, useFormat, usePayments } from './Payment';
 import type { Payment } from './payments';
 
+const CONTACT_EMAIL = 'lazonev22@gmail.com';
 const PARAMETER = 'receipt';
 const openReference = () => new URLSearchParams(window.location.search).get(PARAMETER);
 
@@ -123,7 +124,10 @@ function Confirmation({ payment }: { payment: Payment }) {
           <tr><th scope="row" colSpan={3}>{t('payment.confirmation.total')}</th><td>{amount}</td></tr>
         </tfoot>
       </table>
-      <p className="hint">{t('payment.confirmation.help')}</p>
+      <p className="hint">
+        {t('payment.confirmation.help')}{' '}
+        <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(payment.reference)}`}>{CONTACT_EMAIL}</a>
+      </p>
     </article>
   );
 }

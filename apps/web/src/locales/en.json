@@ -200,7 +200,7 @@
       "unitPrice": "Unit price",
       "amount": "Amount",
       "total": "Amount paid",
-      "help": "For any question about this payment, contact LaZone with the payment number. The payment was processed by FedaPay."
+      "help": "The payment was processed by FedaPay. For any question, write to LaZone with the payment number:"
     },
     "errors": {
       "phone_invalid": "Enter a Benin Mobile Money number: 10 digits starting with 01.",

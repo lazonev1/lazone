@@ -200,7 +200,7 @@
       "unitPrice": "Prix unitaire",
       "amount": "Montant",
       "total": "Montant payé",
-      "help": "Pour toute question sur ce paiement, contactez LaZone en indiquant le n° de paiement. Le paiement a été traité par FedaPay."
+      "help": "Le paiement a été traité par FedaPay. Pour toute question, écrivez à LaZone en indiquant le n° de paiement :"
     },
     "errors": {
       "phone_invalid": "Saisissez un numéro Mobile Money du Bénin : 10 chiffres commençant par 01.",

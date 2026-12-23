@@ -12,7 +12,9 @@ removed, step 3's tests still pass.
 
 **Status (2026-12-23):** deployed on `lazonev1-5da5a` (the test project) with sandbox keys
 and a 5,000 FCFA fee. A sandbox payment on 2026-12-23 settled its fee exactly once, through
-the webhook. Payments-removed check done.
+the webhook. Another the same day, without the hosted page or a return URL, was declined
+first (wrong number); the retry paid the same transaction and settled the fee once.
+Payments-removed check done.
 
 ## What changed
 
@@ -80,20 +82,21 @@ accept only 10-digit Benin numbers (`01…`).
 5. **Sandbox run (the step's "done when").** Submit an application with a fee, pay with
    `64000001`, and check: the entry is `approved` with `fulfilment: applied`, the
    application is `in_review` with `fee.source: payment`, and `verificationEvents` has
-   exactly one `fee_settled`. Also log one real webhook body to confirm its shape.
+   exactly one `fee_settled`. Done on `lazonev1-5da5a`, 2026-12-23.
 
-## To confirm in the sandbox
+## Confirmed in the sandbox
 
-The FedaPay docs disagree or are silent on these; the code follows FedaPay's own SDK
-(`fedapay` 1.2.5) and accepts both forms where it can.
+The FedaPay docs disagree or are silent on these; the sandbox payments of 2026-12-23
+confirmed what the code does.
 
-- Responses wrapped as `{ "v1/transaction": { … } }` (the SDK's tests) or bare.
-- The Mobile Money request path: `POST /v1/{mode}` (the SDK and the guide) rather than
-  `/v1/transactions/{mode}` (the API reference).
-- The webhook body: `{ name, entity }` (the SDK's tests), deduplicated by a hash of the
-  raw body.
-- The live phone number format FedaPay expects: we send the 10-digit local number
-  (`0197…`) with country `BJ`. To check with each carrier in step 7.
+- Single transactions come wrapped as `{ "v1/transaction": { … } }`.
+- The Mobile Money request path is `POST /v1/{mode}`, not `/v1/transactions/{mode}`.
+- The webhook body carries `name` and `entity.id`. FedaPay sends `transaction.created`,
+  `transaction.declined` and `transaction.approved`.
+- `callback_url` is optional: we send none.
+
+Still to check with each carrier in step 7: the live phone number format. We send the
+10-digit local number (`0197…`) with country `BJ`.
 
 ## Tests
 
