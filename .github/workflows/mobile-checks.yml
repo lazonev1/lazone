@@ -48,6 +48,8 @@ jobs:
       - run: pnpm --filter ./apps/mobile test:boundaries
       - run: pnpm --filter ./apps/mobile test:verification
       - run: pnpm --filter ./apps/mobile test:verification:emulator
+      - run: pnpm --filter ./apps/mobile test:payments
+      - run: pnpm --filter ./apps/mobile test:payments:emulator
       - run: pnpm --filter ./apps/web test
       - run: pnpm --filter ./apps/web build
       - run: pnpm --filter ./apps/web test:sign-in:emulator

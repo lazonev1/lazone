@@ -46,3 +46,7 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+
+# Functions emulator secrets (scripts/withFedapayTestSecrets.mjs writes fake ones)
+.secret.local
+.secret.local.bak

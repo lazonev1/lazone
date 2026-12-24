@@ -121,7 +121,7 @@
     "fee": {
       "title": "Application submitted: fee due",
       "amount": "Verification fee: {{amount}} FCFA",
-      "soon": "Payment will open on this page soon. Your application is saved.",
+      "soon": "Your application is saved and waits for its fee to be settled.",
       "closesOn": "If the fee isn't paid by {{date}}, the application closes and its documents are deleted.",
       "edit": "Edit my application"
     },
@@ -154,5 +154,73 @@
       "network": "No connection. Check your network and try again.",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "payment": {
+    "title": "Pay the verification fee",
+    "lead": "Choose your Mobile Money network and enter your number. You'll approve the payment on your phone with your PIN.",
+    "carrier": "Mobile Money network",
+    "carriers": {
+      "mtn": "MTN",
+      "moov": "Moov",
+      "celtiis": "Celtiis"
+    },
+    "phone": "Mobile Money number",
+    "phoneHint": "10 digits, starting with 01.",
+    "noRefund": "I understand that the {{amount}} FCFA fee pays for the check and isn't refunded, whatever the outcome.",
+    "terms": "Read the verification terms",
+    "pay": "Pay {{amount}} FCFA",
+    "waitingRequest": "We sent a request for {{amount}} FCFA to {{phone}}. Approve it on your phone with your Mobile Money PIN.",
+    "waiting": "Waiting for confirmation… This page updates by itself.",
+    "resend": "Send the request again",
+    "resendIn": "Send again in {{seconds}} s",
+    "changeNumber": "Use another number",
+    "declined": "The last payment was declined or canceled, so no money was taken. You can try again.",
+    "expired": "The last payment request expired, so no money was taken. You can start again.",
+    "received": "Payment received. Your application is going to review.",
+    "historyTitle": "Your payments",
+    "purposes": {
+      "verification": "Verification fee"
+    },
+    "amount": "{{amount}} FCFA",
+    "receipt": "Confirmation",
+    "confirmation": {
+      "title": "Payment confirmation",
+      "back": "Back",
+      "print": "Print or save as PDF",
+      "notFound": "This payment isn't on your account.",
+      "test": "Test payment: no real money was taken.",
+      "number": "Payment no.",
+      "transaction": "FedaPay transaction no.",
+      "date": "Date",
+      "beninTime": "{{date}} (Benin time)",
+      "method": "Payment method",
+      "paidBy": "Paid by",
+      "description": "Description",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "amount": "Amount",
+      "total": "Amount paid",
+      "help": "The payment was processed by FedaPay. For any question, write to LaZone with the payment number:"
+    },
+    "errors": {
+      "phone_invalid": "Enter a Benin Mobile Money number: 10 digits starting with 01.",
+      "carrier_invalid": "Choose your Mobile Money network.",
+      "terms_not_accepted": "Tick the box to accept that the fee isn't refunded.",
+      "request_too_soon": "A request was just sent. Wait a few seconds before sending another.",
+      "too_many_requests": "Too many requests for this payment. Try again in an hour.",
+      "payment_unavailable": "Payment is unavailable right now. Try again in a few minutes.",
+      "payment_refused": "FedaPay couldn't start this payment. Check the number and network, then try again.",
+      "nothing_due": "There's no fee left to pay on this application.",
+      "network": "No connection. Check your network and try again.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "terms": {
+    "title": "Verification terms",
+    "draft": "This page is still being written.",
+    "toFill": "To be filled in.",
+    "refunds": "Payment and refunds",
+    "reapplying": "Applying again",
+    "revocation": "Losing the badge"
   }
 }

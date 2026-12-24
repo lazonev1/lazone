@@ -84,3 +84,38 @@ progress { width: 100%; height: 12px; accent-color: var(--accent); }
 .save-ok { color: var(--green); font-weight: 600; }
 .save-ok::before { content: '✓ '; }
 .save-failed { color: var(--alert-text); font-weight: 600; }
+
+/* Payment history: one line per payment, its confirmation last. */
+.payments { list-style: none; padding: 0; margin: 0; }
+.payments li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.payments .link { font-weight: 600; }
+
+/* Payment confirmation: a printable page. */
+.confirmation { max-width: 800px; }
+.confirmation-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
+.confirmation-tools .primary { margin-top: 0; }
+.confirmation-logo { display: block; height: auto; }
+.confirmation-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin: 24px 0; }
+.confirmation h1 { color: var(--blue); }
+.confirmation dl { margin: 0; flex: 1 1 340px; max-width: 460px; }
+.confirmation dl div { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; }
+.confirmation dt { color: var(--muted); }
+.confirmation dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.confirmation table { width: 100%; border-collapse: collapse; }
+.confirmation th, .confirmation td { padding: 10px 8px; text-align: right; }
+.confirmation th:first-child, .confirmation td:first-child { text-align: left; }
+.confirmation thead th { border-bottom: 2px solid var(--border); }
+.confirmation tfoot th, .confirmation tfoot td { background: var(--blue-tint); color: var(--blue-dark); font-weight: 700; }
+.confirmation tfoot th:first-child { text-align: right; }
+.confirmation .hint { margin: 24px 0 0; }
+@media (max-width: 480px) {
+  .confirmation { padding: 16px; }
+  .confirmation table { font-size: 0.8125rem; }
+  .confirmation th, .confirmation td { padding: 8px 4px; }
+}
+@media print {
+  :root { background: #fff; }
+  .topbar, .confirmation-tools { display: none; }
+  .confirmation { max-width: none; margin: 0; padding: 0; border: none; }
+  .confirmation tfoot th, .confirmation tfoot td, .confirmation .notice { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

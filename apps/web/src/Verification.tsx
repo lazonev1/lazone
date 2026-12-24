@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { UploadTask } from 'firebase/storage';
 import { useI18n, type MessageKey } from './i18n';
 import {
@@ -32,7 +32,11 @@ function useFormat() {
   };
 }
 
-export function Verification({ uid }: { uid: string }) {
+// What pays the fee is supplied by the page (payments); without it, the fee
+// waits for a waiver. Verification never imports payments.
+export type FeeStep = (application: { id: string; feeDueXof: number }) => ReactNode;
+
+export function Verification({ uid, feeStep }: { uid: string; feeStep?: FeeStep }) {
   const { t } = useI18n();
   const [application, setApplication] = useState<Application | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
@@ -45,7 +49,7 @@ export function Verification({ uid }: { uid: string }) {
     return <Intro previous={application} />;
   }
   if (application.status === 'draft') return <DraftForm uid={uid} application={application} />;
-  if (application.status === 'awaiting_fee') return <AwaitingFee application={application} />;
+  if (application.status === 'awaiting_fee') return <AwaitingFee application={application} feeStep={feeStep} />;
   return <Submitted application={application} />;
 }
 
@@ -529,7 +533,7 @@ function Consent({ application }: { application: Application }) {
   );
 }
 
-function AwaitingFee({ application }: { application: Application }) {
+function AwaitingFee({ application, feeStep }: { application: Application; feeStep?: FeeStep }) {
   const { t } = useI18n();
   const format = useFormat();
   const [busy, setBusy] = useState(false);
@@ -551,7 +555,9 @@ function AwaitingFee({ application }: { application: Application }) {
     <section aria-labelledby="fee-title">
       <h2 id="fee-title">{t('verification.fee.title')}</h2>
       {application.feeDueXof !== null && <p className="fee">{t('verification.fee.amount', { amount: format.amount(application.feeDueXof) })}</p>}
-      <p>{t('verification.fee.soon')}</p>
+      {feeStep && application.feeDueXof !== null
+        ? feeStep({ id: application.id, feeDueXof: application.feeDueXof })
+        : <p>{t('verification.fee.soon')}</p>}
       {application.expiresAt && (
         <p className={application.warnedAt ? 'notice' : 'hint'}>
           {t('verification.fee.closesOn', { date: format.date(application.expiresAt) })}

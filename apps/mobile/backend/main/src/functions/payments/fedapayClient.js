@@ -3,8 +3,8 @@
 // this module runs with the FedaPay secret key.
 //
 // Part of payments, not verification: nothing outside payments/ imports it.
-// Provides configuration, the request helper and webhook signature checks.
-// Endpoint calls (transactions, tokens, Mobile Money requests) arrive with step 4.
+// Provides configuration, the request helper and webhook signature checks; the
+// endpoint calls are in fedapay.js.
 const { Buffer } = require('node:buffer');
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { defineSecret } = require('firebase-functions/params');
@@ -30,6 +30,14 @@ class FedaPayError extends Error {
   }
 }
 
+// Emulator tests point the client at a fake FedaPay server. The override is read
+// only under the Functions emulator, so a deployed function can't be redirected.
+function emulatorApiBase() {
+  return process.env.FUNCTIONS_EMULATOR === 'true' && process.env.FEDAPAY_TEST_API_BASE
+    ? process.env.FEDAPAY_TEST_API_BASE
+    : null;
+}
+
 // The environment follows the key itself, so a live key can never be sent to the
 // sandbox API or the reverse.
 function fedapayEnvironment(secretKey) {
@@ -45,7 +53,7 @@ async function fedapayRequest(method, path, body, { secretKey = FEDAPAY_SECRET_K
   if (!/^\/[A-Za-z0-9/_-]*$/.test(path)) {
     throw new Error(`Invalid FedaPay path: ${path}`);
   }
-  const url = `${API_BASES[fedapayEnvironment(secretKey)]}${path}`;
+  const url = `${emulatorApiBase() || API_BASES[fedapayEnvironment(secretKey)]}${path}`;
 
   let response;
   try {
