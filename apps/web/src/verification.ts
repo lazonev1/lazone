@@ -8,7 +8,8 @@ import { ref, uploadBytesResumable, type UploadTask } from 'firebase/storage';
 import { db, functions, storage } from './firebase';
 
 export type DocumentKind = 'id_front' | 'id_back' | 'passport' | 'selfie' | 'ifu' | 'rccm' | 'qualification' | 'other';
-export type Requirement = 'identity' | 'selfie' | 'call_slots' | 'consent';
+export type ChangeItem = 'identity' | 'selfie' | 'business' | 'qualifications' | 'call_slots';
+export type Requirement = ChangeItem | 'consent';
 export type ApplicationStatus = 'draft' | 'awaiting_fee' | 'in_review' | 'changes_requested' | 'approved' | 'rejected' | 'closed' | 'revoked';
 
 export type StoredDocument = { id: string; kind: DocumentKind; contentType: string; size: number };
@@ -21,10 +22,19 @@ export type Application = {
   consented: boolean;
   missing: Requirement[];
   feeDueXof: number | null;
+  reviewHours: number | null;
   reviewDueAt: Date | null;
   expiresAt: Date | null;
   warnedAt: Date | null;
   closedReason: string | null;
+  // The change request to answer, only while changes are requested.
+  changeRequest: { items: ChangeItem[]; message: string } | null;
+  callTimesNeeded: boolean;
+  // How far ahead call times may be, from now.
+  callWindowHours: number;
+  decidedAt: Date | null;
+  decisionMessage: string | null;
+  reapplyAt: Date | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 };
@@ -38,12 +48,13 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const MIN_CALL_SLOTS = 2;
 export const MAX_CALL_SLOTS = 3;
 const CALL_SLOT_MIN_LEAD_MS = 60 * 60 * 1000;
-const CALL_SLOT_MAX_AHEAD_MS = 30 * 24 * 60 * 60 * 1000;
 const OPEN: ApplicationStatus[] = ['draft', 'awaiting_fee', 'in_review', 'changes_requested'];
 
 const toDate = (value: unknown) => (value && typeof (value as Timestamp).toDate === 'function' ? (value as Timestamp).toDate() : null);
 
 function toApplication(id: string, data: Record<string, unknown>): Application {
+  const decision = data.decision as { at?: unknown; message?: string } | undefined;
+  const requests = Array.isArray(data.changeRequests) ? (data.changeRequests as { items: ChangeItem[]; message: string }[]) : [];
   return {
     id,
     status: data.status as ApplicationStatus,
@@ -52,10 +63,18 @@ function toApplication(id: string, data: Record<string, unknown>): Application {
     consented: Boolean(data.consentAt),
     missing: Array.isArray(data.missing) ? (data.missing as Requirement[]) : [],
     feeDueXof: typeof data.feeDueXof === 'number' ? data.feeDueXof : null,
+    reviewHours: typeof data.reviewHours === 'number' ? data.reviewHours : null,
     reviewDueAt: toDate(data.reviewDueAt),
     expiresAt: toDate(data.expiresAt),
     warnedAt: toDate(data.warnedAt),
     closedReason: typeof data.closedReason === 'string' ? data.closedReason : null,
+    changeRequest: data.status === 'changes_requested' ? requests.at(-1) ?? null : null,
+    callTimesNeeded: data.callTimesNeeded !== false,
+    // Drafts older than this field get it on their next save; a day is always allowed.
+    callWindowHours: typeof data.callWindowHours === 'number' ? data.callWindowHours : 24,
+    decidedAt: toDate(decision?.at),
+    decisionMessage: decision?.message ?? null,
+    reapplyAt: toDate(data.reapplyAt),
     createdAt: toDate(data.createdAt),
     updatedAt: toDate(data.updatedAt),
   };
@@ -84,8 +103,9 @@ export async function saveDraft(change: DraftChange): Promise<SaveResult> {
   return (await httpsCallable<DraftChange, SaveResult>(functions, 'saveVerificationDraft')(change)).data;
 }
 
-export async function submitApplication(): Promise<{ status: ApplicationStatus }> {
-  return (await httpsCallable<void, { status: ApplicationStatus }>(functions, 'submitVerificationApplication')()).data;
+// `language` is the one notifications about this application use.
+export async function submitApplication(language: string): Promise<{ status: ApplicationStatus }> {
+  return (await httpsCallable<{ language: string }, { status: ApplicationStatus }>(functions, 'submitVerificationApplication')({ language })).data;
 }
 
 // The server's stable reason for a failed call, or a generic one.
@@ -110,9 +130,9 @@ export function uploadDocument(uid: string, applicationId: string, documentId: s
 
 // Same rules as the server's parseCallSlots, so an invalid time is caught here
 // instead of failing the whole save.
-export function checkCallSlots(times: number[], now = Date.now()): 'call_slots_invalid' | null {
+export function checkCallSlots(times: number[], maxHours: number, now = Date.now()): 'call_slots_invalid' | null {
   if (times.length > MAX_CALL_SLOTS || new Set(times).size !== times.length) return 'call_slots_invalid';
-  const outOfRange = times.some(time => !Number.isFinite(time) || time - now < CALL_SLOT_MIN_LEAD_MS || time - now > CALL_SLOT_MAX_AHEAD_MS);
+  const outOfRange = times.some(time => !Number.isFinite(time) || time - now < CALL_SLOT_MIN_LEAD_MS || time - now > maxHours * 60 * 60 * 1000);
   return outOfRange ? 'call_slots_invalid' : null;
 }
 

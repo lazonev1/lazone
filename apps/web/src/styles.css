@@ -85,6 +85,31 @@ progress { width: 100%; height: 12px; accent-color: var(--accent); }
 .save-ok::before { content: '✓ '; }
 .save-failed { color: var(--alert-text); font-weight: 600; }
 
+/* Reviewer pages */
+.card.review { max-width: 860px; }
+textarea { font: inherit; width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; }
+textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.review-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.late { color: var(--red); }
+.soon { color: var(--on-orange-tint); font-weight: 600; }
+.past { text-decoration: line-through; color: var(--muted); }
+.queue { list-style: none; padding: 0; margin: 0; }
+.queue li { margin-bottom: 8px; }
+.queue button { width: 100%; display: grid; grid-template-columns: 2fr 1fr 1.5fr 1.5fr; gap: 4px 12px; text-align: left; background: #fff; color: var(--text); border-color: var(--border); }
+.queue button:hover:not(:disabled) { background: var(--blue-tint); }
+.queue button:disabled { cursor: not-allowed; }
+.facts { margin: 16px 0; }
+.facts div { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.document { padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.document p { margin: 0 0 8px; }
+.document img { display: block; max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+.history { padding-left: 20px; }
+.history li { margin-bottom: 8px; }
+.history p, .notice p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .queue button { grid-template-columns: 1fr; } }
+
 /* Payment history: one line per payment, its confirmation last. */
 .payments { list-style: none; padding: 0; margin: 0; }
 .payments li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
@@ -9,6 +9,10 @@ import { PaymentHistory, PaymentStep } from './Payment';
 import { PaymentConfirmation, useOpenConfirmation } from './PaymentConfirmation';
 import { Terms, TERMS_PATH } from './Terms';
 import { Verification } from './Verification';
+
+// Staff only, so providers never download it.
+const ReviewPages = lazy(() => import('./Review'));
+const REVIEW_PATH = '/review';
 
 type Profile = { firstName?: string; role?: string };
 // `uid` ties the result to the account it was loaded for, so a previous
@@ -66,6 +70,15 @@ export function App() {
     content = <p className="card muted" role="status">{t(handoffPending ? 'handoff.signingIn' : 'loading')}</p>;
   } else if (!user || signInBusy) {
     content = <SignIn notice={notice} onBusyChange={setSignInBusy} onNotice={setNotice} />;
+  } else if (window.location.pathname === REVIEW_PATH) {
+    content = (
+      <Suspense fallback={<p className="card muted" role="status">{t('loading')}</p>}>
+        <ReviewPages key={user.uid} user={user} />
+        <div className="card review actions">
+          <button type="button" className="secondary" onClick={() => void signOut(auth)}>{t('home.signOut')}</button>
+        </div>
+      </Suspense>
+    );
   } else {
     const loaded: Account = account.state !== 'loading' && account.uid === user.uid ? account : { state: 'loading' };
     content = <SignedIn user={user} account={loaded} onRetry={() => { setAccount({ state: 'loading' }); setAttempt(value => value + 1); }} />;
