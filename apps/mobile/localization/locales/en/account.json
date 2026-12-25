@@ -15,11 +15,11 @@
     "loginMessage": "Log in to view and manage your account.",
     "profileLoadFailed": "We could not load your profile. Check your connection and try again.",
     "refreshProfile": "Try to Refresh Profile",
-    "logout": "Logout",
+    "logout": "Log out",
     "businessVisibility": "Business Visibility",
     "businessVisible": "Your business is visible to clients",
     "businessHidden": "Your business is hidden from clients",
-    "becomeProviderHint": "Offer your services and start earning"
+    "becomeProviderHint": "Offer your services on LaZone"
   },
   "info": {
     "title": "Account Info",
@@ -34,9 +34,9 @@
     "accountManagement": "Account Management",
     "deactivate": "Deactivate and deletion",
     "changePassword": "Change Password",
-    "logoutTitle": "Logout",
-    "logoutMessage": "Are you sure you want to logout?",
-    "logout": "Logout",
+    "logoutTitle": "Log out",
+    "logoutMessage": "Are you sure you want to log out?",
+    "logout": "Log out",
     "signingOut": "Signing out...",
     "logoutFailedTitle": "Could not sign out",
     "logoutFailedMessage": "You are still signed in. Check your connection and try again.",

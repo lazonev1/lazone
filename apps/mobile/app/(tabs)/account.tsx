@@ -12,11 +12,12 @@ import { Button } from '@lazone/ui';
 import { LoginPrompt } from "@/components/auth/LoginPrompt";
 import { Ionicons } from '@expo/vector-icons';
 import { formatPhoneNumber } from '@/utils/phone';
+import LogoutButton from '@/components/account/LogoutButton';
 
 export default function AccountScreen() {
   const router = useRouter();
   const { t } = useTranslation(['account', 'provider']);
-  const { user, userProfile, identities, logout, refreshUserProfile, profileLoading } = useAuth();
+  const { user, userProfile, identities, refreshUserProfile, profileLoading } = useAuth();
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
@@ -42,7 +43,7 @@ export default function AccountScreen() {
       <SafeAreaView style={styles.loadingContainer}>
         <ThemedText style={{textAlign: 'center', marginBottom: 20}}>{t('tab.profileLoadFailed')}</ThemedText>
         <Button label={t('tab.refreshProfile')} onPress={refreshUserProfile} />
-        <Button label={t('tab.logout')} onPress={logout} style={{marginTop: 20}}/>
+        <LogoutButton />
       </SafeAreaView>
     );
   }
@@ -68,7 +69,7 @@ export default function AccountScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ── Profile header ─────────────────────────────── */}
         <TouchableOpacity onPress={handleProfilePress} activeOpacity={0.7}>
           <ThemedView style={styles.header}>
@@ -86,6 +87,26 @@ export default function AccountScreen() {
             <Ionicons name="chevron-forward" size={20} color={theme.icon} />
           </ThemedView>
         </TouchableOpacity>
+
+        {/* Provider onboarding is discoverable before general/settings menus. */}
+        {!isProvider && (
+          <TouchableOpacity
+            style={styles.becomeProviderCard}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={t('provider:registration.title')}
+            accessibilityHint={t('tab.becomeProviderHint')}
+            testID="account-become-provider"
+            onPress={() => router.push('/provider/registration')}
+          >
+            <Ionicons name="briefcase-outline" size={24} color={theme.tint} style={{ marginRight: 12 }} accessible={false} />
+            <View style={{ flex: 1 }}>
+              <ThemedText type="defaultSemiBold">{t('provider:registration.title')}</ThemedText>
+              <ThemedText style={styles.becomeProviderHint}>{t('tab.becomeProviderHint')}</ThemedText>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={theme.icon} accessible={false} />
+          </TouchableOpacity>
+        )}
 
         {/* ── General (everyone) ──────────────────────────── */}
         <MenuSection
@@ -133,25 +154,8 @@ export default function AccountScreen() {
           styles={styles}
         />
 
-        {/* ── Become a Provider (requesters only) ─────────── */}
-        {!isProvider && (
-          <TouchableOpacity
-            style={styles.becomeProviderCard}
-            activeOpacity={0.7}
-            onPress={() => router.push('/provider/registration')}
-          >
-            <Ionicons name="briefcase-outline" size={24} color="#0A58A5" style={{ marginRight: 12 }} />
-            <View style={{ flex: 1 }}>
-              <ThemedText type="defaultSemiBold">{t('provider:registration.title')}</ThemedText>
-              <ThemedText style={styles.becomeProviderHint}>
-                {t('tab.becomeProviderHint')}
-              </ThemedText>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.icon} />
-          </TouchableOpacity>
-        )}
-
-        {/* <Button label="Logout" onPress={handleLogout} style={{ marginTop: 20 }} /> */}
+        {/* Account-level action: one predictable location for every role. */}
+        <LogoutButton />
 
         {/* Bottom spacing */}
         <View style={{ height: 32 }} />
@@ -270,13 +274,14 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
       padding: 16,
       borderRadius: 12,
       borderWidth: 1,
+      minHeight: 64,
       borderColor: '#0A58A5',
       backgroundColor: colorScheme === 'dark' ? '#0a2540' : '#eaf3fc',
-      marginBottom: 8,
+      marginBottom: 24,
     },
     becomeProviderHint: {
       fontSize: 13,
-      opacity: 0.6,
+      color: colorScheme === 'dark' ? '#C9E0F5' : '#334F6B',
       marginTop: 2,
     },
   });
