@@ -3,7 +3,6 @@ export type NotificationTopicKey =
   | 'messages'
   | 'bookings'
   | 'reminders'
-  | 'payments'
   | 'promotions'
   | 'updates';
 
@@ -16,7 +15,6 @@ export const DEFAULT_TOPIC_SETTINGS: NotificationSettings = {
   messages: true,
   bookings: true,
   reminders: true,
-  payments: true,
   promotions: true,
   updates: true,
 };
@@ -25,7 +23,6 @@ export const TOPIC_KEYS: TopicToggleKey[] = [
   'messages',
   'bookings',
   'reminders',
-  'payments',
   'promotions',
   'updates',
 ];
@@ -34,10 +31,13 @@ export const TOPIC_NAME_MAP: Record<TopicToggleKey, string> = {
   messages: 'app.messages',
   bookings: 'app.bookings',
   reminders: 'app.reminders',
-  payments: 'app.payments',
   promotions: 'app.promotions',
   updates: 'app.updates',
 };
+
+// Topics no longer offered. Devices subscribed before they were removed are
+// unsubscribed on the next sync.
+export const RETIRED_TOPIC_NAMES = ['app.payments'];
 
 const STORAGE_KEY_PREFIX = 'notificationSettings';
 
@@ -67,7 +67,6 @@ export function normalizeNotificationSettings(
     messages: merged.messages,
     bookings: merged.bookings,
     reminders: merged.reminders,
-    payments: merged.payments,
     promotions: merged.promotions,
     updates: merged.updates,
   });

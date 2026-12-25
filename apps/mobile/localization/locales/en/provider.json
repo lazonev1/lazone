@@ -1,5 +1,7 @@
 {
   "registration": {
+    "ownerOnly": "Only the account owner can edit this provider profile.",
+    "loadFailed": "We couldn't load your provider profile. Retry before editing; your saved profile has not been replaced.",
     "title": "Become a Provider",
     "editTitle": "Edit Provider Profile",
     "loadingProvider": "Loading provider data...",
@@ -116,14 +118,17 @@
     "starsLabel_one": "{{count}} star",
     "starsLabel_other": "{{count}} stars",
     "filters": {
-      "all": "All Reviews",
       "recent": "Most Recent",
       "highest": "Highest Rated",
       "lowest": "Lowest Rated"
     },
     "emptyTitle": "No Reviews Yet",
-    "emptyMessage": "When clients leave reviews for your services, they will appear here.",
-    "invalidDate": "Invalid date",
+    "emptyMessage": "Reviews from completed bookings will appear here.",
+    "dateUnavailable": "Date unavailable",
+    "loadFailed": "Reviews couldn’t be loaded.",
+    "refreshFailed": "Couldn’t refresh reviews. Showing the last loaded list.",
+    "retry": "Try again",
+    "noProvider": "Open a provider’s profile to see their reviews.",
     "deleteTitle": "Delete Review",
     "deleteMessage": "Are you sure you want to delete your review? This action cannot be undone.",
     "delete": "Delete",
@@ -135,6 +140,7 @@
     "submittingResponse": "Submitting...",
     "saving": "Saving...",
     "respondToReview": "Respond to review",
+    "editResponse": "Edit response",
     "showLess": "Show Less",
     "showMore": "Show More ({{count}} more)",
     "submitResponseFailed": "Failed to submit your response. Please try again.",
@@ -156,12 +162,10 @@
   "business": {
     "title": "Business",
     "startTitle": "Start your business on LaZone",
-    "startSubtitle": "Register as a service provider to manage bookings, track earnings, and grow your client base.",
+    "startSubtitle": "Register as a service provider to manage bookings and grow your client base.",
     "metrics": {
-      "profileViews": "Profile Views",
-      "earnings": "Earnings",
-      "avgRating": "Avg Rating",
-      "completed": "Completed"
+      "completedValue": "Completed booking value",
+      "completed": "Completed bookings"
     },
     "incomingRequests": "Incoming Requests",
     "noPendingRequests": "No pending requests",
@@ -169,7 +173,8 @@
     "accept": "Accept",
     "upcomingBookings": "Upcoming Bookings",
     "noUpcoming": "No upcoming bookings",
-    "recentEarnings": "Recent Earnings",
+    "completedBookings": "Completed bookings",
+    "valueUnavailable": "Value unavailable",
     "noCompleted": "No completed bookings yet",
     "manage": "Manage",
     "quickActions": {
@@ -183,5 +188,23 @@
     "justNow": "Just now",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago"
+  },
+  "verification": {
+    "entryTitle": "Get verified",
+    "entrySubtitle": "Have LaZone check your identity, business and qualifications.",
+    "entryHint": "Explains the verification service before opening the LaZone web page.",
+    "title": "Verification",
+    "heading": "Verified by LaZone",
+    "intro": "We will verify your identity and your qualifications for the services that you offer:",
+    "checks": {
+      "identity": "Your identity: an ID document and a selfie.",
+      "business": "Your business registration: your IFU (Imprimé Fiscal Unique) or any similar document.",
+      "qualifications": "Your qualifications for each service category.",
+      "call": "A phone call with you at a time you choose."
+    },
+    "review": "We review your application within 48 hours of payment. If everything checks out, your profile shows the Verified by LaZone badge.",
+    "paid": "Verification is an optional paid service. The fee pays for the review, whatever the outcome, and isn’t refunded. You apply and pay on the LaZone web page.",
+    "continue": "Continue on the web",
+    "unavailable": "Verification isn’t available yet."
   }
 }

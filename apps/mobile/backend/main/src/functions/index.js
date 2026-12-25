@@ -272,3 +272,24 @@ exports.sendBookingStatusNotification = onDocumentUpdated(
     await removeInvalidTokens(new Map([[recipientId, tokens]]), invalidTokens);
   }
 );
+
+// Web sign-in handoff: opens the LaZone web page from the app, signed in.
+const webSignIn = require('./webSignIn/webSignIn');
+
+exports.createWebSignInCode = webSignIn.createWebSignInCode;
+exports.redeemWebSignInCode = webSignIn.redeemWebSignInCode;
+
+// Provider verification: drafts, submission, fee waiver and hourly housekeeping.
+const verification = require('./verification/functions');
+
+exports.saveVerificationDraft = verification.saveVerificationDraft;
+exports.submitVerificationApplication = verification.submitVerificationApplication;
+exports.reviewerAction = verification.reviewerAction;
+exports.runVerificationSchedule = verification.runVerificationSchedule;
+
+// Payments: FedaPay collection for a purpose (today, the verification fee).
+const payments = require('./payments/functions');
+
+exports.startPayment = payments.startPayment;
+exports.fedapayWebhook = payments.fedapayWebhook;
+exports.reconcilePendingPayments = payments.reconcilePendingPayments;
