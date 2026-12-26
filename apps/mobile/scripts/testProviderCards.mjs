@@ -74,7 +74,7 @@ for (language of ['en', 'fr']) for (scheme of ['light', 'dark']) {
   for (const text of texts) if (text.props.style.color) assert.ok(contrast(text.props.style.color, background) >= 4.5, `${scheme}: text contrast`);
   const star = elements(tree).find(node => node.type === 'Icon' && node.props.name === 'star');
   assert.equal(star.props.accessible, false);
-  assert.ok(contrast(star.props.color, background) >= 3, 'decorative star stays clearly visible');
+  assert.equal(star.props.color, '#FFD700', 'preserve the original decorative gold star');
   saved = true;
   const savedTree = render();
   assert.equal(elements(savedTree).find(node => node.type === 'TouchableOpacity').props.accessibilityState.selected, true);

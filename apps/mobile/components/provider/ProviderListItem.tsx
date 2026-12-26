@@ -60,7 +60,7 @@ export default function ProviderListItem({ id, name, description, avatar, rating
           <ThemedText style={styles.description}>{description}</ThemedText>
           {metadata && <ThemedText style={styles.metadata}>{metadata}</ThemedText>}
           <View style={styles.ratingRow}>
-            {hasRating && <Ionicons name="star" size={14} color={colorScheme === 'dark' ? '#F5C66D' : '#906000'} accessible={false} />}
+            {hasRating && <Ionicons name="star" size={14} color="#FFD700" accessible={false} />}
             <ThemedText style={styles.rating}>{formattedRating ?? ratingLabel}</ThemedText>
           </View>
         </View>

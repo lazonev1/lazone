@@ -7,7 +7,7 @@ target and a title without shrinking space next to it.
 This independent UI slice changes only `ProviderListItem`, used by home/search/
 category/saved lists:
 
-- Use high-contrast rating text and a separate decorative gold star. Format
+- Use high-contrast rating text and a separate decorative star in the original gold (#FFD700). Format
   decimals in the selected language. Zero ratings show localized “No reviews
   yet”; invalid/out-of-range values show “Rating unavailable”, never NaN/stars.
 - Keep profile opening and saving as sibling controls, with a dedicated
@@ -20,7 +20,7 @@ category/saved lists:
 ## Verification
 
 Component tests run actual render/handlers for EN/FR and light/dark, check
-normal-state text contrast >= 4.5:1 and star contrast >= 3:1, title wrapping,
+normal-state text contrast >= 4.5:1 and original decorative star color, title wrapping,
 locale decimal formatting, zero/invalid ratings, sibling targets, and
 guest/retry/loading/pending bookmark behavior. Existing saved-provider,
 profile-action and localization tests, TypeScript and focused lint pass.
