@@ -177,6 +177,12 @@
     "completedBookings": "Completed bookings",
     "valueUnavailable": "Value unavailable",
     "noCompleted": "No completed bookings yet",
+    "history": {
+      "title": "Booking history",
+      "completed": "Completed ({{count}})",
+      "cancelled": "Cancelled / declined ({{count}})",
+      "noCancelled": "No cancelled or declined bookings yet"
+    },
     "manage": "Manage",
     "quickActions": {
       "portfolio": "Portfolio",

@@ -29,6 +29,8 @@ export function SegmentedToggle({ options, value, onChange }: Props) {
             value === option.value && styles.selectedOption,
           ]}
           onPress={() => onChange(option.value)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: value === option.value }}
         >
           <ThemedText
             style={[
@@ -60,6 +62,9 @@ function createStyles(
     option: {
       flex: 1,
       paddingVertical: 8,
+      paddingHorizontal: 4,
+      minHeight: 44,
+      justifyContent: 'center',
       alignItems: 'center',
       borderRadius: 6,
     },
@@ -68,6 +73,7 @@ function createStyles(
     },
     optionText: {
       fontSize: 16,
+      textAlign: 'center',
     },
     selectedText: {
       color: '#fff',
