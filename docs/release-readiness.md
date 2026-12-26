@@ -552,6 +552,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   Android/large-text/native dark-mode/speech checks remain open. No deployment
   or build changes. See [scope and limits](provider-card-legibility.md).
 
+  **Merged category-card slice (PR #131):** `fix/service-category-icons` replaces platform
+  emojis with consistent bundled outline icons, soft blue light/dark tiles,
+  lighter borders, wrapping localized labels and explicit named button targets.
+  Category IDs, routes and registration/filter options remain unchanged. Actual
+  iOS rendering/Home Services navigation, component/catalogue tests, TypeScript,
+  focused lint and EN/FR checks pass. Native Android/large-text/screen-reader
+  checks remain open; no deployment or rebuild. See [scope](service-category-icons.md).
+
 - [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. Appearance preference is saved but not applied; app configuration forces light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
 
   **Sources:** [shared button][shared-button], [shared input][shared-input], [color tokens][colors], [theme hook][theme-hook], [preferences][preferences-ui], [booking status][booking-status].
@@ -563,6 +571,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Progress — 2026-12-04:** Integrated current develop on `fix/accessible-shared-buttons`, retaining every CI test gate. Shared primary/secondary/success/disabled pairs pass 7.11/8.05/5.40/6.15:1 contrast, with 48-unit minimum targets, wrapping/system-font labels, named button roles/states, and guarded loading. Actual iOS testing passed requester login-prompt navigation, profile-to-booking creation, disabled submission state, success/details/edit/cancel navigation, and provider acceptance with persisted-status verification. Live large-text changes exposed label clipping; fixed by remeasuring button content when font scale changes while keeping the accessible target mounted. Retested six text-size increases and restoration in the simulator. Disposable isolated emulators only; temporary adapters removed. Component tests, TypeScript, and lint pass. Wider themes/layout and VoiceOver/TalkBack/Android runtime checks remain open. No deployment/migration/EAS rebuild is required. See [button scope and verification](accessible-shared-buttons.md).
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
+
+  **Draft review-card slice:** `fix/review-card-layout` separates the reviewer
+  identity/date from the rating and author actions, with wrapping names,
+  original gold stars, localized rating accessibility labels and 48-unit
+  edit/delete targets. Actual iPhone 15 owner preview confirms the reported
+  overlapping name/stars are separated. Review regression, localization,
+  TypeScript and focused lint pass. Android/large-text/screen-reader runtime
+  checks remain open. No data changes or deployment required.
 
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
 

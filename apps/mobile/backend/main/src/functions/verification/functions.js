@@ -1,14 +1,17 @@
 // Deployed functions for provider verification. The logic lives in
-// applications.js, fees.js and schedule.js, which take Firestore and Storage as
-// arguments so tests can call them directly.
+// applications.js, fees.js, reviews.js and schedule.js, which take Firestore and
+// Storage as arguments so tests can call them directly.
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const logger = require('firebase-functions/logger');
+const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
 const { getStorage } = require('firebase-admin/storage');
 const { saveDraft, submit } = require('./applications');
 const { REGION, VERIFICATION_FEE_XOF } = require('./config');
-const { settleFee } = require('./fees');
+const { alertReviewers, notifyProvider } = require('./notifications');
+const { documentUrl, getReview, listQueue, performAction } = require('./reviews');
 const { runVerificationSchedule } = require('./schedule');
 const { VerificationError } = require('./store');
 
@@ -16,7 +19,6 @@ const { VerificationError } = require('./store');
 // `invoker: 'public'` is explicit so every deployment sets it, not only the
 // first (docs/verification-foundation.md).
 const CALLABLE = { region: REGION, invoker: 'public' };
-const NOTE_MAX = 500;
 
 function requireUid(request) {
   const uid = request.auth && request.auth.uid;
@@ -47,45 +49,50 @@ const saveVerificationDraft = onCall(CALLABLE, request => handle(() => {
 
 const submitVerificationApplication = onCall(CALLABLE, request => handle(() => {
   const uid = requireUid(request);
-  return submit(getFirestore(), getStorage().bucket(), uid, VERIFICATION_FEE_XOF.value());
+  return submit(getFirestore(), getStorage().bucket(), uid, VERIFICATION_FEE_XOF.value(), new Date(), request.data && request.data.language);
 }));
 
-// Staff actions. Step 3 has the fee waiver only; claims, checks and decisions
-// arrive with the reviewer pages (step 5).
-const reviewerAction = onCall(CALLABLE, request => handle(async () => {
+function requireReviewer(request) {
   const uid = requireUid(request);
   if (request.auth.token.reviewer !== true) {
     throw new HttpsError('permission-denied', 'Reviewers only.', { reason: 'not_reviewer' });
   }
-  const { action, applicationId, note } = request.data || {};
-  if (typeof applicationId !== 'string' || !applicationId || applicationId.length > 128) {
-    throw new HttpsError('invalid-argument', 'applicationId is required.', { reason: 'application_invalid' });
-  }
-  if (note !== undefined && (typeof note !== 'string' || note.length > NOTE_MAX)) {
-    throw new HttpsError('invalid-argument', 'note is too long.', { reason: 'note_invalid' });
-  }
+  return uid;
+}
 
-  if (action === 'waive_fee') {
-    const result = await settleFee(getFirestore(), applicationId, {
-      source: 'waiver', reference: `waiver:${uid}`, amountXof: 0, actorUid: uid,
-    });
-    if (!result.applied) {
-      throw new HttpsError('failed-precondition', result.reason, { reason: result.reason, status: result.status || null });
-    }
-    logger.info('Verification fee waived.', { applicationId, reviewer: uid, note: note ? 'yes' : 'no' });
-    return result;
-  }
-  throw new HttpsError('invalid-argument', 'Unknown action.', { reason: 'action_invalid' });
+// Everything a reviewer does to an application; see ACTIONS in reviews.js.
+const reviewerAction = onCall(CALLABLE, request => handle(async () => {
+  const uid = requireReviewer(request);
+  const { notification, ...result } = await performAction(getFirestore(), uid, request.data);
+  if (notification) await notifyProvider(getFirestore(), getMessaging(), notification);
+  return result;
 }));
 
+const getVerificationQueue = onCall(CALLABLE, request => handle(() => (
+  listQueue(getFirestore(), requireReviewer(request)))));
+
+const getVerificationReview = onCall(CALLABLE, request => handle(() => (
+  getReview(getFirestore(), getAuth(), requireReviewer(request), request.data))));
+
+const getVerificationDocumentUrl = onCall(CALLABLE, request => handle(() => (
+  documentUrl(getFirestore(), getStorage().bucket(), requireReviewer(request), request.data))));
+
 const verificationSchedule = onSchedule({ region: REGION, schedule: 'every 60 minutes' }, async () => {
-  const result = await runVerificationSchedule(getFirestore(), getStorage().bucket());
-  logger.info('Verification schedule ran.', result);
+  const db = getFirestore();
+  const { counts, notifications, alerts } = await runVerificationSchedule(db, getStorage().bucket());
+  logger.info('Verification schedule ran.', counts);
+  // Also logged, so a Cloud Monitoring alert can watch for late reviews.
+  for (const alert of alerts) logger.warn(`Verification ${alert.kind}`, alert);
+  for (const notification of notifications) await notifyProvider(db, getMessaging(), notification);
+  if (alerts.length) await alertReviewers(db, getAuth(), getMessaging(), alerts);
 });
 
 module.exports = {
   saveVerificationDraft,
   submitVerificationApplication,
   reviewerAction,
+  getVerificationQueue,
+  getVerificationReview,
+  getVerificationDocumentUrl,
   runVerificationSchedule: verificationSchedule,
 };

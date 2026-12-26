@@ -4,6 +4,7 @@
 // and once with a fee (demo-verification-fee, VERIFICATION_TEST_FEE=5000).
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { deleteApp, initializeApp } from 'firebase/app';
 import {
   connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword,
@@ -18,6 +19,13 @@ const fee = Number(process.env.VERIFICATION_TEST_FEE ?? 0);
 const host = '127.0.0.1';
 const bucket = `${projectId}.appspot.com`;
 const runId = `${Date.now()}`;
+// The review window the emulated functions use: the project's .env file, else .env.
+const reviewHours = [`.env.${projectId}`, '.env']
+  .map(name => new URL(`../backend/main/src/functions/${name}`, import.meta.url))
+  .filter(file => existsSync(file))
+  .map(file => Number(/^VERIFICATION_REVIEW_HOURS=(\d+)/m.exec(readFileSync(file, 'utf8'))?.[1]))
+  .find(hours => hours > 0);
+assert.ok(reviewHours, 'VERIFICATION_REVIEW_HOURS is set');
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
@@ -38,6 +46,9 @@ function client(name) {
     save: call('saveVerificationDraft'),
     submit: call('submitVerificationApplication'),
     reviewerAction: call('reviewerAction'),
+    queue: call('getVerificationQueue'),
+    review: call('getVerificationReview'),
+    documentUrl: call('getVerificationDocumentUrl'),
   };
 }
 
@@ -98,14 +109,32 @@ async function upload(c, uid, applicationId, kind, contentType = 'image/png') {
   return { id, kind };
 }
 
+// Signs up a staff account holding the `reviewer` claim.
+async function makeReviewer(c, label) {
+  const uid = await signUp(c, label);
+  await seed(`users/${uid}`, { firstName: { stringValue: label }, lastName: { stringValue: 'Staff' }, role: { stringValue: 'requester' } });
+  const claims = await fetch(`http://${host}:9099/identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:update`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ localId: uid, customAttributes: JSON.stringify({ reviewer: true }) }),
+  });
+  assert.ok(claims.ok, `set reviewer claim: ${claims.status}`);
+  await signInWithEmailAndPassword(c.auth, `${label}-${runId}@example.test`, 'Password123!');
+  await c.auth.currentUser.getIdToken(true);
+  return uid;
+}
+
 const provider = client('provider');
 const other = client('other');
 const guest = client('guest');
 const reviewer = client('reviewer');
+const colleague = client('colleague');
 
 try {
   const uid = await makeProvider(provider, 'provider');
   await signUp(other, 'requester');
+  const reviewerUid = await makeReviewer(reviewer, 'reviewer');
+  await makeReviewer(colleague, 'colleague');
 
   // Only signed-in providers can start an application.
   await fails('guest', guest.save({}), 'unauthenticated', 'unauthenticated');
@@ -120,6 +149,7 @@ try {
   let application = (await getDoc(appRef)).data();
   assert.equal(application.uid, uid);
   assert.equal(application.category, 'beauty');
+  assert.equal(application.callWindowHours, reviewHours);
   const draftExpiry = application.expiresAt.toMillis() - Date.now();
   assert.ok(draftExpiry > 29 * DAY && draftExpiry <= 30 * DAY, 'draft expires in 30 days');
   assert.equal((await provider.save({})).applicationId, applicationId, 'one open application per provider');
@@ -139,6 +169,7 @@ try {
     'failed-precondition', 'document_not_uploaded');
   await fails('two selfies', provider.save({ documents: [selfie, { ...front, kind: 'selfie' }] }), 'invalid-argument', 'too_many_documents');
   await fails('call time in the past', provider.save({ callSlots: [Date.now() - DAY] }), 'invalid-argument', 'call_slots_invalid');
+  await fails('call time after the review window', provider.save({ callSlots: [Date.now() + (reviewHours + 1) * HOUR] }), 'invalid-argument', 'call_slots_invalid');
   await fails('consent as text', provider.save({ consent: 'yes' }), 'invalid-argument', 'consent_invalid');
 
   let saved = await provider.save({ documents: [front, back, selfie] });
@@ -171,11 +202,12 @@ try {
     assert.equal(submitted.status, 'in_review');
     assert.equal(application.status, 'in_review');
     const due = application.reviewDueAt.toMillis() - Date.now();
-    assert.ok(due > 47 * HOUR && due <= 48 * HOUR, 'review due in 48 hours');
+    assert.ok(due > (reviewHours - 1) * HOUR && due <= reviewHours * HOUR, 'review due after the configured window');
     assert.equal(application.expiresAt, undefined, 'no expiry in review');
   } else {
     assert.equal(submitted.status, 'awaiting_fee');
     assert.equal(application.feeDueXof, fee);
+    assert.equal(application.reviewHours, reviewHours, 'the window is stated before paying');
     const expiry = application.expiresAt.toMillis() - Date.now();
     assert.ok(expiry >= 7 * DAY && expiry <= 11 * DAY, '7 business days, weekends included');
     await storageDenied('uploading while waiting for the fee', uploadBytes(
@@ -192,24 +224,19 @@ try {
     // Waiving the fee: reviewers only.
     await fails('provider waiving their own fee', provider.reviewerAction({ action: 'waive_fee', applicationId }),
       'permission-denied', 'not_reviewer');
-    const reviewerUid = await signUp(reviewer, 'reviewer');
-    const claims = await fetch(`http://${host}:9099/identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:update`, {
-      method: 'POST',
-      headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ localId: reviewerUid, customAttributes: JSON.stringify({ reviewer: true }) }),
-    });
-    assert.ok(claims.ok, `set reviewer claim: ${claims.status}`);
-    await signInWithEmailAndPassword(reviewer.auth, `reviewer-${runId}@example.test`, 'Password123!');
-    await reviewer.auth.currentUser.getIdToken(true);
-    await fails('unknown action', reviewer.reviewerAction({ action: 'approve', applicationId }), 'invalid-argument', 'action_invalid');
+    await fails('approving before review', reviewer.reviewerAction({ action: 'approve', applicationId }), 'failed-precondition', 'not_in_review');
+    await fails('unknown action', reviewer.reviewerAction({ action: 'constructor', applicationId }), 'invalid-argument', 'action_invalid');
+    await fails('waiving without a reason', reviewer.reviewerAction({ action: 'waive_fee', applicationId }), 'invalid-argument', 'note_required');
     const waived = await reviewer.reviewerAction({ action: 'waive_fee', applicationId, note: 'Test account' });
     assert.deepEqual(waived, { applied: true, status: 'in_review' });
     application = (await getDoc(appRef)).data();
     assert.equal(application.status, 'in_review');
     assert.equal(application.fee.source, 'waiver');
-    assert.equal(application.fee.reference, `waiver:${reviewerUid}`);
+    const due = application.reviewDueAt.toMillis() - Date.now();
+    assert.ok(due > (reviewHours - 1) * HOUR && due <= reviewHours * HOUR, 'review due after the configured window');
+    assert.equal(application.fee.reference, `waiver:${applicationId}`);
     assert.equal(application.expiresAt, undefined);
-    const again = await reviewer.reviewerAction({ action: 'waive_fee', applicationId });
+    const again = await reviewer.reviewerAction({ action: 'waive_fee', applicationId, note: 'Again' });
     assert.equal(again.alreadySettled, true, 'waiving twice changes nothing');
   }
 
@@ -220,7 +247,91 @@ try {
     ref(provider.storage, `verification/${uid}/${applicationId}/${newId()}`), PNG, { contentType: 'image/png' },
   ));
 
-  console.log(`Verification flow passed (fee ${fee} FCFA): provider-only drafts, one open application, uploads and their checks, dropped files deleted, completeness, submission${fee ? ', fee wait, reopening, reviewer-only waiver' : ' straight to review'}, no edits once in review.`);
+  // --- Review ---
+  const act = (c, action, extra = {}) => c.reviewerAction({ action, applicationId, ...extra });
+  await fails('provider opening the queue', provider.queue(), 'permission-denied', 'not_reviewer');
+  await fails('provider opening the review', provider.review({ applicationId }), 'permission-denied', 'not_reviewer');
+  await fails('provider asking for a document', provider.documentUrl({ applicationId, documentId: front.id }), 'permission-denied', 'not_reviewer');
+  let queued = (await reviewer.queue()).inReview.find(item => item.id === applicationId);
+  assert.equal(queued.reviewer, null);
+
+  // Documents and checks need a claim; two reviewers claiming at once: one wins.
+  await fails('document without a claim', reviewer.documentUrl({ applicationId, documentId: front.id }), 'failed-precondition', 'not_claimed');
+  await fails('check without a claim', act(reviewer, 'record_check', { check: 'identity', result: 'pass' }), 'failed-precondition', 'not_claimed');
+  const claims = await Promise.allSettled([act(reviewer, 'claim'), act(colleague, 'claim')]);
+  assert.equal(claims.filter(item => item.status === 'fulfilled').length, 1, 'one claim wins');
+  await act(reviewer, 'claim', { takeOver: true });
+  await fails('claiming a held application', act(colleague, 'claim'), 'failed-precondition', 'claimed_by_other');
+  queued = (await colleague.queue()).inReview.find(item => item.id === applicationId);
+  assert.deepEqual(queued.reviewer, { name: 'reviewer Staff', mine: false });
+
+  const link = await reviewer.documentUrl({ applicationId, documentId: front.id });
+  const file = await fetch(link.url);
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), PNG, 'the link opens the document');
+  const openedFor = async c => (await c.review({ applicationId })).documents.filter(item => item.opened).map(item => item.id);
+  assert.deepEqual(await openedFor(reviewer), [front.id], 'only the opened document is marked');
+  assert.deepEqual(await openedFor(colleague), [front.id], 'for every reviewer');
+  await fails('unknown document', reviewer.documentUrl({ applicationId, documentId: newId() }), 'not-found', 'document_not_found');
+
+  // Checklist: only checks that apply; anything but a pass needs a note.
+  await fails('a check that does not apply', act(reviewer, 'record_check', { check: 'business', result: 'pass' }), 'invalid-argument', 'check_invalid');
+  await act(reviewer, 'record_check', { check: 'identity', result: 'pass', note: 'secret note' });
+  await act(reviewer, 'record_check', { check: 'call', result: 'pass' });
+  await fails('a request with nothing marked', act(reviewer, 'request_changes', { message: 'x' }), 'failed-precondition', 'no_change_marked');
+  await act(reviewer, 'record_check', { check: 'selfie', result: 'changes', note: 'secret selfie note' });
+  await fails('rejecting with no failed check', act(reviewer, 'reject', { message: 'No' }), 'failed-precondition', 'no_failed_check');
+
+  // Change request: the provider answers it, and only the affected check reopens.
+  await fails('a request with no message', act(reviewer, 'request_changes'), 'invalid-argument', 'message_required');
+  await act(reviewer, 'request_changes', { message: 'The photo is blurry.' });
+  application = (await getDoc(appRef)).data();
+  assert.equal(application.status, 'changes_requested');
+  assert.equal(application.reviewDueAt, undefined, 'the clock is stopped');
+  assert.deepEqual(application.missing, ['selfie'], 'no new call times once the call passed');
+  const visible = JSON.stringify(application);
+  assert.ok(!visible.includes('secret') && !visible.includes(reviewerUid), 'the provider never sees notes or who reviews');
+  await fails('approving meanwhile', act(reviewer, 'approve'), 'failed-precondition', 'not_in_review');
+  await fails('resubmitting unchanged', provider.submit(), 'failed-precondition', 'incomplete');
+  selfie = await upload(provider, uid, applicationId, 'selfie');
+  assert.equal((await provider.save({ documents: [front, back, selfie] })).status, 'changes_requested');
+  assert.equal((await provider.submit({ language: 'en' })).status, 'in_review');
+  let review = await reviewer.review({ applicationId });
+  assert.deepEqual(Object.keys(review.checks).sort(), ['call', 'identity'], 'only the photo reopens');
+  assert.equal(review.reviewer.mine, true, 'the reviewer keeps the application');
+  assert.ok(review.reviewDueAt - Date.now() <= reviewHours * HOUR);
+
+  // Overwriting a file that wasn't asked for reopens its check too.
+  await act(reviewer, 'record_check', { check: 'selfie', result: 'pass' });
+  await act(reviewer, 'record_check', { check: 'call', result: 'changes' });
+  await act(reviewer, 'request_changes', { message: 'We could not reach you.' });
+  await uploadBytes(ref(provider.storage, `verification/${uid}/${applicationId}/${front.id}`), PNG, { contentType: 'image/png' });
+  await fails('resubmitting without call times', provider.submit(), 'failed-precondition', 'incomplete');
+  await provider.save({ callSlots: [Date.now() + DAY, Date.now() + 1.5 * DAY] });
+  await provider.submit();
+  review = await reviewer.review({ applicationId });
+  assert.ok(!review.documents.find(item => item.id === front.id).opened, 'overwritten since it was opened');
+  assert.deepEqual(Object.keys(review.checks), ['selfie'], 'identity and the call are redone');
+  await act(reviewer, 'record_check', { check: 'identity', result: 'changes' });
+  await fails('a third change request', act(reviewer, 'request_changes', { message: 'Again' }), 'failed-precondition', 'change_limit');
+
+  // Approval needs every check, and marks the provider verified.
+  await act(reviewer, 'record_check', { check: 'identity', result: 'pass' });
+  await fails('approving with an open check', act(reviewer, 'approve'), 'failed-precondition', 'checks_incomplete')
+    .then(error => assert.deepEqual(error.details.checks, ['call']));
+  await act(reviewer, 'record_missed_call');
+  await act(reviewer, 'record_check', { check: 'call', result: 'pass', note: 'Spoke at 10:00' });
+  assert.equal((await act(reviewer, 'approve')).status, 'approved');
+  const user = (await getDoc(doc(provider.db, 'users', uid))).data();
+  assert.equal(user.verified, true);
+  assert.deepEqual(user.verifiedCategories, ['beauty']);
+  await fails('applying again once verified', provider.save({}), 'failed-precondition', 'already_verified');
+  review = await reviewer.review({ applicationId });
+  const actions = review.history.map(event => event.action);
+  for (const action of ['claimed', 'document_viewed', 'check_recorded', 'changes_requested', 'resubmitted', 'call_unanswered', 'approved']) {
+    assert.ok(actions.includes(action), `history has ${action}`);
+  }
+
+  console.log(`Verification flow passed (fee ${fee} FCFA): provider-only drafts, one open application, uploads and their checks, dropped files deleted, completeness, submission${fee ? ', fee wait, reopening, reviewer-only waiver' : ' straight to review'}, no edits once in review; review: claims, logged document links, checklist, two change requests, approval.`);
 } finally {
-  await Promise.all([provider, other, guest, reviewer].map(c => deleteApp(c.app)));
+  await Promise.all([provider, other, guest, reviewer, colleague].map(c => deleteApp(c.app)));
 }

@@ -2,6 +2,8 @@
 // Storage emulators, with chosen clock times. Runs under
 // `test:verification:emulator` after the end-to-end flow.
 const assert = require('node:assert/strict');
+// These tests choose their own window, whatever the functions' .env says.
+process.env.VERIFICATION_REVIEW_HOURS = '48';
 const { deleteApp, initializeApp } = require('firebase-admin/app');
 const { Timestamp, getFirestore } = require('firebase-admin/firestore');
 const { getStorage } = require('firebase-admin/storage');
@@ -118,7 +120,7 @@ async function run() {
       status: 'in_review', expiresAt: ts(new Date(monday.getTime() - HOUR)),
     }, ['a-file-001']);
 
-    const result = await runVerificationSchedule(db, bucket, monday);
+    const { counts: result } = await runVerificationSchedule(db, bucket, monday);
     assert.ok(result.warned >= 1 && result.draftsDeleted >= 1 && result.unpaidClosed >= 1, JSON.stringify(result));
 
     data = (await warnOnly.get()).data();
@@ -150,7 +152,10 @@ async function run() {
     assert.equal(await filesOf(`uid-i-${run}`, reviewing), 1);
 
     const second = await runVerificationSchedule(db, bucket, monday);
-    assert.deepEqual(second, { warned: 0, draftsDeleted: 0, unpaidClosed: 0 }, 'a second run changes nothing');
+    assert.deepEqual(second, {
+      counts: { warned: 0, draftsDeleted: 0, unpaidClosed: 0, unansweredClosed: 0, documentsDeleted: 0, dueSoon: 0, deadlinesMissed: 0 },
+      notifications: [], alerts: [],
+    }, 'a second run changes nothing');
 
     console.log('Verification fees and schedule passed: feeDue, settleFee (review, draft, duplicates, refusals), fee skipped after a paid edit, business-day deadlines, warnings, draft deletion, unpaid closure, paid drafts kept, idempotent runs.');
   } finally {

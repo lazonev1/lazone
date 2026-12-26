@@ -279,12 +279,15 @@ const webSignIn = require('./webSignIn/webSignIn');
 exports.createWebSignInCode = webSignIn.createWebSignInCode;
 exports.redeemWebSignInCode = webSignIn.redeemWebSignInCode;
 
-// Provider verification: drafts, submission, fee waiver and hourly housekeeping.
+// Provider verification: drafts, submission, staff reviews and hourly housekeeping.
 const verification = require('./verification/functions');
 
 exports.saveVerificationDraft = verification.saveVerificationDraft;
 exports.submitVerificationApplication = verification.submitVerificationApplication;
 exports.reviewerAction = verification.reviewerAction;
+exports.getVerificationQueue = verification.getVerificationQueue;
+exports.getVerificationReview = verification.getVerificationReview;
+exports.getVerificationDocumentUrl = verification.getVerificationDocumentUrl;
 exports.runVerificationSchedule = verification.runVerificationSchedule;
 
 // Payments: FedaPay collection for a purpose (today, the verification fee).
