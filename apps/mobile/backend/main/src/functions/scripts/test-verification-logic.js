@@ -85,9 +85,9 @@ const timestamp = date => ({ toDate: () => date });
 assert.deepEqual(missingRequirements({ ...complete, callSlots: complete.callSlots.map(timestamp) }, now), []);
 
 // Checks: identity and the call always; the others only with documents.
-assert.deepEqual(applicableChecks(complete), ['identity', 'call']);
-assert.deepEqual(applicableChecks({ documents: [doc('passport'), doc('rccm')] }), ['identity', 'business', 'call']);
-assert.deepEqual(applicableChecks({ documents: [doc('qualification')] }), ['identity', 'qualifications', 'call']);
+assert.deepEqual(applicableChecks(complete), ['identity', 'selfie', 'call']);
+assert.deepEqual(applicableChecks({ documents: [doc('passport'), doc('rccm')] }), ['identity', 'selfie', 'business', 'call']);
+assert.deepEqual(applicableChecks({ documents: [doc('qualification')] }), ['identity', 'selfie', 'qualifications', 'call']);
 
 // The review window is one setting; the alert follows it.
 const { reviewAlertMs, reviewWindowMs } = require('../verification/config');

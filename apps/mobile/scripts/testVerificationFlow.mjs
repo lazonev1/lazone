@@ -272,41 +272,43 @@ try {
 
   // Checklist: only checks that apply; anything but a pass needs a note.
   await fails('a check that does not apply', act(reviewer, 'record_check', { check: 'business', result: 'pass' }), 'invalid-argument', 'check_invalid');
-  await fails('a failure without a note', act(reviewer, 'record_check', { check: 'identity', result: 'fail' }), 'invalid-argument', 'note_required');
   await act(reviewer, 'record_check', { check: 'identity', result: 'pass', note: 'secret note' });
   await act(reviewer, 'record_check', { check: 'call', result: 'pass' });
+  await fails('a request with nothing marked', act(reviewer, 'request_changes', { message: 'x' }), 'failed-precondition', 'no_change_marked');
+  await act(reviewer, 'record_check', { check: 'selfie', result: 'changes', note: 'secret selfie note' });
   await fails('rejecting with no failed check', act(reviewer, 'reject', { message: 'No' }), 'failed-precondition', 'no_failed_check');
 
   // Change request: the provider answers it, and only the affected check reopens.
-  await fails('a request with no message', act(reviewer, 'request_changes', { items: ['selfie'] }), 'invalid-argument', 'message_required');
-  await fails('an unknown item', act(reviewer, 'request_changes', { items: ['constructor'], message: 'x' }), 'invalid-argument', 'items_invalid');
-  await act(reviewer, 'request_changes', { items: ['selfie'], message: 'The photo is blurry.' });
+  await fails('a request with no message', act(reviewer, 'request_changes'), 'invalid-argument', 'message_required');
+  await act(reviewer, 'request_changes', { message: 'The photo is blurry.' });
   application = (await getDoc(appRef)).data();
   assert.equal(application.status, 'changes_requested');
   assert.equal(application.reviewDueAt, undefined, 'the clock is stopped');
   assert.deepEqual(application.missing, ['selfie'], 'no new call times once the call passed');
   const visible = JSON.stringify(application);
-  assert.ok(!visible.includes('secret note') && !visible.includes(reviewerUid), 'the provider never sees notes or who reviews');
+  assert.ok(!visible.includes('secret') && !visible.includes(reviewerUid), 'the provider never sees notes or who reviews');
   await fails('approving meanwhile', act(reviewer, 'approve'), 'failed-precondition', 'not_in_review');
   await fails('resubmitting unchanged', provider.submit(), 'failed-precondition', 'incomplete');
   selfie = await upload(provider, uid, applicationId, 'selfie');
   assert.equal((await provider.save({ documents: [front, back, selfie] })).status, 'changes_requested');
   assert.equal((await provider.submit({ language: 'en' })).status, 'in_review');
   let review = await reviewer.review({ applicationId });
-  assert.deepEqual(Object.keys(review.checks), ['call'], 'only identity reopens');
+  assert.deepEqual(Object.keys(review.checks).sort(), ['call', 'identity'], 'only the photo reopens');
   assert.equal(review.reviewer.mine, true, 'the reviewer keeps the application');
   assert.ok(review.reviewDueAt - Date.now() <= reviewHours * HOUR);
 
   // Overwriting a file that wasn't asked for reopens its check too.
-  await act(reviewer, 'record_check', { check: 'identity', result: 'pass' });
-  await act(reviewer, 'request_changes', { items: ['call_slots'], message: 'We could not reach you.' });
+  await act(reviewer, 'record_check', { check: 'selfie', result: 'pass' });
+  await act(reviewer, 'record_check', { check: 'call', result: 'changes' });
+  await act(reviewer, 'request_changes', { message: 'We could not reach you.' });
   await uploadBytes(ref(provider.storage, `verification/${uid}/${applicationId}/${front.id}`), PNG, { contentType: 'image/png' });
   await fails('resubmitting without call times', provider.submit(), 'failed-precondition', 'incomplete');
   await provider.save({ callSlots: [Date.now() + DAY, Date.now() + 1.5 * DAY] });
   await provider.submit();
   review = await reviewer.review({ applicationId });
-  assert.deepEqual(review.checks, {}, 'identity and the call are redone');
-  await fails('a third change request', act(reviewer, 'request_changes', { items: ['selfie'], message: 'Again' }), 'failed-precondition', 'change_limit');
+  assert.deepEqual(Object.keys(review.checks), ['selfie'], 'identity and the call are redone');
+  await act(reviewer, 'record_check', { check: 'identity', result: 'changes' });
+  await fails('a third change request', act(reviewer, 'request_changes', { message: 'Again' }), 'failed-precondition', 'change_limit');
 
   // Approval needs every check, and marks the provider verified.
   await act(reviewer, 'record_check', { check: 'identity', result: 'pass' });

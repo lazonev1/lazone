@@ -37,7 +37,8 @@ fee waiver, change requests, decisions and history.
   can take it over; the history shows it. Nobody handles their own application.
 - A change request reopens the checks it concerns, and any check whose files changed or were
   overwritten meanwhile.
-- A rejection needs a failed check and a message to the provider. Marking it as fraud blocks
+- A change request covers the checks marked "Needs changes"; the reviewer only adds a message.
+- A rejection needs a check marked "Fail" and a message to the provider. Marking it as fraud blocks
   reapplying; the provider is told they can't reapply, not that it was marked as fraud.
 - A waiver needs a reason, kept in the history.
 - Alerts go to the reviewer holding the application, or else to every reviewer who has opened
@@ -75,7 +76,8 @@ From `apps/mobile`, unless noted:
    `pnpm dlx firebase-tools@15.5.1 deploy --project <project> --only functions:saveVerificationDraft,functions:submitVerificationApplication,functions:reviewerAction,functions:getVerificationQueue,functions:getVerificationReview,functions:getVerificationDocumentUrl,functions:runVerificationSchedule,functions:startPayment,functions:fedapayWebhook,functions:reconcilePendingPayments`.
    The payment functions are included because they load `verification/fees.js`.
 3. Deploy hosting from `apps/web`, after `pnpm build`.
-4. Give staff the claim, from `backend/main/src/functions`:
+4. Sign scripts in once: `gcloud auth application-default login`, then
+   `gcloud auth application-default set-quota-project <project>`. Then give staff the claim, from `backend/main/src/functions`:
    `node scripts/set-reviewer.js --project=<project> --uid=<uid>`, then again with `--apply`.
    `--remove` takes it away.
 5. Open a photo and a PDF from `/review`. The emulator can't sign links, so signed URLs and

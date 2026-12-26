@@ -1,18 +1,18 @@
 // Reviewer pages, at /review: the queue, and one application with its
 // documents, checklist, decision and history. Loaded only at that address.
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
 import { useFormat } from './format';
 import { useI18n, type MessageKey } from './i18n';
 import {
-  CHANGE_ITEMS, CHECK_DOCUMENTS, act, loadQueue, loadReview, openDocument,
-  type Action, type ChangeItem, type Check, type CheckResult, type Queue, type QueueItem, type Review, type ReviewDocument,
+  CHECK_DOCUMENTS, act, changeItem, loadQueue, loadReview, openDocument,
+  type Action, type Check, type CheckResult, type Queue, type QueueItem, type Review, type ReviewDocument,
 } from './review';
 import { failureReason } from './verification';
 
 const ERROR_KEYS = new Set([
   'not_reviewer', 'own_application', 'not_in_review', 'not_claimed', 'claimed_by_other', 'change_limit', 'checks_incomplete',
-  'no_failed_check', 'note_required', 'message_required', 'items_invalid', 'already_settled', 'not_open', 'not_found',
+  'no_failed_check', 'no_change_marked', 'note_required', 'message_required', 'already_settled', 'not_open', 'not_found',
   'not_provider', 'changed_concurrently', 'network',
 ]);
 const errorKey = (reason: string) => `review.errors.${ERROR_KEYS.has(reason) ? reason : 'generic'}` as MessageKey;
@@ -163,7 +163,7 @@ function Section({ title, items, detail, onOpen }: {
   );
 }
 
-type Run = (action: Action) => Promise<boolean>;
+type Run = (action: Action, quiet?: boolean) => Promise<boolean>;
 
 function Details({ id, onBack }: { id: string; onBack: () => void }) {
   const { t } = useI18n();
@@ -184,21 +184,28 @@ function Details({ id, onBack }: { id: string; onBack: () => void }) {
   }, [id]);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  // One action at a time; the page then shows what the server holds.
-  const run: Run = async action => {
-    setBusy(true);
-    setError(null);
-    try {
-      await act({ ...action, applicationId: id });
-      await refresh();
-      return true;
-    } catch (caught) {
-      await refresh();
-      setError(failureReason(caught));
-      return false;
-    } finally {
-      setBusy(false);
-    }
+  // One action at a time, in order; the page then shows what the server holds.
+  // A quiet one (saving notes as the reviewer clicks elsewhere) doesn't disable
+  // the buttons, or that very click would be lost.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const run: Run = (action, quiet = false) => {
+    if (!quiet) setBusy(true);
+    const task = queue.current.then(async () => {
+      setError(null);
+      try {
+        await act({ ...action, applicationId: id });
+        await refresh();
+        return true;
+      } catch (caught) {
+        await refresh();
+        setError(failureReason(caught));
+        return false;
+      } finally {
+        if (!quiet) setBusy(false);
+      }
+    });
+    queue.current = task;
+    return task;
   };
 
   const back = <button type="button" className="link" onClick={onBack}>← {t('review.back')}</button>;
@@ -241,7 +248,7 @@ function Details({ id, onBack }: { id: string; onBack: () => void }) {
       </dl>
 
       {review.status === 'awaiting_fee' && (
-        <TextAction title="review.waive.title" hint="review.waive.hint" label="review.waive.reason" button="review.waive.button"
+        <TextAction title="review.waive.title" hint="review.waive.hint" label="review.waive.reason" button="review.waive.button" empty="review.errors.note_required"
           busy={busy} onSubmit={note => run({ action: 'waive_fee', note })} />
       )}
 
@@ -261,7 +268,7 @@ function Details({ id, onBack }: { id: string; onBack: () => void }) {
       )}
 
       {review.status !== 'awaiting_fee' && review.applicableChecks.map(check => (
-        <CheckPanel key={`${check}-${review.checks[check]?.at ?? 'open'}`} check={check} review={review} editable={editable} busy={busy} run={run} />
+        <CheckPanel key={`${check}-${review.status}`} check={check} review={review} editable={editable} busy={busy} run={run} />
       ))}
       {editable && <Decision review={review} busy={busy} run={run} />}
 
@@ -308,13 +315,16 @@ function Claim({ review, busy, run }: { review: Review; busy: boolean; run: Run 
 }
 
 // One text box and one button.
-function TextAction({ title, hint, label, button, busy, onSubmit, danger, disabled, children }: {
-  title: MessageKey; hint: MessageKey; label: MessageKey; button: MessageKey; busy: boolean; danger?: boolean; disabled?: boolean;
+function TextAction({ title, hint, label, button, busy, onSubmit, danger, blocked, empty, children }: {
+  title: MessageKey; hint: MessageKey; label: MessageKey; button: MessageKey; busy: boolean; danger?: boolean;
+  blocked?: MessageKey | false; empty: MessageKey;
   onSubmit: (text: string) => Promise<boolean>; children?: ReactNode;
 }) {
   const { t } = useI18n();
   const [text, setText] = useState('');
   const id = `text-${title}`;
+  // Why the button is off, said next to it.
+  const reason = blocked || (!text.trim() && empty);
   return (
     <fieldset>
       <legend>{t(title)}</legend>
@@ -323,8 +333,9 @@ function TextAction({ title, hint, label, button, busy, onSubmit, danger, disabl
       <label htmlFor={id}>{t(label)}</label>
       <textarea id={id} rows={3} maxLength={1000} value={text} onChange={event => setText(event.target.value)} />
       <div className="row">
-        <button type="button" className={danger ? 'danger' : 'accent'} disabled={busy || disabled || !text.trim()}
+        <button type="button" className={danger ? 'danger' : 'accent'} disabled={busy || Boolean(reason)} aria-describedby={`${id}-reason`}
           onClick={() => void onSubmit(text.trim()).then(done => { if (done) setText(''); })}>{t(button)}</button>
+        <span id={`${id}-reason`} className="muted">{reason && t(reason)}</span>
       </div>
     </fieldset>
   );
@@ -382,10 +393,8 @@ function DocumentView({ applicationId, item, enabled }: { applicationId: string;
 function CheckPanel({ check, review, editable, busy, run }: { check: Check; review: Review; editable: boolean; busy: boolean; run: Run }) {
   const { t } = useI18n();
   const saved = review.checks[check];
-  const [result, setResult] = useState<CheckResult | null>(saved?.result ?? null);
   const [note, setNote] = useState(saved?.note ?? '');
-  const changed = result !== (saved?.result ?? null) || note.trim() !== (saved?.note ?? '');
-  const needsNote = result !== null && result !== 'pass' && !note.trim();
+  const record = (result: CheckResult, quiet = false) => void run({ action: 'record_check', check, result, note: note.trim() }, quiet);
 
   return (
     <fieldset>
@@ -405,17 +414,14 @@ function CheckPanel({ check, review, editable, busy, run }: { check: Check; revi
           )}
           <div className="tabs" role="radiogroup" aria-label={t(`review.subjects.${check}` as MessageKey)}>
             {RESULTS.map(option => (
-              <button key={option} type="button" role="radio" aria-checked={result === option}
-                className={`tab${result === option ? ' active' : ''}`} onClick={() => setResult(option)}>{t(`review.results.${option}` as MessageKey)}</button>
+              <button key={option} type="button" role="radio" aria-checked={saved?.result === option} disabled={busy}
+                className={`tab${saved?.result === option ? ' active' : ''}`}
+                onClick={() => { if (saved?.result !== option) record(option); }}>{t(`review.results.${option}` as MessageKey)}</button>
             ))}
           </div>
           <label htmlFor={`note-${check}`}>{t('review.note')}</label>
-          <textarea id={`note-${check}`} rows={2} maxLength={2000} value={note} onChange={event => setNote(event.target.value)} />
-          {needsNote && <p className="hint">{t('review.errors.note_required')}</p>}
-          <div className="row">
-            <button type="button" className="accent" disabled={busy || !result || !changed || needsNote}
-              onClick={() => { if (result) void run({ action: 'record_check', check, result, note: note.trim() }); }}>{t('review.saveCheck')}</button>
-          </div>
+          <textarea id={`note-${check}`} rows={2} maxLength={2000} value={note} onChange={event => setNote(event.target.value)}
+            onBlur={() => { if (saved && note.trim() !== saved.note) record(saved.result, true); }} />
         </>
       )}
     </fieldset>
@@ -424,10 +430,11 @@ function CheckPanel({ check, review, editable, busy, run }: { check: Check; revi
 
 function Decision({ review, busy, run }: { review: Review; busy: boolean; run: Run }) {
   const { t } = useI18n();
-  const [items, setItems] = useState<ChangeItem[]>([]);
   const [fraud, setFraud] = useState(false);
   const open = review.applicableChecks.filter(check => review.checks[check]?.result !== 'pass');
-  const failed = review.applicableChecks.some(check => review.checks[check]?.result === 'fail');
+  const marked = (result: CheckResult) => review.applicableChecks.filter(check => review.checks[check]?.result === result);
+  const changes = marked('changes');
+  const failed = marked('fail');
 
   return (
     <>
@@ -446,21 +453,25 @@ function Decision({ review, busy, run }: { review: Review; busy: boolean; run: R
 
       {review.changeRequestsLeft > 0 ? (
         <TextAction title="review.changes.title" hint="review.changes.hint" label="review.message" button="review.changes.button"
-          busy={busy} disabled={!items.length} onSubmit={message => run({ action: 'request_changes', items, message })}>
-          {CHANGE_ITEMS.map(item => (
-            <div key={item} className="check">
-              <input id={`item-${item}`} type="checkbox" checked={items.includes(item)}
-                onChange={event => setItems(event.target.checked ? [...items, item] : items.filter(other => other !== item))} />
-              <label htmlFor={`item-${item}`}>{t(`review.items.${item}` as MessageKey)}</label>
-            </div>
-          ))}
+          busy={busy} blocked={!changes.length && 'review.errors.no_change_marked'} empty="review.errors.message_required"
+          onSubmit={message => run({ action: 'request_changes', message })}>
+          {changes.length > 0 && (
+            <>
+              <p>{t('review.changes.asks')}</p>
+              <ul>{changes.map(check => <li key={check}>{t(`review.items.${changeItem(check)}` as MessageKey)}</li>)}</ul>
+            </>
+          )}
           <p className="hint">{t('review.changes.left', { count: String(review.changeRequestsLeft) })}</p>
         </TextAction>
       ) : <p className="notice">{t('review.errors.change_limit')}</p>}
 
-      <TextAction title="review.reject.title" hint={failed ? 'review.reject.hint' : 'review.errors.no_failed_check'} label="review.message"
-        button="review.reject.button" danger busy={busy} disabled={!failed}
+      <TextAction title="review.reject.title" hint="review.reject.hint" label="review.message"
+        button="review.reject.button" danger busy={busy}
+        blocked={!failed.length && 'review.errors.no_failed_check'} empty="review.errors.message_required"
         onSubmit={async message => window.confirm(t('review.reject.confirm')) && run({ action: 'reject', message, fraud })}>
+        {failed.length > 0 && (
+          <p>{t('review.reject.failed', { checks: failed.map(check => t(`review.subjects.${check}` as MessageKey)).join(', ') })}</p>
+        )}
         <div className="check">
           <input id="fraud" type="checkbox" checked={fraud} onChange={event => setFraud(event.target.checked)} />
           <label htmlFor="fraud">{t('review.reject.fraud')}</label>

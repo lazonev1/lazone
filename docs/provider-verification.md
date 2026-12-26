@@ -146,7 +146,7 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 ## Review operations
 
 - **Queue:** applications in review, sorted by `reviewDueAt`. A reviewer claims one, so two people don't work on the same application.
-- **Checklist:** one result per check (pass, fail, needs changes) with a note. Approval requires a pass on every check that applies.
+- **Checklist:** one result per check (pass, fail, needs changes), saved as it's chosen, with an optional note. The identity document and the photo holding it are separate checks. A change request asks for exactly what is marked as needing changes. Approval requires a pass on every check that applies.
 - **Call:** the reviewer calls at one of the chosen times. After two unanswered tries, they request a new time (changes requested).
 - **Deadline:** `VERIFICATION_REVIEW_HOURS` (336, calendar time) from entering review, paused while changes are requested, resumed from where it stopped when the provider resubmits.
 - **Alerts:** reviewers are warned when a quarter of the window is left. Missed deadlines are counted and shown to the team.
@@ -192,7 +192,7 @@ verificationApplications/{applicationId}
 
 verificationReviews/{applicationId}       // server-only: never shown to the provider
   reviewerUid, claimedAt, unansweredCalls, documents?
-  checks: { identity, business, qualifications, call:
+  checks: { identity, selfie, business, qualifications, call:
             { result: "pass" | "fail" | "changes", note, at, by } }
   alertedAt?, deadlineMissedAt?, decidedBy?, decidedAt?, fraud?
 

@@ -272,9 +272,8 @@
     "requested": "Complément demandé le {{date}} :",
     "openDocument": "Ouvrir",
     "hideDocument": "Masquer",
-    "note": "Notes internes (jamais montrées au prestataire)",
+    "note": "Notes internes (jamais montrées au prestataire), enregistrées automatiquement",
     "message": "Message au prestataire",
-    "saveCheck": "Enregistrer",
     "decisionTitle": "Décision",
     "historyTitle": "Historique",
     "facts": {
@@ -296,7 +295,7 @@
     "call": {
       "missed": "Appel sans réponse",
       "unanswered": "{{count}} appel sans réponse.",
-      "askNewTime": "{{count}} appels sans réponse : demandez de nouveaux créneaux."
+      "askNewTime": "{{count}} appels sans réponse : marquez l'appel « À compléter » pour demander de nouveaux créneaux."
     },
     "approve": {
       "title": "Accepter",
@@ -309,14 +308,16 @@
       "title": "Demander un complément",
       "hint": "Le délai s'arrête jusqu'à la réponse du prestataire, qui a 14 jours.",
       "left": "Demandes restantes : {{count}}. Ensuite, un problème entraîne un refus.",
-      "button": "Envoyer la demande de complément"
+      "button": "Envoyer la demande de complément",
+      "asks": "Le prestataire devra compléter :"
     },
     "reject": {
       "title": "Refuser",
       "hint": "Le prestataire voit ce message. Il peut refaire une demande après 30 jours, avec de nouveaux frais.",
       "fraud": "Fraude (faux document, identité d'autrui) : bloque toute nouvelle demande",
       "confirm": "Refuser cette demande ? Cette décision est définitive.",
-      "button": "Refuser la demande"
+      "button": "Refuser la demande",
+      "failed": "Contrôles non conformes : {{checks}}."
     },
     "statuses": {
       "in_review": "En cours d'examen",
@@ -341,7 +342,7 @@
       "call_slots": "Nouveaux créneaux d'appel"
     },
     "subjects": {
-      "identity": "Identité",
+      "identity": "Pièce d'identité",
       "business": "Enregistrement de l'activité",
       "qualifications": "Qualifications",
       "call": "Appel téléphonique",
@@ -355,10 +356,11 @@
       "other": "Autre document"
     },
     "guides": {
-      "identity": "Document lisible et non expiré. Le nom et la photo correspondent au profil et à la photo avec le document.",
+      "identity": "Document lisible et non expiré. Le nom correspond au profil LaZone.",
       "business": "Document lisible, au nom du prestataire ou d'une entreprise qu'il représente, avec un numéro au bon format.",
       "qualifications": "Les documents correspondent à la catégorie.",
-      "call": "Appelez à l'un des créneaux. La personne répond sur son identité et son travail. L'appel n'est pas enregistré."
+      "call": "Appelez à l'un des créneaux. La personne répond sur son identité et son travail. L'appel n'est pas enregistré.",
+      "selfie": "Le visage correspond à la photo de la pièce d'identité, tenue bien visible."
     },
     "actors": {
       "provider": "prestataire",
@@ -404,17 +406,17 @@
       "claimed_by_other": "Un autre vérificateur traite déjà cette demande.",
       "change_limit": "Deux compléments ont déjà été demandés : un nouveau problème entraîne un refus.",
       "checks_incomplete": "Tous les contrôles doivent être conformes.",
-      "no_failed_check": "Marquez d'abord au moins un contrôle comme non conforme.",
+      "no_failed_check": "Marquez au moins un contrôle « Non conforme ».",
       "note_required": "Ajoutez une note.",
       "message_required": "Écrivez un message au prestataire.",
-      "items_invalid": "Choisissez ce qu'il faut compléter.",
       "already_settled": "Les frais sont déjà réglés.",
       "not_open": "Cette demande n'attend plus ses frais.",
       "not_found": "Demande introuvable.",
       "not_provider": "Ce compte n'est plus un compte prestataire.",
       "changed_concurrently": "La demande a changé entre-temps. Réessayez.",
       "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "no_change_marked": "Marquez au moins un contrôle « À compléter »."
     },
     "spanDays": "{{days}} j {{hours}} h",
     "spanHours": "{{hours}} h {{minutes}} min"

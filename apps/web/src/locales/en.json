@@ -272,9 +272,8 @@
     "requested": "Changes requested {{date}}:",
     "openDocument": "Open",
     "hideDocument": "Hide",
-    "note": "Internal notes (never shown to the provider)",
+    "note": "Internal notes (never shown to the provider), saved automatically",
     "message": "Message to the provider",
-    "saveCheck": "Save",
     "decisionTitle": "Decision",
     "historyTitle": "History",
     "facts": {
@@ -296,7 +295,7 @@
     "call": {
       "missed": "No answer",
       "unanswered": "{{count}} unanswered call.",
-      "askNewTime": "{{count}} unanswered calls: ask for new times."
+      "askNewTime": "{{count}} unanswered calls: mark the call “Needs changes” to ask for new times."
     },
     "approve": {
       "title": "Approve",
@@ -309,14 +308,16 @@
       "title": "Request changes",
       "hint": "The clock stops until the provider replies. They have 14 days.",
       "left": "Requests left: {{count}}. After that, a problem means a rejection.",
-      "button": "Send the request"
+      "button": "Send the request",
+      "asks": "The provider will be asked for:"
     },
     "reject": {
       "title": "Reject",
       "hint": "The provider sees this message. They can apply again after 30 days, with a new fee.",
       "fraud": "Fraud (forged document, someone else's ID): blocks any new application",
       "confirm": "Reject this application? This is final.",
-      "button": "Reject the application"
+      "button": "Reject the application",
+      "failed": "Failed checks: {{checks}}."
     },
     "statuses": {
       "in_review": "In review",
@@ -341,7 +342,7 @@
       "call_slots": "New call times"
     },
     "subjects": {
-      "identity": "Identity",
+      "identity": "Identity document",
       "business": "Business registration",
       "qualifications": "Qualifications",
       "call": "Phone call",
@@ -355,10 +356,11 @@
       "other": "Other document"
     },
     "guides": {
-      "identity": "The document is readable and not expired. Name and photo match the profile and the photo with the document.",
+      "identity": "The document is readable and not expired. The name matches the LaZone profile.",
       "business": "The document is readable, names the provider or a business they represent, and its number has the right format.",
       "qualifications": "The documents match the category.",
-      "call": "Call at one of the chosen times. The person answers about their identity and work. The call isn't recorded."
+      "call": "Call at one of the chosen times. The person answers about their identity and work. The call isn't recorded.",
+      "selfie": "The face matches the photo on the identity document, which is clearly visible."
     },
     "actors": {
       "provider": "provider",
@@ -404,17 +406,17 @@
       "claimed_by_other": "Another reviewer already holds this application.",
       "change_limit": "Changes were already requested twice: another problem means a rejection.",
       "checks_incomplete": "Every check must pass.",
-      "no_failed_check": "Mark at least one check as failed first.",
+      "no_failed_check": "Mark at least one check “Fail”.",
       "note_required": "Add a note.",
       "message_required": "Write a message to the provider.",
-      "items_invalid": "Choose what's needed.",
       "already_settled": "The fee is already settled.",
       "not_open": "This application is no longer waiting for its fee.",
       "not_found": "Application not found.",
       "not_provider": "This account is no longer a provider account.",
       "changed_concurrently": "The application changed in the meantime. Try again.",
       "network": "No connection. Check your network and try again.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "no_change_marked": "Mark at least one check “Needs changes”."
     },
     "spanDays": "{{days}} d {{hours}} h",
     "spanHours": "{{hours}} h {{minutes}} min"

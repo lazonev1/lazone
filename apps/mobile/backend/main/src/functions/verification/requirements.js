@@ -24,7 +24,8 @@ const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024; // same limit as storage.rules
 
 // What a reviewer checks, and the documents each check rests on.
 const CHECK_DOCUMENTS = {
-  identity: ['id_front', 'id_back', 'passport', 'selfie'],
+  identity: ['id_front', 'id_back', 'passport'],
+  selfie: ['selfie'],
   business: ['ifu', 'rccm'],
   qualifications: ['qualification', 'other'],
   call: [],
@@ -35,17 +36,17 @@ const CHECKS = Object.keys(CHECK_DOCUMENTS);
 // each item, and the check it reopens.
 const CHANGE_ITEMS = {
   identity: { kinds: ['id_front', 'id_back', 'passport'], check: 'identity' },
-  selfie: { kinds: ['selfie'], check: 'identity' },
+  selfie: { kinds: ['selfie'], check: 'selfie' },
   business: { kinds: ['ifu', 'rccm'], check: 'business' },
   qualifications: { kinds: ['qualification', 'other'], check: 'qualifications' },
   call_slots: { kinds: [], check: 'call' },
 };
 
-// Checks that apply to an application. Identity and the call always do; the
+// Checks that apply to an application. Identity, the photo and the call always do; the
 // others only when the provider sent documents.
 function applicableChecks(application) {
   const kinds = (application.documents || []).map(document => document.kind);
-  return CHECKS.filter(check => ['identity', 'call'].includes(check)
+  return CHECKS.filter(check => ['identity', 'selfie', 'call'].includes(check)
     || CHECK_DOCUMENTS[check].some(kind => kinds.includes(kind)));
 }
 

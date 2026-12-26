@@ -114,7 +114,7 @@ const ACTIONS = {
   record_check({ db, applicationId, uid, input, now }) {
     const { check, result } = input;
     if (!RESULTS.includes(result)) throw invalid('result_invalid');
-    const note = parseText(input.note, NOTE_MAX, 'note_required', result !== 'pass');
+    const note = parseText(input.note, NOTE_MAX, 'note_invalid');
     return change(db, applicationId, uid, now, {}, ({ application, review }) => {
       if (!applicableChecks(application).includes(check)) throw invalid('check_invalid');
       return {
@@ -132,14 +132,19 @@ const ACTIONS = {
     }));
   },
 
-  // Stops the clock and hands the application back to the provider.
+  // Stops the clock and hands the application back to the provider, asking for
+  // whatever the checklist marks as needing changes.
   request_changes({ db, applicationId, uid, input, now }) {
-    const items = Array.isArray(input.items) ? [...new Set(input.items)] : [];
-    if (!items.length || items.some(item => !Object.hasOwn(CHANGE_ITEMS, item))) throw invalid('items_invalid');
     const message = parseText(input.message, MESSAGE_MAX, 'message_required', true);
     return change(db, applicationId, uid, now, {}, ({ application, review }) => {
       const previous = application.changeRequests || [];
       if (previous.length >= MAX_CHANGE_REQUESTS) throw refused('change_limit');
+      const applicable = applicableChecks(application);
+      const items = Object.keys(CHANGE_ITEMS).filter(item => {
+        const { check } = CHANGE_ITEMS[item];
+        return applicable.includes(check) && review.checks && review.checks[check] && review.checks[check].result === 'changes';
+      });
+      if (!items.length) throw refused('no_change_marked');
       const newCall = items.includes('call_slots');
       const callPassed = review.checks && review.checks.call && review.checks.call.result === 'pass';
       const documentIds = Object.fromEntries(items
@@ -172,11 +177,13 @@ const ACTIONS = {
 
   approve({ db, applicationId, uid, now }) {
     return change(db, applicationId, uid, now, {}, async ({ application, review, transaction }) => {
-      const checks = applicableChecks(application);
-      const open = checks.filter(check => !(review.checks && review.checks[check] && review.checks[check].result === 'pass'));
+      const required = applicableChecks(application);
+      const open = required.filter(check => !(review.checks && review.checks[check] && review.checks[check].result === 'pass'));
       if (open.length) throw new VerificationError('failed-precondition', 'checks_incomplete', { checks: open });
       const userRef = db.doc(`users/${application.uid}`);
       if (!(await transaction.get(userRef)).exists) throw refused('not_provider');
+      // Shown to the public: the photo is part of checking who someone is.
+      const checks = required.filter(check => check !== 'selfie');
       const at = Timestamp.fromDate(now);
       const categories = application.category ? [application.category] : [];
       return {

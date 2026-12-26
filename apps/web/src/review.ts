@@ -5,7 +5,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from './firebase';
 import type { ApplicationStatus, DocumentKind } from './verification';
 
-export type Check = 'identity' | 'business' | 'qualifications' | 'call';
+export type Check = 'identity' | 'selfie' | 'business' | 'qualifications' | 'call';
 export type CheckResult = 'pass' | 'fail' | 'changes';
 export type ChangeItem = 'identity' | 'selfie' | 'business' | 'qualifications' | 'call_slots';
 type Holder = { name: string; mine: boolean } | null;
@@ -49,16 +49,18 @@ export type Action =
   | { action: 'release' | 'record_missed_call' | 'approve' }
   | { action: 'waive_fee'; note: string }
   | { action: 'record_check'; check: Check; result: CheckResult; note: string }
-  | { action: 'request_changes'; items: ChangeItem[]; message: string }
+  | { action: 'request_changes'; message: string }
   | { action: 'reject'; message: string; fraud: boolean };
 
 export const CHECK_DOCUMENTS: Record<Check, DocumentKind[]> = {
-  identity: ['id_front', 'id_back', 'passport', 'selfie'],
+  identity: ['id_front', 'id_back', 'passport'],
+  selfie: ['selfie'],
   business: ['ifu', 'rccm'],
   qualifications: ['qualification', 'other'],
   call: [],
 };
-export const CHANGE_ITEMS: ChangeItem[] = ['identity', 'selfie', 'business', 'qualifications', 'call_slots'];
+// What the provider is asked for when a check needs changes.
+export const changeItem = (check: Check): ChangeItem => (check === 'call' ? 'call_slots' : check);
 
 const call = <Input, Output>(name: string) => async (input: Input) =>
   (await httpsCallable<Input, Output>(functions, name)(input)).data;

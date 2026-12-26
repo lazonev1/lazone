@@ -49,7 +49,8 @@ async function run() {
     // The clock stops with 38 hours left, and resumes with 38 hours.
     const paused = await inReview('paused');
     await paused.act('claim');
-    const asked = await paused.act('request_changes', { items: ['call_slots'], message: 'New times, please.' }, at(10 * HOUR));
+    await paused.act('record_check', { check: 'call', result: 'changes' });
+    const asked = await paused.act('request_changes', { message: 'New times, please.' }, at(10 * HOUR));
     assert.deepEqual(asked.notification, { uid: paused.uid, kind: 'changes_requested', language: undefined });
     const slots = hours => ({ callSlots: hours.map(hour => at(5 * DAY + hour * HOUR).getTime()) });
     assert.equal((await paused.data()).callWindowHours, 38);
@@ -79,7 +80,8 @@ async function run() {
     // No reply to a change request: warned, then closed after 14 days without documents.
     const silent = await inReview('silent');
     await silent.act('claim');
-    await silent.act('request_changes', { items: ['identity'], message: 'Unreadable.' });
+    await silent.act('record_check', { check: 'identity', result: 'changes' });
+    await silent.act('request_changes', { message: 'Unreadable.' });
     assert.deepEqual(mine((await schedule(at(11 * DAY))).notifications, silent), ['expiry_warning']);
     assert.equal((await silent.data()).status, 'changes_requested');
     assert.deepEqual(mine((await schedule(at(14 * DAY))).notifications, silent), ['closed']);
@@ -117,7 +119,7 @@ async function run() {
     const good = await inReview('good');
     await assert.rejects(performAction(db, good.uid, { action: 'claim', applicationId: good.uid }, start), /own_application/);
     await good.act('claim');
-    for (const check of ['identity', 'call']) await good.act('record_check', { check, result: 'pass' });
+    for (const check of ['identity', 'selfie', 'call']) await good.act('record_check', { check, result: 'pass' });
     await good.act('approve');
     const badge = (await db.doc(`verifiedProviders/${good.uid}`).get()).data();
     assert.deepEqual({ checks: badge.checks, categories: badge.categories }, { checks: ['identity', 'call'], categories: ['health'] });
