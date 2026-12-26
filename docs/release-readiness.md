@@ -573,6 +573,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U03 · P1 · Prove keyboard, scrolling, and responsive layouts
 
+  **Booking form slice:** New and edit booking forms use native iOS keyboard insets and focused-field measurement instead of jumping to the end or assuming a fixed header height. Added checklist items receive focus; tapping earlier fields preserves other item values. Automated offset and form-wiring checks run in CI. On the iPhone 15 simulator, opened an actual bookable provider, added two checklist rows with the software keyboard open, entered text into the third and first rows, dismissed the keyboard and cancelled without submitting. Android, maximum-length checklist, registration, and full accessibility verification remain open. No storage changes, rules, or native rebuild needed.
+
 - [ ] **Problem:** Checklist focus scrolls to the end rather than reliably to the focused row; fixed keyboard offsets exist. Registration and bottom sheets lack a proven long-form keyboard/scroll contract. SelectList maps options without a scrolling container despite a maximum-height modal; long lists can become unreachable. Sticky profile sections and nested touch targets need device verification.
 
   **Sources:** [booking form][booking-form], [service form][services-form], [chat screen][chat-ui], [select control][select-ui], [bottom sheet][bottom-popup], [provider profile][provider-ui].

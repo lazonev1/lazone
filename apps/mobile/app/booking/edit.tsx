@@ -1,4 +1,4 @@
-import { View, StyleSheet, Alert, TouchableWithoutFeedback, Keyboard, Appearance, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Alert, Appearance, ActivityIndicator } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@lazone/ui';
 import { BookingRequestForm } from '@/components/booking/BookingRequestForm';
@@ -177,7 +177,6 @@ export default function EditBookingScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <Stack.Screen
           options={{
@@ -216,7 +215,6 @@ export default function EditBookingScreen() {
         />
         <Toast visible={toast.visible} message={toast.message} type={toast.type} onDismiss={hideToast} />
       </View>
-    </TouchableWithoutFeedback>
   );
 }
 

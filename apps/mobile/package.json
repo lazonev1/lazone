@@ -18,6 +18,7 @@
     "test:buttons": "node scripts/testSharedButtons.mjs",
     "test:localization": "node scripts/testLocalization.mjs",
     "test:booking-lifecycle": "node scripts/testBookingLifecycle.mjs",
+    "test:booking-field-visibility": "node scripts/testBookingFieldVisibility.mjs",
     "test:selectors": "node scripts/testSelectList.mjs",
     "test:profile-actions": "node scripts/testProviderActions.mjs",
     "test:search": "node scripts/testProviderSearch.mjs",

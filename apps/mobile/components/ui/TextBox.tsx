@@ -8,6 +8,7 @@ type Props = {
   style?: ViewStyle;
   containerStyle?: ViewStyle;
   inputStyle?: TextStyle;
+  inputRef?: React.Ref<TextInput>;
 } & React.ComponentProps<typeof TextInput>;
 
 export function TextBox({ 
@@ -16,6 +17,7 @@ export function TextBox({
   style, 
   containerStyle, 
   inputStyle,
+  inputRef,
   ...props 
 }: Props) {
   const colorScheme = Appearance.getColorScheme();
@@ -28,12 +30,14 @@ export function TextBox({
       <View style={[styles.inputContainer, containerStyle, error && styles.errorContainer]}>
         <TextInput
           {...props}
+          ref={inputRef}
+          accessibilityLabel={props.accessibilityLabel ?? label ?? props.placeholder}
           style={[styles.input, inputStyle]}
           placeholderTextColor={theme.text}
           selectionColor={theme.tint}
         />
       </View>
-      {error && <ThemedText style={styles.error}>{error}</ThemedText>}
+      {error && <ThemedText accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</ThemedText>}
     </View>
   );
 }
