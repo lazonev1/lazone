@@ -13,6 +13,7 @@ import { useProvider } from '@/hooks/useProvider';
 import { useReviews } from '@/hooks/useReviews';
 import { useAuth } from '@/contexts/auth';
 import { useTranslation } from 'react-i18next';
+import { getProviderCategoryLabel } from '@/utils/providerCategoryLabel';
 
 export default function ProviderPreviewScreen() {
   const { t } = useTranslation('provider');
@@ -209,7 +210,7 @@ export default function ProviderPreviewScreen() {
 
           <View style={{ flex: 1 }}>
             <ThemedText type="defaultSemiBold" style={styles.name}>{provider.name}</ThemedText>
-            <ThemedText>{provider.profession}</ThemedText>
+            <ThemedText>{getProviderCategoryLabel(provider)}</ThemedText>
             {reviews.stats.totalReviews > 0 && (
               <ThemedText style={styles.rating}>{t('profile.ratingSummary', {
                 rating: reviews.stats.averageRating, count: reviews.stats.totalReviews,
