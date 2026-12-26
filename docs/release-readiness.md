@@ -454,6 +454,13 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### A03 · P1 · Ship real account deletion, policies, and support
 
+  **Blocked implementation assessment:** `fix/account-lifecycle-plan` records
+  the current Auth/Firestore/Storage/payment data graph and a server-owned,
+  retryable cleanup plan. Active-booking handling, retention/anonymization of
+  shared and financial records, and reversible deactivation/reactivation are
+  not specified yet. Do not implement a client-only delete or call A03 done.
+  No data/deployment changes. See [decisions and acceptance](account-lifecycle-plan.md).
+
 - [ ] **Problem:** Deactivation/deletion and password controls show TODO alerts; Help/Terms routes are placeholders. Signup agreement text is not a complete policy/consent flow. There is no complete user-facing data lifecycle.
 
   **Sources:** [account information][account-info], [account menu][account-menu], [placeholder route][placeholder-ui], [login screen][login-ui].
