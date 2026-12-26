@@ -1,4 +1,5 @@
-import { View, StyleSheet, ScrollView, SafeAreaView, Appearance, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, SafeAreaView, Alert } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ThemedText } from '@/components/ThemedText';
 import { Button } from '@lazone/ui';
 import { SelectList } from '@/components/ui/SelectList';
@@ -33,7 +34,7 @@ function getInitialFormData(initialData: Partial<ProviderRegistration>) {
 export default function BusinessInfoStep({ initialData, onNext, isEditMode = false }: Props) {
   const [formData, setFormData] = useState(() => getInitialFormData(initialData));
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   const { t } = useTranslation('provider');

@@ -1,4 +1,5 @@
-import { TextInput, StyleSheet, View, Pressable, Appearance } from 'react-native';
+import { TextInput, StyleSheet, View, Pressable } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { ThemedText } from '@/components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,7 +29,7 @@ export default function SearchBar({
   const { t } = useTranslation('explore');
   filterButtonText = filterButtonText ?? t('search.filters');
   placeholder = placeholder ?? t('searchPlaceholder');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme);
 

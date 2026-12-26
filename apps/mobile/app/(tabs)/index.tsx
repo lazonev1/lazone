@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, View, Appearance, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { ScrollView, StyleSheet, View, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
@@ -14,7 +15,7 @@ import { useProvider } from '@/hooks/useProvider';
 import { useLocation } from '@/hooks/useLocation';
 
 export default function HomeScreen() {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const router = useRouter();
   const { t } = useTranslation('explore');

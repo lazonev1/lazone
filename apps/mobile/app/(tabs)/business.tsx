@@ -4,11 +4,11 @@ import {
   SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  Appearance,
   RefreshControl,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
@@ -62,7 +62,7 @@ export default function BusinessScreen() {
   const router = useRouter();
   const { t } = useTranslation(['provider', 'common', 'booking']);
   const { user, userProfile } = useAuth();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   const { toast, showToast, hideToast } = useToast();
@@ -570,7 +570,7 @@ const quickActionStyles = StyleSheet.create({
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
-function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: any, colorScheme: ReturnType<typeof useColorScheme>) {
   const cardBorder = colorScheme === 'dark' ? '#333' : '#e0e0e0';
 
   return StyleSheet.create({

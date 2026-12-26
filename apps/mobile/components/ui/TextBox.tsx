@@ -1,4 +1,5 @@
-import { View, TextInput, StyleSheet, Appearance, ViewStyle, TextStyle } from 'react-native';
+import { View, TextInput, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 
@@ -18,7 +19,7 @@ export function TextBox({
   inputStyle,
   ...props 
 }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -40,7 +41,7 @@ export function TextBox({
 
 const createStyles = (
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) => StyleSheet.create({
   container: {
     width: '100%',

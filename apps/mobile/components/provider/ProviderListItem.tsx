@@ -1,4 +1,5 @@
-import { View, StyleSheet, Image, Pressable, Appearance, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Image, Pressable, TouchableOpacity } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
@@ -20,7 +21,7 @@ type Props = {
 export default function ProviderListItem({ id, name, description, avatar, rating, metadata, onPress }: Props) {
   const { isBookmarked, isBookmarkPending, toggleBookmark, isLoading, hasLoadError, refreshBookmarkIds } = useBookmarks();
   const { user } = useAuth();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -70,7 +71,7 @@ export default function ProviderListItem({ id, name, description, avatar, rating
 
 const createStyles = (
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) => StyleSheet.create({
   card: {
     flexDirection: 'row',

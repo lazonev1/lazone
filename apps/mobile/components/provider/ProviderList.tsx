@@ -1,5 +1,6 @@
 import React from 'react';
-import { FlatList, View, StyleSheet, ActivityIndicator, Appearance, ListRenderItem } from 'react-native';
+import { FlatList, View, StyleSheet, ActivityIndicator, ListRenderItem } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
 import ProviderListItem from '@/components/provider/ProviderListItem';
@@ -38,7 +39,7 @@ export function ProviderList({
 }: ProviderListProps) {
   const router = useRouter();
   const { t, i18n } = useTranslation('explore');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const renderProviderItem: ListRenderItem<ProviderViewModel> = ({ item }) => (

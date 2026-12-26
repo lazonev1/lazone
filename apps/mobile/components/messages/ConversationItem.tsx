@@ -1,4 +1,5 @@
-import { Appearance, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import { ThemedText } from "../ThemedText";
 import { Colors } from "@/constants/Colors";
 import { Image } from "expo-image";
@@ -28,7 +29,7 @@ export function ConversationItem({
     onPress
 }: ConversationItemProps) {
     const { t } = useTranslation('messages');
-    const colorScheme = Appearance.getColorScheme()
+    const colorScheme = useColorScheme()
     const theme = colorScheme === 'dark' ? Colors.dark : Colors.light
     const styles = createStyle(theme, colorScheme)
 

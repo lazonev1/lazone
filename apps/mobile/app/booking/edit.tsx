@@ -1,4 +1,5 @@
-import { View, StyleSheet, Alert, TouchableWithoutFeedback, Keyboard, Appearance, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Alert, TouchableWithoutFeedback, Keyboard, ActivityIndicator } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@lazone/ui';
 import { BookingRequestForm } from '@/components/booking/BookingRequestForm';
@@ -38,7 +39,7 @@ export default function EditBookingScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { t } = useTranslation(['booking', 'common']);
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const bookingId = getSingleRouteId(params.bookingId);
   const {

@@ -1,4 +1,5 @@
-import { View, StyleSheet, TouchableOpacity, Appearance, Alert } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import * as DocumentPicker from 'expo-document-picker';
 import { ThemedText } from '@/components/ThemedText';
 import { TextBox } from '@/components/ui/TextBox';
@@ -14,7 +15,7 @@ type Props = {
 };
 
 export function CertificationUploader({ certificates, onChange }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   const { t } = useTranslation(['provider', 'common']);
@@ -210,7 +211,7 @@ export function CertificationUploader({ certificates, onChange }: Props) {
 
 const createStyles = (
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) => StyleSheet.create({
   container: {
     gap: 16,

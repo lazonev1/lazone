@@ -1,4 +1,5 @@
-import { View, StyleSheet, ScrollView, Appearance, Alert, ActivityIndicator, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, ActivityIndicator, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -59,7 +60,7 @@ export default function BookingDetailsScreen() {
   const [actionInFlight, setActionInFlight] = useState<BookingAction | null>(null);
   const [changeRequest, setChangeRequest] = useState('');
   const [showChangeRequest, setShowChangeRequest] = useState(false);
-  const colorScheme = Appearance.getColorScheme() || 'light';
+  const colorScheme = useColorScheme() || 'light';
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { user } = useAuth();
   const isProvider = booking?.providerId === user?.uid;

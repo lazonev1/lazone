@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Switch } from 'react-native';
 import { useNavigation } from 'expo-router';
-import { Appearance } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { ThemedText } from '@/components/ThemedText';
 import { useAuth } from '@/contexts/auth';
@@ -17,7 +17,7 @@ export default function NotificationsScreen() {
   const navigation = useNavigation();
   const { t } = useTranslation('account');
   const { user } = useAuth();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -231,7 +231,7 @@ function NotificationRow({
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
-function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: any, colorScheme: ReturnType<typeof useColorScheme>) {
   const cardBg = colorScheme === 'dark' ? '#1c1c1e' : theme.background;
 
   return StyleSheet.create({

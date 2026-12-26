@@ -1,4 +1,5 @@
-import { SafeAreaView, ScrollView, Appearance } from 'react-native';
+import { SafeAreaView, ScrollView } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import ReviewsComponent from '@/components/reviews/ReviewsComponent';
@@ -15,7 +16,7 @@ export default function ProviderReviewsScreen() {
   const { t } = useTranslation('provider');
   const { id } = useLocalSearchParams();
   const providerId = typeof id === 'string' && id.trim() && !id.includes('/') ? id : undefined;
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { user } = useAuth();
   const currentUserId = user?.uid;

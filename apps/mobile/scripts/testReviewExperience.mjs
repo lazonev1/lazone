@@ -11,7 +11,7 @@ const load = (path, mocks = {}) => {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   });
   const exports = {};
-  runInNewContext(`(function(require, exports) { ${outputText}\n})`)(name => mocks[name] ?? require(name), exports);
+  runInNewContext(`(function(require, exports) { ${outputText}\n})`)(name => name === '@/hooks/useColorScheme' ? { useColorScheme: () => 'light' } : mocks[name] ?? require(name), exports);
   return exports;
 };
 const sorting = load('utils/reviewPresentation.ts');
@@ -48,7 +48,7 @@ const { default: Reviews } = load('components/reviews/ReviewsComponent.tsx', {
   react,
   'react-native': {
     ...Object.fromEntries(['View', 'ScrollView', 'TouchableOpacity', 'ActivityIndicator', 'TextInput', 'Image'].map(key => [key, key])),
-    StyleSheet: { create: styles => styles }, Appearance: { getColorScheme: () => 'light' },
+    StyleSheet: { create: styles => styles },
     Alert: { alert: () => alerts++ },
   },
   '@/components/ThemedText': { ThemedText: 'ThemedText' },
@@ -165,7 +165,7 @@ const { default: BookingReview } = load('app/booking/review.tsx', {
   },
   'react-native': {
     ...Object.fromEntries(['View', 'ScrollView', 'TouchableOpacity', 'ActivityIndicator'].map(key => [key, key])),
-    StyleSheet: { create: styles => styles }, Appearance: { getColorScheme: () => 'light' },
+    StyleSheet: { create: styles => styles },
   },
   'expo-router': {
     Stack: { Screen: 'Screen' },

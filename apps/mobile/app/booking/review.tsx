@@ -1,4 +1,5 @@
-import { ActivityIndicator, Appearance, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,7 +19,7 @@ export default function BookingReviewScreen() {
   const { t } = useTranslation('booking');
   const { user } = useAuth();
   const { booking, isLoading: bookingLoading } = useBookingDetail(bookingId);
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');

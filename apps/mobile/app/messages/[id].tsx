@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, Image, FlatList, TextInput, TouchableOpacity, Appearance, Alert, ActivityIndicator, useWindowDimensions, AppState, AppStateStatus, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, Image, FlatList, TextInput, TouchableOpacity, Alert, ActivityIndicator, useWindowDimensions, AppState, AppStateStatus, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, useIsFocused, useLocalSearchParams } from 'expo-router';
 import {
@@ -24,7 +25,7 @@ import { useTranslation } from 'react-i18next';
 export default function ConversationScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const conversationId = Array.isArray(params.id) ? params.id[0] : params.id;
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const scrollRef = useRef<FlatList<DisplayItem> | null>(null);
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);

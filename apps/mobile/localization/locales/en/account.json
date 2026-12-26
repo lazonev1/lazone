@@ -152,7 +152,8 @@
       "light": "Light",
       "lightDescription": "Light background with dark text",
       "dark": "Dark",
-      "darkDescription": "Dark background with light text"
+      "darkDescription": "Dark background with light text",
+      "saveError": "Couldn't save your appearance preference. Please try again."
     }
   },
   "loginMethods": {

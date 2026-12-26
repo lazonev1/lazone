@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TextInputProps, Appearance } from 'react-native';
+import { View, Text, StyleSheet, TextInputProps } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import React from 'react';
 import { TextInput } from '@lazone/ui';
 import { Colors } from '@/constants/Colors';
@@ -11,7 +12,7 @@ type Props = TextInputProps & {
 };
 
 export default function EditableField({ label, value, onChangeText, ...props }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   return (
@@ -28,7 +29,7 @@ export default function EditableField({ label, value, onChangeText, ...props }: 
   );
 }
 
-function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof useColorScheme>) {
   return StyleSheet.create({
     field: {
       marginBottom: 16,

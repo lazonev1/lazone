@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Ionicons } from '@expo/vector-icons';
-import { Appearance } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { useTranslation } from 'react-i18next';
 
@@ -16,7 +16,7 @@ export default function PlaceholderScreen() {
   const params = useLocalSearchParams<{ title?: string }>();
   const navigation = useNavigation();
   const { t } = useTranslation('account');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const title = params.title ?? t('placeholder.comingSoon');

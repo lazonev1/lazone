@@ -1,4 +1,5 @@
-import { View, TouchableOpacity, StyleSheet, Appearance } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 
@@ -14,7 +15,7 @@ type Props = {
 };
 
 export function SegmentedToggle({ options, value, onChange }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -45,7 +46,7 @@ export function SegmentedToggle({ options, value, onChange }: Props) {
 }
 function createStyles(
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) {
   return StyleSheet.create({
     container: {

@@ -1,4 +1,5 @@
-import { View, StyleSheet, TouchableOpacity, Image, Appearance } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { ThemedText } from '@/components/ThemedText';
@@ -25,7 +26,7 @@ export function PortfolioImagePicker({
 }: Props) {
   const { t } = useTranslation('common');
   captionPlaceholder = captionPlaceholder ?? t('media.captionPlaceholder');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -109,7 +110,7 @@ export function PortfolioImagePicker({
 
 const createStyles = (
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) => StyleSheet.create({
   container: {
     marginVertical: 8,

@@ -54,10 +54,11 @@ const all = tree => !tree || typeof tree !== 'object' ? []
 const find = (tree, type) => all(tree).find(element => element.type === type);
 const native = {
   View: 'View', ScrollView: 'ScrollView', TouchableOpacity: 'TouchableOpacity', Pressable: 'Pressable', ActivityIndicator: 'ActivityIndicator',
-  StyleSheet: { create: value => value }, Appearance: { getColorScheme: () => 'light' }, Alert: { alert() {} },
+  StyleSheet: { create: value => value }, Alert: { alert() {} },
 };
 const shared = {
   'react-native': native,
+  '@/hooks/useColorScheme': { useColorScheme: () => 'light' },
   '@/constants/Colors': { Colors: { light: {}, dark: {} } },
   '@/components/ThemedText': { ThemedText: 'ThemedText' },
   '@lazone/ui': { Button: 'Button' },

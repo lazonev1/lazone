@@ -1,4 +1,5 @@
-import { View, StyleSheet, Alert, Pressable, ScrollView, Appearance } from 'react-native';
+import { View, StyleSheet, Alert, Pressable, ScrollView } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/auth';
 import { Button } from '@lazone/ui';
@@ -17,7 +18,7 @@ export default function AccountInfoScreen() {
 	const [editPopupVisible, setEditPopupVisible] = useState(false);
 	const navigation = useNavigation();
 
-	const colorScheme = Appearance.getColorScheme();
+	const colorScheme = useColorScheme();
 	const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 	const styles = createStyles(theme, colorScheme);
 
@@ -136,7 +137,7 @@ const infoRowStyles = StyleSheet.create({
 	},
 });
 
-function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof useColorScheme>) {
 	return StyleSheet.create({
 		container: {
 			padding: 24,

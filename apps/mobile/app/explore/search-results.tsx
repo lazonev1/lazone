@@ -1,4 +1,5 @@
-import { View, StyleSheet, Appearance, TextInput, Pressable, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TextInput, Pressable, ActivityIndicator } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect, useMemo } from 'react';
@@ -15,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function SearchResultsScreen() {
   const { t } = useTranslation(['explore', 'common']);
-  const theme = Appearance.getColorScheme() === 'dark' ? Colors.dark : Colors.light;
+  const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const params = useLocalSearchParams();
   const navigation = useNavigation();
   useEffect(() => { navigation.setOptions({ title: t('search.title') }); }, [navigation, t]);

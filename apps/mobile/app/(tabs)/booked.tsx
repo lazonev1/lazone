@@ -1,4 +1,5 @@
-import { SafeAreaView, ScrollView, StyleSheet, RefreshControl, ActivityIndicator, View, Appearance, TouchableOpacity } from 'react-native';
+import { SafeAreaView, ScrollView, StyleSheet, RefreshControl, ActivityIndicator, View, TouchableOpacity } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useRouter } from 'expo-router';
 import { useState, useMemo } from 'react';
 import { ThemedText } from '@/components/ThemedText';
@@ -19,7 +20,7 @@ export default function BookedScreen() {
   const { t } = useTranslation(['booking', 'common']);
   const { user } = useAuth();
   const { bookings, isLoading, isRefreshing, error, refreshBookings } = useBookings(user?.uid);
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [activeFilter, setActiveFilter] = useState<BookingFilter>('active');
 

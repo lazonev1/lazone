@@ -1,4 +1,5 @@
-import { View, StyleSheet, Appearance, Alert, Linking } from 'react-native';
+import { View, StyleSheet, Alert, Linking } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useState } from 'react';
 import * as Location from 'expo-location';
 import { Button } from '@lazone/ui';
@@ -28,7 +29,7 @@ export function LocationPicker({ value = { country: '', city: '' }, onChange, co
   const { t } = useTranslation('common');
   const [loading, setLoading] = useState(false);
   const [locationError, setLocationError] = useState<string>('');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -155,7 +156,7 @@ export function LocationPicker({ value = { country: '', city: '' }, onChange, co
 
 const createStyles = (
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) => StyleSheet.create({
   container: {
     gap: 16,

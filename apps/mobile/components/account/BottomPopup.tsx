@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
-import { Appearance } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { ThemedView } from '../ThemedView';
 
@@ -25,7 +25,7 @@ type Props = {
 export function BottomPopup({ visible, onClose, title, children }: Props) {
     const slideAnim = useRef(new Animated.Value(0)).current;
     const { height } = Dimensions.get('window');
-    const colorScheme = Appearance.getColorScheme()
+    const colorScheme = useColorScheme()
     const theme = colorScheme === 'dark' ? Colors.dark : Colors.light
     const styles = createStyles(theme, colorScheme)
 
@@ -90,7 +90,7 @@ export function BottomPopup({ visible, onClose, title, children }: Props) {
     );
 }
 
-const createStyles = (theme: any, colorScheme: ReturnType<typeof Appearance.getColorScheme>) => StyleSheet.create({
+const createStyles = (theme: any, colorScheme: ReturnType<typeof useColorScheme>) => StyleSheet.create({
     container: {
         flex: 1,
         justifyContent: 'flex-end',

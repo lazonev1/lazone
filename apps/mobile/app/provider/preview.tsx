@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Image, View, Text, TouchableOpacity, Animated, Appearance, SafeAreaView, Pressable, ImageSourcePropType, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { ScrollView, StyleSheet, Image, View, Text, TouchableOpacity, Animated, SafeAreaView, Pressable, ImageSourcePropType, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useRef, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
@@ -16,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function ProviderPreviewScreen() {
   const { t } = useTranslation('provider');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
   const { user } = useAuth();
@@ -303,7 +304,7 @@ export default function ProviderPreviewScreen() {
 
 function createStyles(
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) {
   return StyleSheet.create({
     centeredState: {

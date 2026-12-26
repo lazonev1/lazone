@@ -13,7 +13,7 @@ import * as Clipboard from 'expo-clipboard';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Ionicons } from '@expo/vector-icons';
-import { Appearance } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import {
   ReferralViewModel,
@@ -55,7 +55,7 @@ export default function ReferralComponent({
   onRefresh,
   referralCode,
 }: ReferralComponentProps) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { t, i18n } = useTranslation(['account', 'common']);
   const dateLocale = i18n.language === 'fr' ? 'fr-FR' : 'en-US';

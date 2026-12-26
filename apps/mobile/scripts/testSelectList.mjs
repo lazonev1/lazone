@@ -27,6 +27,7 @@ const native = {
 };
 runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
   if (name === 'react-native') return native;
+  if (name === '@/hooks/useColorScheme') return { useColorScheme: () => 'light' };
   if (name === 'react') return { useState: () => [state, value => { state = value; }], useRef: () => ({ current: null }) };
   if (name === '@/components/ThemedText') return { ThemedText: 'ThemedText' };
   if (name === '@/components/ThemedView') return { ThemedView: 'ThemedView' };

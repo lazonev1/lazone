@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, Image, Appearance, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ThemedText } from '@/components/ThemedText';
 
 type Props = {
@@ -16,7 +17,7 @@ type Props = {
 
 export default function MessageBubble({ message, time, isOutgoing, senderAvatar, attachment, deliveryStatus, statusLabel, retryLabel, onRetry }: Props) {
   // Do nothing with attachment for now.
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   return (
     <View style={[
       styles.container,

@@ -541,7 +541,9 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U01 · P1 · Establish a coherent, accessible design system
 
-- [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. Appearance preference is saved but not applied; app configuration forces light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
+- [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. The appearance preference was saved but not applied; app configuration forced light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
+
+  **Appearance slice:** The existing local preference is applied before navigation mounts and shared through one reactive color-scheme hook, so mounted screens and navigation respond immediately. System mode clears the native override; explicit light/dark choices persist. iPhone simulator verified persisted dark Home, Account, Preferences and navigation, immediate switching back to light, and restoration of System Default. Automated preference, account, review, provider recovery, business, selector, localization, and TypeScript checks pass. Existing palette and rating colors remain unchanged. Changing Expo's native configuration to automatic requires fresh iOS and Android builds; system OS-change, release-build startup, Android, and full screen-by-screen contrast verification remain release gates. No backend or cloud storage change.
 
   **Sources:** [shared button][shared-button], [shared input][shared-input], [color tokens][colors], [theme hook][theme-hook], [preferences][preferences-ui], [booking status][booking-status].
 

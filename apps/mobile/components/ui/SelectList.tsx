@@ -1,4 +1,5 @@
-import { View, StyleSheet, TouchableOpacity, Modal, FlatList, useColorScheme, useWindowDimensions, AccessibilityInfo, findNodeHandle } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Modal, FlatList, useWindowDimensions, AccessibilityInfo, findNodeHandle } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
