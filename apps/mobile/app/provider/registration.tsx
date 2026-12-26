@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@lazone/ui';
 import { LoginPrompt } from '@/components/auth/LoginPrompt';
+import { validateBusinessInfo } from '@/utils/validation';
 
 /**
  * Helper function to transform ProviderViewModel to ProviderRegistration format
@@ -44,7 +45,7 @@ export default function ProviderRegistrationScreen() {
 }
 
 function ProviderRegistrationForm() {
-  const { editMode, providerId } = useLocalSearchParams();
+  const { editMode, providerId, section } = useLocalSearchParams();
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const router = useRouter();
@@ -56,6 +57,7 @@ function ProviderRegistrationForm() {
     ? requestedProviderId || userProfile?._id
     : undefined;
   const isOwner = !isEditMode || resolvedProviderId === user?.uid;
+  const shortcut = isEditMode && (section === 'portfolio' || section === 'services') ? section : undefined;
 
   // Use the provider hook to fetch existing provider data and save functionality
   const { provider, isLoading, refetch, saveProviderProfile } = useProvider(isOwner ? resolvedProviderId : undefined);
@@ -64,6 +66,7 @@ function ProviderRegistrationForm() {
   const [formData, setFormData] = useState<Partial<ProviderRegistration>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [directEntry, setDirectEntry] = useState(false);
   const saveInFlightRef = useRef(false);
   const activeRef = useRef(true);
   useEffect(() => {
@@ -73,11 +76,16 @@ function ProviderRegistrationForm() {
 
   // Populate form data when provider data is loaded
   useEffect(() => {
-    if (isEditMode && provider) {
-      setFormData(transformProviderViewModelToRegistration(provider));
+    if (isEditMode && provider && !hydrated) {
+      const data = transformProviderViewModelToRegistration(provider);
+      setFormData(data);
+      if (shortcut && validateBusinessInfo(data).isValid) {
+        setStep('service-details');
+        setDirectEntry(true);
+      }
       setHydrated(true);
     }
-  }, [provider, isEditMode]);
+  }, [provider, isEditMode, hydrated, shortcut]);
 
   const handleNext = (data: Partial<ProviderRegistration>) => {
     setFormData(prev => ({ ...prev, ...data }));
@@ -145,12 +153,12 @@ function ProviderRegistrationForm() {
   };
 
   const handleBackPress = useCallback(() => {
-    if (step === 'service-details') {
+    if (step === 'service-details' && !directEntry) {
       setStep('business-info');
       return true; // Prevents default back behavior
     }
     return false; // Allows default back to account screen
-  }, [step]);
+  }, [step, directEntry]);
 
   if (!user) return <LoginPrompt title={t('common:auth.signInRequiredTitle')} message={t('common:auth.signInRequiredMessage')} />;
 
@@ -232,6 +240,7 @@ function ProviderRegistrationForm() {
             onDraftChange={handleDraftChange}
             onBack={() => setStep('business-info')}
             isEditMode={isEditMode}
+            initialSection={directEntry ? shortcut : undefined}
           />
         )}
       </View>
