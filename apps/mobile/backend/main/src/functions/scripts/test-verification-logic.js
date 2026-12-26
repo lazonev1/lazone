@@ -1,9 +1,11 @@
 // Verification rules without Firebase: business days, document lists, call
 // times and completeness.
 const assert = require('node:assert/strict');
+// These tests choose their own window, whatever the functions' .env says.
+process.env.VERIFICATION_REVIEW_HOURS = '48';
 const { addBusinessDays } = require('../verification/businessDays');
 const {
-  DOCUMENT_LIMITS, InvalidInput, missingRequirements, parseCallSlots, parseDocumentList,
+  DOCUMENT_LIMITS, InvalidInput, applicableChecks, callWindowMs, missingRequirements, parseCallSlots, parseDocumentList,
 } = require('../verification/requirements');
 
 const HOUR = 60 * 60 * 1000;
@@ -43,14 +45,15 @@ const maxQualifications = Array.from({ length: DOCUMENT_LIMITS.qualification }, 
 assert.equal(parseDocumentList(maxQualifications).length, DOCUMENT_LIMITS.qualification);
 assert.equal(reason(() => parseDocumentList([...maxQualifications, { id: id(99), kind: 'qualification' }])), 'too_many_documents');
 
-// Call times: 2-3 distinct times, at least an hour ahead, within 30 days.
+// Call times: 2-3 distinct times, at least an hour ahead, within the review window.
 const now = new Date('2027-01-04T08:00:00Z');
 const at = ms => now.getTime() + ms;
-assert.deepEqual(parseCallSlots([at(3 * DAY), at(2 * DAY)], now).map(slot => slot.getTime()), [at(2 * DAY), at(3 * DAY)], 'sorted');
+assert.deepEqual(parseCallSlots([at(2 * DAY), at(DAY)], now).map(slot => slot.getTime()), [at(DAY), at(2 * DAY)], 'sorted');
 assert.deepEqual(parseCallSlots([], now), []);
-assert.equal(reason(() => parseCallSlots([at(DAY), at(2 * DAY), at(3 * DAY), at(4 * DAY)], now)), 'call_slots_invalid', 'four slots');
+assert.equal(reason(() => parseCallSlots([at(DAY), at(DAY + HOUR), at(DAY + 2 * HOUR), at(DAY + 3 * HOUR)], now)), 'call_slots_invalid', 'four slots');
 assert.equal(reason(() => parseCallSlots([at(30 * 60 * 1000)], now)), 'call_slots_invalid', 'less than an hour ahead');
-assert.equal(reason(() => parseCallSlots([at(31 * DAY)], now)), 'call_slots_invalid', 'too far ahead');
+assert.equal(reason(() => parseCallSlots([at(2 * DAY + 1)], now)), 'call_slots_invalid', 'after the review window');
+assert.equal(parseCallSlots([at(6 * DAY)], now, 7 * DAY).length, 1, 'a longer window allows later times');
 assert.equal(reason(() => parseCallSlots([at(DAY), at(DAY)], now)), 'call_slots_invalid', 'duplicates');
 assert.equal(reason(() => parseCallSlots(['tomorrow'], now)), 'call_slots_invalid', 'not a number');
 assert.equal(reason(() => parseCallSlots('x', now)), 'call_slots_invalid');
@@ -69,6 +72,10 @@ assert.deepEqual(missingRequirements({ ...complete, documents: [doc('passport')]
 assert.deepEqual(missingRequirements({ ...complete, callSlots: [new Date(at(DAY))] }, now), ['call_slots']);
 assert.deepEqual(missingRequirements({ ...complete, consentAt: null }, now), ['consent']);
 assert.deepEqual(missingRequirements({}, now), ['identity', 'selfie', 'call_slots', 'consent']);
+assert.deepEqual(missingRequirements({ ...complete, callSlots: [new Date(at(DAY)), new Date(at(9 * DAY))] }, now), ['call_slots'], 'saved under a longer window');
+// Answering a change request: the review time left, but a day at least.
+const left = hours => callWindowMs({ status: 'changes_requested', reviewRemainingMs: hours * HOUR });
+assert.deepEqual([callWindowMs(null), left(38), left(5), left(-3)], [48 * HOUR, 38 * HOUR, DAY, DAY]);
 // Business registration and qualifications are optional.
 assert.deepEqual(missingRequirements({ ...complete, documents: [...complete.documents, doc('ifu'), doc('qualification')] }, now), []);
 // Call times that have passed since saving no longer count; Firestore Timestamps are read too.
@@ -77,4 +84,30 @@ assert.deepEqual(missingRequirements(complete, later), ['call_slots'], 'a slot p
 const timestamp = date => ({ toDate: () => date });
 assert.deepEqual(missingRequirements({ ...complete, callSlots: complete.callSlots.map(timestamp) }, now), []);
 
-console.log('Verification logic passed: Benin business days, document lists and limits, call times, completeness with optional IFU/RCCM and qualifications.');
+// Checks: identity and the call always; the others only with documents.
+assert.deepEqual(applicableChecks(complete), ['identity', 'selfie', 'call']);
+assert.deepEqual(applicableChecks({ documents: [doc('passport'), doc('rccm')] }), ['identity', 'selfie', 'business', 'call']);
+assert.deepEqual(applicableChecks({ documents: [doc('qualification')] }), ['identity', 'selfie', 'qualifications', 'call']);
+
+// The review window is one setting; the alert follows it.
+const { reviewAlertMs, reviewWindowMs } = require('../verification/config');
+assert.deepEqual([reviewWindowMs(), reviewAlertMs()], [48 * HOUR, 12 * HOUR]);
+process.env.VERIFICATION_REVIEW_HOURS = '336';
+assert.deepEqual([reviewWindowMs(), reviewAlertMs(), callWindowMs(null)], [14 * DAY, 84 * HOUR, 14 * DAY], 'all follow the setting');
+delete process.env.VERIFICATION_REVIEW_HOURS;
+assert.throws(reviewWindowMs, /VERIFICATION_REVIEW_HOURS/, 'no hidden default');
+process.env.VERIFICATION_REVIEW_HOURS = '48';
+
+// Change requests: what was asked for must change; call times only if needed.
+const asked = (items, documentIds, extra = {}) => ({
+  ...complete, status: 'changes_requested', changeRequests: [{ items, documentIds }], ...extra,
+});
+const idCard = ['id_back-0001', 'id_front-0001'];
+assert.deepEqual(missingRequirements(asked(['identity'], { identity: idCard }), now), ['identity'], 'nothing replaced');
+assert.deepEqual(missingRequirements(asked(['identity'], { identity: ['id_back-0001', 'old-front-1'] }), now), [], 'one side replaced');
+assert.deepEqual(missingRequirements(asked(['qualifications'], { qualifications: [] }), now), ['qualifications'], 'nothing added');
+assert.deepEqual(missingRequirements(asked(['business'], { business: ['ifu-0001'] }), now), [], 'withdrawn');
+assert.deepEqual(missingRequirements(asked(['call_slots'], {}, { callSlots: [] }), now), ['call_slots']);
+assert.deepEqual(missingRequirements(asked(['selfie'], { selfie: ['old-selfie'] }, { callSlots: [], callTimesNeeded: false }), now), [], 'call already passed');
+
+console.log('Verification logic passed: Benin business days, document lists and limits, call times, completeness with optional IFU/RCCM and qualifications, applicable checks, change requests.');

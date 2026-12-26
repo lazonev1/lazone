@@ -100,7 +100,7 @@
     },
     "call": {
       "title": "Call times",
-      "hint": "Choose two or three times in the next 30 days, in Benin time (UTC+1), when we can call you at the number on your LaZone profile.",
+      "hint": "Choose two or three times in the next {{duration}}, in Benin time (UTC+1), when we can call you at the number on your LaZone profile.",
       "slot": "Time {{number}}"
     },
     "consent": {
@@ -113,7 +113,9 @@
         "identity": "An ID card (both sides) or a passport",
         "selfie": "The photo of you holding the document",
         "call_slots": "At least two call times, an hour or more from now",
-        "consent": "Your agreement"
+        "consent": "Your agreement",
+        "business": "The IFU certificate or RCCM extract, replaced or removed",
+        "qualifications": "Qualification documents, added, replaced or removed"
       },
       "hint": "Once submitted, you can't change your application unless the reviewer asks you to.",
       "button": "Submit my application"
@@ -123,22 +125,25 @@
       "amount": "Verification fee: {{amount}} FCFA",
       "soon": "Your application is saved and waits for its fee to be settled.",
       "closesOn": "If the fee isn't paid by {{date}}, the application closes and its documents are deleted.",
-      "edit": "Edit my application"
+      "edit": "Edit my application",
+      "reviewWithin": "Once the fee is settled, you get a decision within {{duration}} at the latest, not counting time we wait for your reply."
     },
     "status": {
       "in_review": "Your application is under review",
-      "reviewBy": "A LaZone reviewer will check it by {{date}}, and call you at one of the times you chose.",
+      "reviewBy": "You'll have a decision by {{date}} at the latest. A LaZone reviewer will call you at one of the times you chose.",
       "changes_requested": "The reviewer needs something from you",
       "approved": "You're verified by LaZone",
       "rejected": "Your application wasn't approved",
       "closed": "Your application is closed",
       "revoked": "Your verification was withdrawn",
       "draft": "Your application",
-      "awaiting_fee": "Fee due"
+      "awaiting_fee": "Fee due",
+      "approvedOn": "Approved on {{date}}."
     },
     "closed": {
       "unpaid": "Your last application closed because the fee wasn't paid in time. Its documents were deleted.",
-      "other": "Your last application is closed."
+      "other": "Your last application is closed.",
+      "noReply": "Your last application closed because we didn't get what the reviewer asked for in time. Its documents were deleted."
     },
     "errors": {
       "not_provider": "Verification is for providers. Set up your business in the LaZone app first.",
@@ -146,13 +151,24 @@
       "document_not_uploaded": "A file didn't finish uploading. Upload it again.",
       "document_invalid": "This file can't be used. Send a photo (JPEG, PNG, WebP) or a PDF of 10 MB at most.",
       "too_many_documents": "There are already enough files of this kind. Remove one first.",
-      "call_slots_invalid": "Choose different times, at least an hour from now and within 30 days.",
+      "call_slots_invalid": "Choose different times, at least an hour from now and within the period shown.",
       "incomplete": "Something is still missing. Check the list above.",
       "changed_concurrently": "Your application changed in the meantime. Try again.",
       "file_type": "Send a photo (JPEG, PNG, WebP) or a PDF.",
       "file_size": "This file is too large: 10 MB at most.",
       "network": "No connection. Check your network and try again.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "already_verified": "You're already verified by LaZone.",
+      "reapply_too_soon": "You can apply again 30 days after a refusal.",
+      "reapply_blocked": "You can't apply again. Contact LaZone with any question."
+    },
+    "rejected": {
+      "reapply": "You can apply again from {{date}}, with a new fee."
+    },
+    "changes": {
+      "closesOn": "Reply by {{date}}. After that, the application closes without a refund and its documents are deleted.",
+      "hint": "The review resumes as soon as you send your application back.",
+      "button": "Send my application back"
     }
   },
   "payment": {
@@ -222,5 +238,189 @@
     "refunds": "Payment and refunds",
     "reapplying": "Applying again",
     "revocation": "Losing the badge"
+  },
+  "review": {
+    "title": "Verification applications",
+    "refresh": "Refresh",
+    "back": "All applications",
+    "empty": "No applications.",
+    "none": "Not provided",
+    "noName": "No name",
+    "system": "automatic",
+    "own": "Your own application",
+    "mine": "Yours",
+    "unclaimed": "Unclaimed",
+    "heldBy": "Held by {{name}}",
+    "claim": "Claim",
+    "release": "Release",
+    "takeOver": "Take over",
+    "takeOverConfirm": "{{name}} is working on this application. Take it over?",
+    "timeLeft": "{{span}} left",
+    "late": "{{span}} late",
+    "closesOn": "Closes {{date}}",
+    "lateCount": "Late now: {{late}}. Deadlines missed in 30 days: {{missed}}.",
+    "sections": {
+      "inReview": "To review",
+      "changesRequested": "Waiting on the provider",
+      "awaitingFee": "Fee due"
+    },
+    "phoneUnconfirmed": "not confirmed by SMS",
+    "feeWaived": "Waived",
+    "feePaid": "{{amount}} FCFA, paid",
+    "feeDue": "{{amount}} FCFA, due",
+    "noFee": "No fee",
+    "requested": "Changes requested {{date}}:",
+    "openDocument": "Open",
+    "hideDocument": "Hide",
+    "note": "Internal notes (never shown to the provider), saved automatically",
+    "message": "Message to the provider",
+    "decisionTitle": "Decision",
+    "historyTitle": "History",
+    "facts": {
+      "business": "Business",
+      "category": "Category",
+      "profession": "Profession",
+      "services": "Services",
+      "dob": "Date of birth",
+      "phone": "Phone",
+      "callSlots": "Call times (Benin time)",
+      "fee": "Fee"
+    },
+    "waive": {
+      "title": "Waive the fee",
+      "hint": "The application goes to review without payment. The reason is kept in the history.",
+      "reason": "Reason (internal)",
+      "button": "Waive the fee"
+    },
+    "call": {
+      "missed": "No answer",
+      "unanswered": "{{count}} unanswered call.",
+      "askNewTime": "{{count}} unanswered calls: mark the call “Needs changes” to ask for new times."
+    },
+    "approve": {
+      "title": "Approve",
+      "hint": "Every check passed.",
+      "open": "Checks still to pass: {{checks}}.",
+      "confirm": "Approve this application? The provider becomes verified.",
+      "button": "Approve the application"
+    },
+    "changes": {
+      "title": "Request changes",
+      "hint": "The clock stops until the provider replies. They have 14 days.",
+      "left": "Requests left: {{count}}. After that, a problem means a rejection.",
+      "button": "Send the request",
+      "asks": "The provider will be asked for:"
+    },
+    "reject": {
+      "title": "Reject",
+      "hint": "The provider sees this message. They can apply again after 30 days, with a new fee.",
+      "fraud": "Fraud (forged document, someone else's ID): blocks any new application",
+      "confirm": "Reject this application? This is final.",
+      "button": "Reject the application",
+      "failed": "Failed checks: {{checks}}."
+    },
+    "statuses": {
+      "in_review": "In review",
+      "changes_requested": "Waiting on the provider",
+      "awaiting_fee": "Fee due",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "closed": "Closed",
+      "revoked": "Revoked",
+      "draft": "Draft"
+    },
+    "results": {
+      "pass": "Pass",
+      "changes": "Needs changes",
+      "fail": "Fail"
+    },
+    "items": {
+      "identity": "Identity document",
+      "selfie": "Photo with the document",
+      "business": "IFU or RCCM",
+      "qualifications": "Qualifications",
+      "call_slots": "New call times"
+    },
+    "subjects": {
+      "identity": "Identity document",
+      "business": "Business registration",
+      "qualifications": "Qualifications",
+      "call": "Phone call",
+      "id_front": "ID card, front",
+      "id_back": "ID card, back",
+      "passport": "Passport",
+      "selfie": "Photo with the document",
+      "ifu": "IFU certificate",
+      "rccm": "RCCM extract",
+      "qualification": "Qualification document",
+      "other": "Other document"
+    },
+    "guides": {
+      "identity": "The document is readable and not expired. The name matches the LaZone profile.",
+      "business": "The document is readable, names the provider or a business they represent, and its number has the right format.",
+      "qualifications": "The documents match the category.",
+      "call": "Call at one of the chosen times. The person answers about their identity and work. The call isn't recorded.",
+      "selfie": "The face matches the photo on the identity document, which is clearly visible."
+    },
+    "actors": {
+      "provider": "provider",
+      "reviewer": "reviewer"
+    },
+    "history": {
+      "created": "Application created",
+      "submitted": "Submitted",
+      "reopened": "Reopened by the provider",
+      "resubmitted": "Sent back by the provider",
+      "fee_settled": "Fee settled",
+      "expiry_warning": "Expiry warning",
+      "closed": "Closed",
+      "claimed": "Claimed",
+      "released": "Released",
+      "check_recorded": "Check recorded",
+      "call_unanswered": "Unanswered call",
+      "document_viewed": "Document opened",
+      "changes_requested": "Changes requested",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "deadline_missed": "Deadline missed",
+      "documents_deleted": "Documents deleted",
+      "draft_deleted": "Draft deleted"
+    },
+    "categories": {
+      "beauty": "Beauty",
+      "home": "Home",
+      "tech": "Tech",
+      "health": "Health",
+      "education": "Education",
+      "events": "Events",
+      "automotive": "Automotive",
+      "legal": "Legal",
+      "creative": "Creative",
+      "fitness": "Fitness"
+    },
+    "errors": {
+      "not_reviewer": "This page is for LaZone reviewers.",
+      "own_application": "You can't handle your own application.",
+      "not_in_review": "This application is no longer in review.",
+      "not_claimed": "Claim the application first.",
+      "claimed_by_other": "Another reviewer already holds this application.",
+      "change_limit": "Changes were already requested twice: another problem means a rejection.",
+      "checks_incomplete": "Every check must pass.",
+      "no_failed_check": "Mark at least one check “Fail”.",
+      "note_required": "Add a note.",
+      "message_required": "Write a message to the provider.",
+      "already_settled": "The fee is already settled.",
+      "not_open": "This application is no longer waiting for its fee.",
+      "not_found": "Application not found.",
+      "not_provider": "This account is no longer a provider account.",
+      "changed_concurrently": "The application changed in the meantime. Try again.",
+      "network": "No connection. Check your network and try again.",
+      "generic": "Something went wrong. Try again.",
+      "no_change_marked": "Mark at least one check “Needs changes”."
+    },
+    "spanDays": "{{days}} d {{hours}} h",
+    "spanHours": "{{hours}} h {{minutes}} min",
+    "openedDocument": "Opened",
+    "reopenDocument": "Open again"
   }
 }

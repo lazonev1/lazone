@@ -171,15 +171,18 @@ export function subscribeToConversationsList(
     async (conversations) => {
       const currentSequence = ++sequence;
       try {
-        // Transform to list items
-        const listItems = await Promise.all(
+        // Opening a chat creates its canonical conversation, but only a
+        // conversation containing a message belongs in either person's inbox.
+        const resolvedItems = await Promise.all(
           conversations.map((conv) => transformToListItem(conv, userId))
         );
+        const listItems = resolvedItems.filter((item): item is ConversationListItem => item !== null);
 
         // Sort by most recent
         listItems.sort(
           (a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+            new Date(b.lastMessage?.createdAt ?? b.updatedAt).getTime()
+            - new Date(a.lastMessage?.createdAt ?? a.updatedAt).getTime()
         );
 
         if (active && currentSequence === sequence) onUpdate(listItems);
@@ -360,7 +363,7 @@ async function transformConversationToUI(
 async function transformToListItem(
   conversation: Conversation,
   currentUserId: string
-): Promise<ConversationListItem> {
+): Promise<ConversationListItem | null> {
   // Find the other user
   const otherUserId = Object.keys(conversation.participantDetails).find(
     (id) => id !== currentUserId
@@ -377,20 +380,26 @@ async function transformToListItem(
         name: "Unknown User",
       };
 
-  // Fetch last message
-  let lastMessage;
+  // Use the atomic message summary for current records. A bounded history
+  // lookup preserves older conversations whose summary is absent or stale.
+  let latestMessage: Message | undefined;
   if (conversation.lastMessage) {
     const lastMsgDoc = await getDoc(conversation.lastMessage);
     if (lastMsgDoc.exists()) {
-      const msgData = lastMsgDoc.data() as Message;
-
-      lastMessage = {
-        text: msgData.text,
-        createdAt: timestampToISO(msgData.createdAt),
-        isFromMe: msgData.senderId === currentUserId,
-      };
+      latestMessage = lastMsgDoc.data() as Message;
     }
   }
+  if (!latestMessage) {
+    const page = await conversationService.getMessagePage(conversation._id, 1);
+    latestMessage = page.messages.at(-1);
+  }
+  if (!latestMessage) return null;
+
+  const lastMessage = {
+    text: typeof latestMessage.text === 'string' ? latestMessage.text : '',
+    createdAt: timestampToISO(latestMessage.createdAt),
+    isFromMe: latestMessage.senderId === currentUserId,
+  };
 
   // Check if other user is typing
   const isTyping = otherUserId

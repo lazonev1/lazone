@@ -26,7 +26,7 @@ async function feeDue(db, applicationId) {
 // - draft (edited while a payment was pending): records the fee; the next
 //   submission skips the fee, and the draft no longer expires on its own.
 // Refuses anything else: returns { applied: false, reason }.
-async function settleFee(db, applicationId, { source, reference, amountXof, actorUid = null }, now = new Date()) {
+async function settleFee(db, applicationId, { source, reference, amountXof, actorUid = null, note = null }, now = new Date()) {
   if (!SOURCES.includes(source)) throw new VerificationError('invalid-argument', 'fee_source_invalid');
   if (typeof reference !== 'string' || !REFERENCE_PATTERN.test(reference)) {
     throw new VerificationError('invalid-argument', 'fee_reference_invalid');
@@ -66,7 +66,7 @@ async function settleFee(db, applicationId, { source, reference, amountXof, acto
     }
     recordEvent(transaction, db, {
       applicationId, uid: application.uid, actorUid, action: 'fee_settled',
-      details: { source, reference, amountXof, status }, at: now,
+      details: { source, reference, amountXof, status, ...(note ? { note } : {}) }, at: now,
     });
     return { applied: true, status };
   });

@@ -100,7 +100,7 @@
     },
     "call": {
       "title": "Créneaux d'appel",
-      "hint": "Choisissez deux ou trois créneaux dans les 30 prochains jours, à l'heure du Bénin (UTC+1), où nous pouvons vous appeler au numéro de votre profil LaZone.",
+      "hint": "Choisissez deux ou trois créneaux dans un délai de {{duration}}, à l'heure du Bénin (UTC+1), où nous pouvons vous appeler au numéro de votre profil LaZone.",
       "slot": "Créneau {{number}}"
     },
     "consent": {
@@ -113,7 +113,9 @@
         "identity": "Une carte d'identité (recto et verso) ou un passeport",
         "selfie": "La photo de vous tenant le document",
         "call_slots": "Au moins deux créneaux d'appel, dans une heure ou plus",
-        "consent": "Votre accord"
+        "consent": "Votre accord",
+        "business": "L'attestation IFU ou l'extrait RCCM, à remplacer ou retirer",
+        "qualifications": "Les justificatifs de qualification, à ajouter, remplacer ou retirer"
       },
       "hint": "Une fois envoyée, votre demande ne peut plus être modifiée, sauf si le vérificateur vous le demande.",
       "button": "Envoyer ma demande"
@@ -123,22 +125,25 @@
       "amount": "Frais de vérification : {{amount}} FCFA",
       "soon": "Votre demande est enregistrée et attend le règlement des frais.",
       "closesOn": "Si les frais ne sont pas réglés d'ici le {{date}}, la demande est clôturée et ses documents sont supprimés.",
-      "edit": "Modifier ma demande"
+      "edit": "Modifier ma demande",
+      "reviewWithin": "Une fois les frais réglés, vous recevez une décision dans un délai de {{duration}} au plus tard, hors attente de vos réponses."
     },
     "status": {
       "in_review": "Votre demande est en cours d'examen",
-      "reviewBy": "Un vérificateur LaZone l'examinera d'ici le {{date}} et vous appellera sur l'un de vos créneaux.",
+      "reviewBy": "Vous recevrez une décision au plus tard le {{date}}. Un vérificateur LaZone vous appellera sur l'un de vos créneaux.",
       "changes_requested": "Le vérificateur a besoin d'un complément",
       "approved": "Vous êtes vérifié par LaZone",
       "rejected": "Votre demande n'a pas été acceptée",
       "closed": "Votre demande est clôturée",
       "revoked": "Votre vérification a été retirée",
       "draft": "Votre demande",
-      "awaiting_fee": "Frais à régler"
+      "awaiting_fee": "Frais à régler",
+      "approvedOn": "Approuvée le {{date}}."
     },
     "closed": {
       "unpaid": "Votre dernière demande a été clôturée car les frais n'ont pas été réglés à temps. Ses documents ont été supprimés.",
-      "other": "Votre dernière demande est clôturée."
+      "other": "Votre dernière demande est clôturée.",
+      "noReply": "Votre dernière demande a été clôturée car nous n'avons pas reçu le complément demandé à temps. Ses documents ont été supprimés."
     },
     "errors": {
       "not_provider": "La vérification est réservée aux prestataires. Créez d'abord votre activité dans l'application LaZone.",
@@ -146,13 +151,24 @@
       "document_not_uploaded": "Un fichier n'a pas fini d'être envoyé. Envoyez-le à nouveau.",
       "document_invalid": "Ce fichier n'est pas utilisable. Envoyez une photo (JPEG, PNG, WebP) ou un PDF de 10 Mo au maximum.",
       "too_many_documents": "Il y a déjà assez de fichiers de ce type. Retirez-en un d'abord.",
-      "call_slots_invalid": "Choisissez des créneaux différents, dans une heure au moins et dans les 30 jours.",
+      "call_slots_invalid": "Choisissez des créneaux différents, dans une heure au moins et dans la période indiquée.",
       "incomplete": "Il manque encore un élément. Vérifiez la liste ci-dessus.",
       "changed_concurrently": "Votre demande a changé entre-temps. Réessayez.",
       "file_type": "Envoyez une photo (JPEG, PNG, WebP) ou un PDF.",
       "file_size": "Ce fichier est trop lourd : 10 Mo au maximum.",
       "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "already_verified": "Vous êtes déjà vérifié par LaZone.",
+      "reapply_too_soon": "Vous pourrez refaire une demande 30 jours après le refus.",
+      "reapply_blocked": "Vous ne pouvez pas refaire de demande. Contactez LaZone pour toute question."
+    },
+    "rejected": {
+      "reapply": "Vous pourrez refaire une demande à partir du {{date}}, avec de nouveaux frais."
+    },
+    "changes": {
+      "closesOn": "Répondez d'ici le {{date}}. Passé ce délai, la demande est clôturée sans remboursement et ses documents sont supprimés.",
+      "hint": "L'examen reprend dès que vous renvoyez votre demande.",
+      "button": "Renvoyer ma demande"
     }
   },
   "payment": {
@@ -222,5 +238,189 @@
     "refunds": "Paiement et remboursement",
     "reapplying": "Refaire une demande",
     "revocation": "Retrait du badge"
+  },
+  "review": {
+    "title": "Demandes de vérification",
+    "refresh": "Actualiser",
+    "back": "Toutes les demandes",
+    "empty": "Aucune demande.",
+    "none": "Non renseigné",
+    "noName": "Sans nom",
+    "system": "automatique",
+    "own": "Votre propre demande",
+    "mine": "Prise en charge par vous",
+    "unclaimed": "À prendre en charge",
+    "heldBy": "Prise en charge par {{name}}",
+    "claim": "Prendre en charge",
+    "release": "Rendre à la file",
+    "takeOver": "Reprendre la demande",
+    "takeOverConfirm": "{{name}} traite cette demande. La reprendre ?",
+    "timeLeft": "{{span}} restantes",
+    "late": "En retard de {{span}}",
+    "closesOn": "Clôture le {{date}}",
+    "lateCount": "En retard maintenant : {{late}}. Délais dépassés sur 30 jours : {{missed}}.",
+    "sections": {
+      "inReview": "À examiner",
+      "changesRequested": "En attente du prestataire",
+      "awaitingFee": "Frais à régler"
+    },
+    "phoneUnconfirmed": "non confirmé par SMS",
+    "feeWaived": "Offerts",
+    "feePaid": "{{amount}} FCFA, payés",
+    "feeDue": "{{amount}} FCFA, à régler",
+    "noFee": "Sans frais",
+    "requested": "Complément demandé le {{date}} :",
+    "openDocument": "Ouvrir",
+    "hideDocument": "Masquer",
+    "note": "Notes internes (jamais montrées au prestataire), enregistrées automatiquement",
+    "message": "Message au prestataire",
+    "decisionTitle": "Décision",
+    "historyTitle": "Historique",
+    "facts": {
+      "business": "Activité",
+      "category": "Catégorie",
+      "profession": "Profession",
+      "services": "Services",
+      "dob": "Date de naissance",
+      "phone": "Téléphone",
+      "callSlots": "Créneaux d'appel (heure du Bénin)",
+      "fee": "Frais"
+    },
+    "waive": {
+      "title": "Offrir les frais",
+      "hint": "La demande passe en examen sans paiement. Le motif est conservé dans l'historique.",
+      "reason": "Motif (interne)",
+      "button": "Offrir les frais"
+    },
+    "call": {
+      "missed": "Appel sans réponse",
+      "unanswered": "{{count}} appel sans réponse.",
+      "askNewTime": "{{count}} appels sans réponse : marquez l'appel « À compléter » pour demander de nouveaux créneaux."
+    },
+    "approve": {
+      "title": "Accepter",
+      "hint": "Tous les contrôles sont conformes.",
+      "open": "Contrôles à valider d'abord : {{checks}}.",
+      "confirm": "Accepter cette demande ? Le prestataire sera vérifié.",
+      "button": "Accepter la demande"
+    },
+    "changes": {
+      "title": "Demander un complément",
+      "hint": "Le délai s'arrête jusqu'à la réponse du prestataire, qui a 14 jours.",
+      "left": "Demandes restantes : {{count}}. Ensuite, un problème entraîne un refus.",
+      "button": "Envoyer la demande de complément",
+      "asks": "Le prestataire devra compléter :"
+    },
+    "reject": {
+      "title": "Refuser",
+      "hint": "Le prestataire voit ce message. Il peut refaire une demande après 30 jours, avec de nouveaux frais.",
+      "fraud": "Fraude (faux document, identité d'autrui) : bloque toute nouvelle demande",
+      "confirm": "Refuser cette demande ? Cette décision est définitive.",
+      "button": "Refuser la demande",
+      "failed": "Contrôles non conformes : {{checks}}."
+    },
+    "statuses": {
+      "in_review": "En cours d'examen",
+      "changes_requested": "En attente du prestataire",
+      "awaiting_fee": "Frais à régler",
+      "approved": "Acceptée",
+      "rejected": "Refusée",
+      "closed": "Clôturée",
+      "revoked": "Vérification retirée",
+      "draft": "Brouillon"
+    },
+    "results": {
+      "pass": "Conforme",
+      "changes": "À compléter",
+      "fail": "Non conforme"
+    },
+    "items": {
+      "identity": "Pièce d'identité",
+      "selfie": "Photo avec le document",
+      "business": "IFU ou RCCM",
+      "qualifications": "Qualifications",
+      "call_slots": "Nouveaux créneaux d'appel"
+    },
+    "subjects": {
+      "identity": "Pièce d'identité",
+      "business": "Enregistrement de l'activité",
+      "qualifications": "Qualifications",
+      "call": "Appel téléphonique",
+      "id_front": "Carte d'identité, recto",
+      "id_back": "Carte d'identité, verso",
+      "passport": "Passeport",
+      "selfie": "Photo avec le document",
+      "ifu": "Attestation IFU",
+      "rccm": "Extrait RCCM",
+      "qualification": "Justificatif de qualification",
+      "other": "Autre document"
+    },
+    "guides": {
+      "identity": "Document lisible et non expiré. Le nom correspond au profil LaZone.",
+      "business": "Document lisible, au nom du prestataire ou d'une entreprise qu'il représente, avec un numéro au bon format.",
+      "qualifications": "Les documents correspondent à la catégorie.",
+      "call": "Appelez à l'un des créneaux. La personne répond sur son identité et son travail. L'appel n'est pas enregistré.",
+      "selfie": "Le visage correspond à la photo de la pièce d'identité, tenue bien visible."
+    },
+    "actors": {
+      "provider": "prestataire",
+      "reviewer": "vérificateur"
+    },
+    "history": {
+      "created": "Demande créée",
+      "submitted": "Demande envoyée",
+      "reopened": "Demande modifiée",
+      "resubmitted": "Complément reçu",
+      "fee_settled": "Frais réglés",
+      "expiry_warning": "Avertissement d'expiration",
+      "closed": "Demande clôturée",
+      "claimed": "Prise en charge",
+      "released": "Rendue à la file",
+      "check_recorded": "Contrôle enregistré",
+      "call_unanswered": "Appel sans réponse",
+      "document_viewed": "Document ouvert",
+      "changes_requested": "Complément demandé",
+      "approved": "Demande acceptée",
+      "rejected": "Demande refusée",
+      "deadline_missed": "Délai dépassé",
+      "documents_deleted": "Documents supprimés",
+      "draft_deleted": "Brouillon supprimé"
+    },
+    "categories": {
+      "beauty": "Beauté",
+      "home": "Maison",
+      "tech": "Technologie",
+      "health": "Santé",
+      "education": "Éducation",
+      "events": "Événements",
+      "automotive": "Automobile",
+      "legal": "Juridique",
+      "creative": "Création",
+      "fitness": "Sport et forme"
+    },
+    "errors": {
+      "not_reviewer": "Cette page est réservée aux vérificateurs LaZone.",
+      "own_application": "Vous ne pouvez pas traiter votre propre demande.",
+      "not_in_review": "Cette demande n'est plus en cours d'examen.",
+      "not_claimed": "Prenez d'abord la demande en charge.",
+      "claimed_by_other": "Un autre vérificateur traite déjà cette demande.",
+      "change_limit": "Deux compléments ont déjà été demandés : un nouveau problème entraîne un refus.",
+      "checks_incomplete": "Tous les contrôles doivent être conformes.",
+      "no_failed_check": "Marquez au moins un contrôle « Non conforme ».",
+      "note_required": "Ajoutez une note.",
+      "message_required": "Écrivez un message au prestataire.",
+      "already_settled": "Les frais sont déjà réglés.",
+      "not_open": "Cette demande n'attend plus ses frais.",
+      "not_found": "Demande introuvable.",
+      "not_provider": "Ce compte n'est plus un compte prestataire.",
+      "changed_concurrently": "La demande a changé entre-temps. Réessayez.",
+      "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+      "generic": "Une erreur est survenue. Réessayez.",
+      "no_change_marked": "Marquez au moins un contrôle « À compléter »."
+    },
+    "spanDays": "{{days}} j {{hours}} h",
+    "spanHours": "{{hours}} h {{minutes}} min",
+    "openedDocument": "Ouvert",
+    "reopenDocument": "Rouvrir"
   }
 }
