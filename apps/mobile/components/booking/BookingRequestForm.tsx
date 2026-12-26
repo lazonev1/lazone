@@ -1,5 +1,6 @@
-import { View, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Appearance } from 'react-native';
-import { useRef, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Keyboard, Platform, ScrollView, Appearance, TextInput } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { useBookingFieldVisibility } from '@/hooks/useBookingFieldVisibility';
 import { ServiceItem } from '@/types/provider';
 import { CreateBookingInput } from '@/types/booking';
 import { Button } from '@lazone/ui';
@@ -61,7 +62,16 @@ export function BookingRequestForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const { scrollRef, revealFocusedField, onScroll } = useBookingFieldVisibility();
+  const lastChecklistInput = useRef<TextInput>(null);
+  const focusAddedItem = useRef(false);
+
+  useEffect(() => {
+    if (focusAddedItem.current) {
+      focusAddedItem.current = false;
+      lastChecklistInput.current?.focus();
+    }
+  }, [checklist.length]);
 
   // Auto-fill price when a service is selected
   const handleServiceChange = (serviceId: string) => {
@@ -90,6 +100,7 @@ export function BookingRequestForm({
 
   const handleSubmit = () => {
     if (!validateForm()) return;
+    Keyboard.dismiss();
 
     const selectedServiceDetails = services.find(s => s.id === selectedService);
     
@@ -115,21 +126,19 @@ export function BookingRequestForm({
       }));
       return;
     }
+    focusAddedItem.current = true;
     setChecklist((items) => [...items, '']);
-    // Keep the newly-created field reachable while the keyboard is open.
-    requestAnimationFrame(() => requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true })));
   };
 
   return (
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
-        style={{ flex: 1, backgroundColor: theme.background }}
-      >
         <ScrollView
           ref={scrollRef}
           style={styles.container}
           contentContainerStyle={styles.contentContainer}
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+          onLayout={revealFocusedField}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           nestedScrollEnabled
@@ -210,6 +219,7 @@ export function BookingRequestForm({
               value={price}
               onChangeText={setPrice}
               keyboardType="numeric"
+              onFocus={revealFocusedField}
               placeholder={t('form.enterAmount')}
               error={errors.price}
             />
@@ -220,18 +230,22 @@ export function BookingRequestForm({
               {checklist.map((item, index) => (
                 <View key={index} style={styles.checklistRow}>
                   <TextBox
+                    inputRef={index === checklist.length - 1 ? lastChecklistInput : undefined}
                     value={item}
                     onChangeText={(value) => setChecklist((items) => items.map((current, i) => i === index ? value : current))}
-                    onFocus={index > 0 ? () => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50) : undefined}
+                    onFocus={revealFocusedField}
                     placeholder={t('form.itemPlaceholder', { number: index + 1 })}
                     maxLength={MARKETPLACE_LIMITS.maxChecklistDescriptionLength}
                   />
-                  {checklist.length > 1 && <TouchableOpacity onPress={() => setChecklist((items) => items.filter((_, i) => i !== index))}><ThemedText style={styles.remove}>{t('form.remove')}</ThemedText></TouchableOpacity>}
+                  {checklist.length > 1 && <TouchableOpacity accessibilityRole="button" onPress={() => {
+                    Keyboard.dismiss();
+                    setChecklist((items) => items.filter((_, i) => i !== index));
+                  }}><ThemedText style={styles.remove}>{t('form.remove')}</ThemedText></TouchableOpacity>}
                 </View>
               ))}
               {errors.checklist && <ThemedText style={styles.error}>{errors.checklist}</ThemedText>}
               {checklist.length < MARKETPLACE_LIMITS.maxChecklistItems && (
-                <TouchableOpacity onPress={addChecklistItem}><ThemedText style={styles.add}>{t('form.addChecklistItem')}</ThemedText></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" onPress={addChecklistItem}><ThemedText style={styles.add}>{t('form.addChecklistItem')}</ThemedText></TouchableOpacity>
               )}
             </View>
 
@@ -240,6 +254,7 @@ export function BookingRequestForm({
               value={description}
               onChangeText={setDescription}
               multiline
+              onFocus={revealFocusedField}
               numberOfLines={4}
               placeholder={t('form.additionalDetailsPlaceholder')}
               maxLength={MARKETPLACE_LIMITS.maxBookingNotesLength}
@@ -264,12 +279,13 @@ export function BookingRequestForm({
             </View>
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
   );
 }
 
 const createStyles = (theme: typeof Colors.light, colorScheme: string | null | undefined) => StyleSheet.create({
   container: {
+    flex: 1,
+    backgroundColor: theme.background,
     padding: 16,
   },
   contentContainer: {

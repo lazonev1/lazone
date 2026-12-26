@@ -1,4 +1,4 @@
-import { View, StyleSheet, TouchableWithoutFeedback, Keyboard, Appearance, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Appearance, ActivityIndicator } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { BookingRequestForm } from '@/components/booking/BookingRequestForm';
 import { useProvider } from '@/hooks/useProvider';
@@ -96,7 +96,6 @@ export default function NewBookingScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <View style={[styles.container, { backgroundColor: theme.background }]}>
         <Stack.Screen
           options={{
@@ -122,7 +121,6 @@ export default function NewBookingScreen() {
           onDismiss={hideToast}
         />
       </View>
-    </TouchableWithoutFeedback>
   );
 }
 
