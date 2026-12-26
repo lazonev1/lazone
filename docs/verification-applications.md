@@ -60,9 +60,8 @@ To redeploy, from `apps/mobile`:
 `pnpm dlx firebase-tools@15.5.1 deploy --project lazonev1-5da5a --only functions:saveVerificationDraft,functions:submitVerificationApplication,functions:reviewerAction,functions:runVerificationSchedule`.
 For hosting, from `apps/web`: `pnpm build`, then `--only hosting`.
 
-**Still to do:** give staff the `reviewer` custom claim (Admin SDK
-`setCustomUserClaims(uid, { reviewer: true })`). Until the reviewer pages (step 5), a
-waiver is a `reviewerAction` call with `{ action: 'waive_fee', applicationId }`.
+**Still to do:** give staff the `reviewer` custom claim, with `set-reviewer.js`
+([step 5](verification-reviews.md#owner-actions)).
 
 ## Tests
 

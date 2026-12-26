@@ -1,36 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { UploadTask } from 'firebase/storage';
+import { useFormat } from './format';
 import { useI18n, type MessageKey } from './i18n';
 import {
   ACCEPTED_TYPES, DOCUMENT_LIMITS, MAX_CALL_SLOTS, checkCallSlots, checkFile, failureReason, newDocumentId, saveDraft,
   submitApplication, uploadDocument, watchApplication,
-  type Application, type DocumentKind, type StoredDocument,
+  type Application, type ChangeItem, type DocumentKind, type StoredDocument,
 } from './verification';
 
-const TIME_ZONE = 'Africa/Porto-Novo';
 const ERROR_KEYS = new Set([
   'not_provider', 'already_submitted', 'document_not_uploaded', 'document_invalid', 'too_many_documents',
-  'call_slots_invalid', 'incomplete', 'changed_concurrently', 'file_type', 'file_size', 'network',
+  'call_slots_invalid', 'incomplete', 'changed_concurrently', 'already_verified', 'reapply_too_soon', 'reapply_blocked', 'file_type', 'file_size', 'network',
 ]);
 const errorKey = (reason: string) => `verification.errors.${ERROR_KEYS.has(reason) ? reason : 'generic'}` as MessageKey;
-
-function useFormat() {
-  const { language } = useI18n();
-  const locale = language === 'fr' ? 'fr-BJ' : 'en-GB';
-  return {
-    date: (date: Date) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short', timeZone: TIME_ZONE }).format(date),
-    time: (date: Date) => new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone: TIME_ZONE }).format(date),
-    isToday: (date: Date) => {
-      const day = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE });
-      return day.format(date) === day.format(new Date());
-    },
-    amount: (xof: number) => new Intl.NumberFormat(locale).format(xof),
-    // "850 KB", "2.4 MB": the unit follows the size.
-    size: (bytes: number) => new Intl.NumberFormat(locale, {
-      style: 'unit', unit: bytes < 1024 * 1024 ? 'kilobyte' : 'megabyte', unitDisplay: 'short', maximumFractionDigits: 1,
-    }).format(bytes < 1024 * 1024 ? Math.max(bytes / 1024, 0.1) : bytes / (1024 * 1024)),
-  };
-}
 
 // What pays the fee is supplied by the page (payments); without it, the fee
 // waits for a waiver. Verification never imports payments.
@@ -48,7 +30,7 @@ export function Verification({ uid, feeStep }: { uid: string; feeStep?: FeeStep 
   if (!application || ['closed', 'rejected', 'revoked'].includes(application.status)) {
     return <Intro previous={application} />;
   }
-  if (application.status === 'draft') return <DraftForm uid={uid} application={application} />;
+  if (application.status === 'draft' || application.status === 'changes_requested') return <DraftForm uid={uid} application={application} />;
   if (application.status === 'awaiting_fee') return <AwaitingFee application={application} feeStep={feeStep} />;
   return <Submitted application={application} />;
 }
@@ -57,6 +39,7 @@ function Intro({ previous }: { previous: Application | null }) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const format = useFormat();
 
   const start = async () => {
     setBusy(true);
@@ -70,10 +53,22 @@ function Intro({ previous }: { previous: Application | null }) {
     }
   };
 
+  const cannotReapply = previous?.status === 'rejected' && (!previous.reapplyAt || previous.reapplyAt.getTime() > Date.now());
+
   return (
     <section aria-labelledby="verification-title">
       {previous?.status === 'closed' && (
-        <p className="notice">{t(previous.closedReason === 'unpaid' ? 'verification.closed.unpaid' : 'verification.closed.other')}</p>
+        <p className="notice">{t(previous.closedReason === 'unpaid' ? 'verification.closed.unpaid'
+          : previous.closedReason === 'no_reply' ? 'verification.closed.noReply' : 'verification.closed.other')}</p>
+      )}
+      {previous?.status === 'rejected' && (
+        <div className="notice">
+          <p><strong>{t('verification.status.rejected')}</strong></p>
+          {previous.decisionMessage && <p>{previous.decisionMessage}</p>}
+          <p>{previous.reapplyAt
+            ? t('verification.rejected.reapply', { date: format.date(previous.reapplyAt) })
+            : t('verification.errors.reapply_blocked')}</p>
+        </div>
       )}
       <h2 id="verification-title">{t('verification.intro.title')}</h2>
       <p>{t('verification.intro.lead')}</p>
@@ -90,7 +85,7 @@ function Intro({ previous }: { previous: Application | null }) {
       </ul>
       <p className="hint">{t('verification.intro.privacy')}</p>
       {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
-      <button type="button" className="primary" onClick={() => void start()} disabled={busy}>
+      <button type="button" className="primary" onClick={() => void start()} disabled={busy || cannotReapply}>
         {t(previous ? 'verification.intro.startNew' : 'verification.intro.start')}
       </button>
     </section>
@@ -186,8 +181,11 @@ function SaveStatus({ pending, failed, retry, savedAt }: {
 type Commit = (change: (documents: { id: string; kind: DocumentKind }[]) => { id: string; kind: DocumentKind }[]) => Promise<void>;
 
 function DraftForm({ uid, application }: { uid: string; application: Application }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const format = useFormat();
+  // Answering a change request shows only what was asked for.
+  const request = application.changeRequest;
+  const asks = (item: ChangeItem) => !request || request.items.includes(item);
   const [identity, setIdentity] = useState<'id_card' | 'passport'>(
     application.documents.some(item => item.kind === 'passport') ? 'passport' : 'id_card',
   );
@@ -232,7 +230,7 @@ function DraftForm({ uid, application }: { uid: string; application: Application
     setSubmitting(true);
     setError(null);
     try {
-      await submitApplication();
+      await submitApplication(language);
     } catch (caught) {
       setError(failureReason(caught));
     } finally {
@@ -243,15 +241,22 @@ function DraftForm({ uid, application }: { uid: string; application: Application
   return (
     <SavesContext.Provider value={saves}>
       <section aria-labelledby="draft-title">
-        <h2 id="draft-title">{t('verification.draft.title')}</h2>
+        <h2 id="draft-title">{t(request ? 'verification.status.changes_requested' : 'verification.draft.title')}</h2>
+        {request && (
+          <div className="notice">
+            <p>{request.message}</p>
+            <ul>{request.items.map(item => <li key={item}>{t(`verification.submit.missing.${item}`)}</li>)}</ul>
+          </div>
+        )}
         <SaveStatus pending={pending} failed={failed} retry={retry} savedAt={application.updatedAt} />
         <p className="hint">
-          {application.warnedAt && application.expiresAt
+          {request ? application.expiresAt && t('verification.changes.closesOn', { date: format.date(application.expiresAt) })
+            : application.warnedAt && application.expiresAt
             ? t('verification.draft.warned', { date: format.date(application.expiresAt) })
             : t('verification.draft.expiry')}
         </p>
 
-        <fieldset>
+        {asks('identity') && <fieldset>
           <legend>{t('verification.documents.identityTitle')}</legend>
           <p className="hint">{t('verification.documents.identityHint')}</p>
           <div className="tabs" role="radiogroup" aria-label={t('verification.documents.identityTitle')}>
@@ -265,22 +270,22 @@ function DraftForm({ uid, application }: { uid: string; application: Application
           {identity === 'id_card'
             ? <>{slot('id_front', 'verification.documents.idFront')}{slot('id_back', 'verification.documents.idBack')}</>
             : slot('passport', 'verification.documents.passport')}
-        </fieldset>
+        </fieldset>}
 
-        <fieldset>
+        {asks('selfie') && <fieldset>
           <legend>{t('verification.documents.selfie')}</legend>
           <p className="hint">{t('verification.documents.selfieHint')}</p>
           {slot('selfie', 'verification.documents.selfie', 'user')}
-        </fieldset>
+        </fieldset>}
 
-        <fieldset>
+        {asks('business') && <fieldset>
           <legend>{t('verification.documents.businessTitle')}</legend>
           <p className="hint">{t('verification.documents.businessHint')}</p>
           {slot('ifu', 'verification.documents.ifu')}
           {slot('rccm', 'verification.documents.rccm')}
-        </fieldset>
+        </fieldset>}
 
-        <fieldset>
+        {asks('qualifications') && <fieldset>
           <legend>{t('verification.documents.qualificationsTitle')}</legend>
           <p className="hint">{t('verification.documents.qualificationsHint')}</p>
           {byKind('qualification').map(item => (
@@ -291,10 +296,10 @@ function DraftForm({ uid, application }: { uid: string; application: Application
             <DocumentSlot key={`add-${byKind('qualification').length}`} uid={uid} applicationId={application.id} kind="qualification"
               label="verification.documents.addQualification" commit={commit} adds />
           )}
-        </fieldset>
+        </fieldset>}
 
-        <CallTimes application={application} />
-        <Consent application={application} />
+        {application.callTimesNeeded && <CallTimes application={application} />}
+        {!request && <Consent application={application} />}
 
         {application.missing.length > 0 && (
           <div className="notice">
@@ -303,10 +308,10 @@ function DraftForm({ uid, application }: { uid: string; application: Application
           </div>
         )}
         {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
-        <p className="hint">{t('verification.submit.hint')}</p>
+        <p className="hint">{t(request ? 'verification.changes.hint' : 'verification.submit.hint')}</p>
         <button type="button" className="primary" onClick={() => void submit()}
           disabled={submitting || unsaved || application.missing.length > 0}>
-          {t('verification.submit.button')}
+          {t(request ? 'verification.changes.button' : 'verification.submit.button')}
         </button>
       </section>
     </SavesContext.Provider>
@@ -440,13 +445,14 @@ const CALL_SAVE_DELAY_MS = 800;
 
 function CallTimes({ application }: { application: Application }) {
   const { t } = useI18n();
+  const format = useFormat();
   const saves = useSaves();
   const [values, setValues] = useState<string[]>(() =>
     Array.from({ length: MAX_CALL_SLOTS }, (_, index) => (application.callSlots[index] ? toInputValue(application.callSlots[index]) : '')));
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<{ id: number; release: () => void } | null>(null);
   const min = toInputValue(new Date(Date.now() + 60 * 60 * 1000));
-  const max = toInputValue(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+  const max = toInputValue(new Date(Date.now() + application.callWindowHours * 60 * 60 * 1000));
 
   const cancelPending = () => {
     if (!timer.current) return;
@@ -476,7 +482,7 @@ function CallTimes({ application }: { application: Application }) {
     const id = window.setTimeout(() => {
       timer.current = null;
       const times = next.filter(Boolean).map(fromInputValue);
-      const problem = checkCallSlots(times);
+      const problem = checkCallSlots(times, application.callWindowHours);
       setError(problem);
       if (problem) saves.block('call-times');
       else void save(times).catch(() => undefined);
@@ -488,7 +494,7 @@ function CallTimes({ application }: { application: Application }) {
   return (
     <fieldset>
       <legend>{t('verification.call.title')}</legend>
-      <p className="hint">{t('verification.call.hint')}</p>
+      <p className="hint">{t('verification.call.hint', { duration: format.duration(application.callWindowHours) })}</p>
       {values.map((value, index) => (
         <div key={index} className="field">
           <label htmlFor={`slot-${index}`}>{t('verification.call.slot', { number: String(index + 1) })}</label>
@@ -558,6 +564,7 @@ function AwaitingFee({ application, feeStep }: { application: Application; feeSt
       {feeStep && application.feeDueXof !== null
         ? feeStep({ id: application.id, feeDueXof: application.feeDueXof })
         : <p>{t('verification.fee.soon')}</p>}
+      {application.reviewHours !== null && <p>{t('verification.fee.reviewWithin', { duration: format.duration(application.reviewHours) })}</p>}
       {application.expiresAt && (
         <p className={application.warnedAt ? 'notice' : 'hint'}>
           {t('verification.fee.closesOn', { date: format.date(application.expiresAt) })}
@@ -578,6 +585,9 @@ function Submitted({ application }: { application: Application }) {
       <h2 id="status-title">{t(key)}</h2>
       {application.status === 'in_review' && application.reviewDueAt && (
         <p>{t('verification.status.reviewBy', { date: format.date(application.reviewDueAt) })}</p>
+      )}
+      {application.status === 'approved' && application.decidedAt && (
+        <p>{t('verification.status.approvedOn', { date: format.day(application.decidedAt) })}</p>
       )}
     </section>
   );

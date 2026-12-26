@@ -391,6 +391,13 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### P05 · P1 · Unify provider profile and dashboard truth
 
+  **Draft management shortcuts:** `fix/provider-management-shortcuts` opens the
+  prefilled service editor directly from Services & Pricing and scrolls to the
+  measured Portfolio section from Portfolio. Incomplete business information
+  falls back to the first step; existing ownership and submission validation
+  remain. Actual iOS entry and Back tested without saving; existing provider
+  recovery/business tests and TypeScript pass. Storage/persistence unchanged.
+
   **PR #119 integration recheck:** Updated the branch with develop while retaining both profile-action and dashboard progress records. TypeScript, profile-action, Account-action, dashboard and EN/FR checks pass; focused lint has zero errors and five pre-existing warnings. The production audit reports zero critical/high findings (16 moderate, 3 low remain). Actual iOS browsing confirms the visitor Message button remains, owner Message/Follow stay removed, the newer dashboard labels remain, and owner Edit opens prefilled; exited without saving. No messages sent, deployments or native rebuilds.
 
   **Native owner verification — 2026-11-28 (PR #119):** Signed into a disposable provider in the iPhone 15 app against local Auth/Firestore emulators. Business → Public profile opened the correct owner preview without Message/Follow. Edit profile still navigated to the provider editor with stored business name, city, description, and coordinates prefilled; returned without saving. Together with the earlier guest-profile no-Follow/Message-sign-in-prompt check, this clears the changed visitor/owner action paths for this slice. No live records changed; temporary emulator adapters were removed. This is not a fresh end-to-end messaging-delivery or media-upload sign-off, and does not close the remaining P05 requirements.
@@ -541,6 +548,25 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U01 · P1 · Establish a coherent, accessible design system
 
+  **Draft provider-card slice:** `fix/provider-card-legibility` improves rating
+  and secondary-text contrast, distinguishes unrated/invalid records, formats
+  decimals for EN/FR, and separates profile opening from a 48-unit save target.
+  Automated component/contrast/bookmark/profile/localization checks, TypeScript
+  and focused lint pass. Subsequent actual iPhone 15/iOS 17.5 testing passed
+  readable ratings, independent Save/pending/remove with original bookmark state
+  restored, correct profile navigation and Back. Two temporary bookmark writes
+  used the shared development account; no provider/booking/message data changed.
+  Android/large-text/native dark-mode/speech checks remain open. No deployment
+  or build changes. See [scope and limits](provider-card-legibility.md).
+
+  **Merged category-card slice (PR #131):** `fix/service-category-icons` replaces platform
+  emojis with consistent bundled outline icons, soft blue light/dark tiles,
+  lighter borders, wrapping localized labels and explicit named button targets.
+  Category IDs, routes and registration/filter options remain unchanged. Actual
+  iOS rendering/Home Services navigation, component/catalogue tests, TypeScript,
+  focused lint and EN/FR checks pass. Native Android/large-text/screen-reader
+  checks remain open; no deployment or rebuild. See [scope](service-category-icons.md).
+
 - [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. Appearance preference is saved but not applied; app configuration forces light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
 
   **Sources:** [shared button][shared-button], [shared input][shared-input], [color tokens][colors], [theme hook][theme-hook], [preferences][preferences-ui], [booking status][booking-status].
@@ -557,6 +583,25 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   message previews, reserves space for dates beside wrapping participant names,
   improves date/badge contrast and names the conversation as a button. Actual
   iOS inbox and EN/FR component checks pass; no messaging persistence changes.
+
+  **Merged shared-search slice (PR #135):** `fix/accessible-search-controls` adds a named
+  search field, independent named 48-unit Clear/Filters targets, truthful filter
+  expansion state, clear/refocus behavior, reactive colors and no dead callback
+  controls. Existing search behavior is preserved; EN/FR/component/search/
+  TypeScript/lint checks cover the slice. Subsequent actual iPhone 15/iOS 17.5
+  testing passed home/results Clear without navigation, focused caret, real
+  query submission, Filters/Hide with exposed expanded state, and query
+  preservation. No records were written. Native keyboard visibility retention,
+  Android/large-font/speech checks remain open; this is not U02 completion.
+  See [scope and pending checks](accessible-search-controls.md).
+
+  **Merged review-card slice (PR #138):** `fix/review-card-layout` separates the reviewer
+  identity/date from the rating and author actions, with wrapping names,
+  original gold stars, localized rating accessibility labels and 48-unit
+  edit/delete targets. Actual iPhone 15 owner preview confirms the reported
+  overlapping name/stars are separated. Review regression, localization,
+  TypeScript and focused lint pass. Android/large-text/screen-reader runtime
+  checks remain open. No data changes or deployment required.
 
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
 

@@ -13,7 +13,8 @@ Providers can choose to pay a one-time fee for LaZone to check their identity, b
 | What is sold | A verification service performed by LaZone staff. The badge shows the result; paying alone doesn't earn it. |
 | Fee | One-time, no refund. The fee pays for the review whatever the outcome, and this is stated before payment. |
 | Where people pay | LaZone web page, through FedaPay. Mobile Money with MTN (`mtn_open`), Moov (`moov`) and Celtiis (`sbin`). No in-app purchase. |
-| Who reviews | LaZone staff, within 48 hours of the application entering review. The clock pauses while we wait on the provider. |
+| Who reviews | LaZone staff, at the latest 2 weeks (336 hours) after the application enters review (decided 2026-12-25). The window is one setting, `VERIFICATION_REVIEW_HOURS`. The clock pauses while we wait on the provider. |
+| Regulated categories | None are supported on LaZone, so no licence is required (decided 2026-12-25). |
 | Paywall | None. Nothing in the app is locked, and verification is optional. |
 | Requester-to-provider payments | Out of scope. LaZone doesn't handle them as that'd cause a some legal headaches, which settles part of C01. |
 | Verification and payments | Independent features. Verification works with payments removed; see the next section. |
@@ -36,9 +37,9 @@ This design relies on the real-world service exception. Apple guideline 3.1.3(e)
 
 The subscription design kept every price, button and link to payment out of the app. That rule applied because Premium unlocked app features, which must be sold through Apple's and Google's billing. Verification is a service done outside the app, so the app may show a **Get verified** button, say it's paid, and open the payment page.
 
-- **Sell the check.** The price page and app copy describe the review (documents, call, 48 hours). Getting the badge depends on passing.
+- **Sell the check.** The price page and app copy describe the review (documents, call, review time). Getting the badge depends on passing.
 - **Don't sell visibility.** Search ranks every verified provider higher as a trust signal, including any verified for free by an admin. No copy anywhere says "pay for visibility" or "boost".
-- **Explain it to reviewers.** The App Store and Play review notes describe the service, the 48-hour human review and the outcome rules, and include a test account.
+- **Explain it to reviewers.** The App Store and Play review notes describe the service, the human review and its time limit and the outcome rules, and include a test account.
 - **Hide nothing.** Store reviewers see the same button and pages as providers. If a store rejects it, we change the copy or the flow and resubmit.
 - **Accept the risk.** iOS rejection is still possible. Android is likely easier.
 
@@ -48,20 +49,20 @@ The subscription design kept every price, button and link to payment out of the 
 | --- | --- | --- |
 | Identity | Benin national ID or CIP (front and back), or passport, plus a selfie holding the document. | The document is readable and not expired. Name and photo match the selfie and the LaZone profile name. |
 | Business registration (optional) | IFU certificate and/or RCCM extract, if the business is registered. Informal providers can be verified without. | The document is readable, the holder matches the provider or a business they represent, and the number has the expected format. It is checked where a public lookup exists. |
-| Qualifications (optional) | For the provider's service category: diplomas, trade certificates (such as a CAP), professional licences or proof of experience. | The documents match the categories the provider offers. Regulated categories require the licence (C04). |
+| Qualifications (optional) | For the provider's service category: diplomas, trade certificates (such as a CAP), professional licences or proof of experience. | The documents match the categories the provider offers. |
 | Phone call | Picks up at the profile's phone number at a time they chose. | The person answers questions about their identity and work. The reviewer writes notes; the call isn't recorded. |
 
 Identity and the phone call are always checked. Business registration and qualifications are checked only when the provider sends them, and the badge details list only the checks that were done (decided 2026-12-20). Every check that applies must pass for approval. A check that is only incomplete (blurry photo, missing page) leads to a request for changes, not a rejection.
 
 ## Provider journey
 
-1. **In the app**, a provider taps **Get verified** on their profile or business tab. A screen explains the checks, the 48-hour review and that it's a paid service, then opens the LaZone web page.
+1. **In the app**, a provider taps **Get verified** on their profile or business tab. A screen explains the checks, the review and that it's a paid service, then opens the LaZone web page.
 2. **Sign in.** Opened from the app, the web page signs the provider in automatically with the same LaZone account. Opened any other way, they sign in by email or phone (A04).
 3. **Check eligibility.** Before taking any money, the page lists the documents needed for the provider's categories, and the provider confirms they have them.
-4. **Upload** documents and pick two or three call times. The application is saved as a draft, and they can come back later. A draft untouched for 30 days is deleted with its documents, after a warning 5 days before.
+4. **Upload** documents and pick two or three call times within the review window. The application is saved as a draft, and they can come back later. A draft untouched for 30 days is deleted with its documents, after a warning 5 days before.
 5. **Submit.** The provider submits the application. If a fee applies, submitting is also the prompt to pay: a summary shows the fee in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the page goes straight into payment. The application waits in `awaiting_fee` meanwhile.
 6. **Pay** (payments). Payments runs the whole payment step inside the submission: carrier and number, the Mobile Money request to the provider's phone, the waiting screen, and every processing error (declined, expired, network, a wrong number) with its retry. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
-7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the 48-hour clock starts. The provider sees the status on the web page and in the app.
+7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the review clock starts. The provider sees the status on the web page and in the app.
 8. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, SMS or email.
 
 ```mermaid
@@ -84,7 +85,7 @@ sequenceDiagram
   Pay->>FP: GET /transactions/{id} (verify)
   Pay->>DB: ledger approved
   Pay->>V: settleFee(id, source: payment, reference)
-  V->>DB: application in_review, reviewDueAt = now + 48h
+  V->>DB: application in_review, reviewDueAt = now + review window
   R->>V: claim, check documents, call provider
   R->>V: approve
   V->>DB: application approved, badge on public profile
@@ -113,7 +114,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | `draft` | No | Documents being added. Usually no fee settled; if a payment arrived after an edit, the fee is recorded and the next submission skips `awaiting_fee`. |
 | `awaiting_fee` | No | Submitted, waiting for the fee to be settled. Skipped when no fee applies or the fee is already settled. Verification doesn't know or care how the fee gets paid. Closes after 7 business days unpaid. |
-| `in_review` | No | Fee settled, or none applies. A reviewer has 48 hours. |
+| `in_review` | No | Fee settled, or none applies. A reviewer has the review window, 2 weeks at the latest. |
 | `changes_requested` | No | The reviewer needs a new document or a call. The clock is paused. |
 | `approved` | Yes | All checks passed. |
 | `rejected` | No | A check failed. The reason is shown. Reapplying needs a new fee. |
@@ -145,10 +146,10 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 ## Review operations
 
 - **Queue:** applications in review, sorted by `reviewDueAt`. A reviewer claims one, so two people don't work on the same application.
-- **Checklist:** one result per check (pass, fail, needs changes) with a note. Approval requires a pass on all four.
+- **Checklist:** one result per check (pass, fail, needs changes), saved as it's chosen, with an optional note. The identity document and the photo holding it are separate checks. A change request asks for exactly what is marked as needing changes. Approval requires a pass on every check that applies.
 - **Call:** the reviewer calls at one of the chosen times. After two unanswered tries, they request a new time (changes requested).
-- **Deadline:** 48 hours from entering review, paused while changes are requested, resumed from where it stopped when the provider resubmits.
-- **Alerts:** reviewers are warned at 36 hours. Missed deadlines are counted and shown to the team.
+- **Deadline:** `VERIFICATION_REVIEW_HOURS` (336, calendar time) from entering review, paused while changes are requested, resumed from where it stopped when the provider resubmits.
+- **Alerts:** reviewers are warned when a quarter of the window is left. Missed deadlines are counted and shown to the team.
 - **Audit:** every action is recorded with who did it and when, and the record can't be edited.
 - **Reviewers:** LaZone staff with a `reviewer` custom claim. Only Cloud Functions can change a verification outcome.
 
@@ -172,26 +173,39 @@ verificationApplications/{applicationId}
   documents: [{ id, kind: "id_front" | "id_back" | "passport" | "selfie"
                        | "ifu" | "rccm" | "qualification" | "other",
                 contentType, size, uploadedAt }]  // file: verification/{uid}/{id}/{documentId}
-  callSlots: Timestamp[], callAttempts: number, consentAt
+  callSlots: Timestamp[], callWindowHours, consentAt, language?
   missing: ("identity" | "selfie" | "call_slots" | "consent")[]  // server-computed
-  feeDueXof?                              // while awaiting_fee
+  feeDueXof?, reviewHours?                // while awaiting_fee
   warnAt?, warnedAt?, expiresAt?          // housekeeping: draft deletion, unpaid closure
   closedReason?, closedAt?
   fee?: { amountXof, settledAt,           // absent when no fee applied
           source: "payment" | "waiver",
           reference }                     // opaque: ledger ID or waiver note
-  submittedAt?, reviewDueAt?, pausedAt?, pausedTotalMs
-  changeRequests: [{ at, reason, items[] }]
-  reviewerUid?, checks: { identity, business, qualifications, call:
-                          { result: "pass" | "fail" | "changes", note } }
-  decision?: { result, reason, at, by }
+  submittedAt?
+  reviewDueAt?                            // only while in review
+  reviewRemainingMs?, callTimesNeeded?    // only while changes are requested
+  changeRequests: [{ at, items[], message, documentIds }]
+  decision?: { result, message?, checks?, at }
+  reapplyAt?                              // rejected; null blocks reapplying
+  documentsDeleteAt?                      // 90 days after a decision
   createdAt, updatedAt
+
+verificationReviews/{applicationId}       // server-only: never shown to the provider
+  reviewerUid, claimedAt, unansweredCalls, documents?
+  checks: { identity, selfie, business, qualifications, call:
+            { result: "pass" | "fail" | "changes", note, at, by } }
+  alertedAt?, deadlineMissedAt?, decidedBy?, decidedAt?, fraud?
+
+verificationReviewers/{uid}               // server-only: whom to alert
+  lastSeenAt
+
+verifiedProviders/{uid}                   // the badge, written on approval
+  applicationId, checks[], categories[], verifiedAt
 
 verificationEvents/{eventId}              // append-only audit log
   applicationId, actorUid, action, details, at
 
 users/{uid}            verified: boolean, verifiedAt?, verifiedCategories?
-public profile         verified badge, copied by Cloud Functions
 ```
 
 Payments has its own collections, which verification never reads:
@@ -229,7 +243,8 @@ Functions live in `apps/mobile/backend/main/src/functions`, next to the existing
 | --- | --- | --- |
 | `saveVerificationDraft` | Callable | Creates or updates the provider's draft: categories, document list, call times. |
 | `submitVerificationApplication` | Callable | Checks that all required documents exist in Storage, then moves the draft to `awaiting_fee`, or straight to `in_review` when no fee applies or after a change request. |
-| `reviewerAction` | Callable, reviewers only | Claim, record a check, waive the fee, request changes, approve, reject, revoke. Writes the audit log, and updates `users.verified` and the public profile together. |
+| `reviewerAction` | Callable, reviewers only | Claim, record a check, waive the fee, request changes, approve, reject, revoke. Writes the audit log; approval also updates `users.verified` and `verifiedProviders`. Revoking comes with step 6. |
+| `getVerificationQueue`, `getVerificationReview` | Callable, reviewers only | The queue, and one application with its checklist and history. |
 | `getVerificationDocumentUrl` | Callable, reviewers only | Returns a 5-minute signed URL for one document and logs the access. |
 | `runVerificationSchedule` | Scheduled, hourly | Deadline alerts, warning and then closing unpaid submissions (7 business days in `awaiting_fee`), closing applications after 14 days without changes, deleting documents past retention. |
 
@@ -307,7 +322,7 @@ The app opens the web page in an in-app browser tab with `expo-web-browser`: Chr
 
 - **Rules:** separate suites for verification, payments and web sign-in. No client writes to applications, payments, events or `verified`. Storage uploads are limited to the owner's draft folder, size and type.
 - **Independence:** `pnpm test:boundaries` checks that neither feature imports the other or names its collections. Verification's emulator tests run end to end with no payment code: a waiver and a zero fee both reach review.
-- **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, `settleFee` called twice, after a waiver, on a draft (the next submission skips the fee) and after the application closed, an unpaid submission closing after 7 business days across a weekend, a crash between approval and fulfilment, the deadline pausing and resuming, two reviewers claiming at once, approval updating the public profile.
+- **Emulator:** duplicate and out-of-order webhooks, a payment racing an expiry, two payment channels on one application, `settleFee` called twice, after a waiver, on a draft (the next submission skips the fee) and after the application closed, an unpaid submission closing after 7 business days across a weekend, a crash between approval and fulfilment, the deadline pausing and resuming, two reviewers claiming at once, approval writing the badge record.
 - **Sandbox:** `momo_test` success and failure numbers.
 - **Live, before launch:** one small real payment per carrier, and one full application from upload to approval with a staff test account.
 - **App review dry run:** check the copy against Apple 3.1.3(e) and Google Play's Payments policy.
@@ -320,9 +335,9 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | --- | --- | --- | --- |
 | 1 | Remove the mock wallet, premium and payment promises from the app. | No payment method, payment confirmation or subscription UI remains; "Earnings" renamed. | Merged (PR #123). |
 | 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Merged (PR #124). Deployed on `lazonev1-5da5a`, handoff confirmed on a device, 2026-12-19. Left: Firestore TTL policies. |
-| 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Built on `feature/verification-and-payment`; see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
-| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Built on `feature/verification-and-payment` and tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; sandbox payments settled their fee exactly once, including one retried after a decline, 2026-12-23. |
-| 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Not started. |
+| 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Merged (PRs #125, #126); see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
+| 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Merged (PR #127). Tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; sandbox payments settled their fee exactly once, including one retried after a decline, 2026-12-23. |
+| 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Built on `feature/verification-and-payment` and tested on the emulators; not deployed. See [verification-reviews.md](verification-reviews.md), including the defaults taken for open questions. |
 | 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
 | 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
 
@@ -332,8 +347,7 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 
 | Question | Owner | Needed by |
 | --- | --- | --- |
-| Which categories are regulated, and whether they need a licence despite qualifications being optional. | Product, operations | Step 5 |
-| Is the 48 hours calendar time or working hours? Weekend coverage. Do Benin public holidays count as business days (also for closing unpaid submissions)? | Operations | Step 5 |
+| Is the review window calendar time (as built) or working hours? Weekend coverage. Do Benin public holidays count as business days (also for closing unpaid submissions)? | Operations | Step 5 |
 | Document retention after a decision (90 days proposed) and APDP obligations. Drafts: 30 days untouched (decided). | Product, legal | Step 5 |
 | SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
