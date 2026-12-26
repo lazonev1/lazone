@@ -41,7 +41,8 @@ export default function AccountInfoScreen() {
 	const editData = { firstName, lastName };
 
 	return (
-		<ScrollView contentContainerStyle={styles.container}>
+		<>
+		<ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
 			<ProfileAvatar uri={avatar} onChange={() => setEditPopupVisible(true)} />
 
 			<View style={styles.infoSection}>
@@ -98,12 +99,14 @@ export default function AccountInfoScreen() {
 				)}
 			</ThemedView>
 
+		</ScrollView>
+		{editPopupVisible && (
 			<EditInfoPopup
-				visible={editPopupVisible}
 				onClose={() => setEditPopupVisible(false)}
 				initialData={editData}
 			/>
-		</ScrollView>
+		)}
+		</>
 	);
 }
 
