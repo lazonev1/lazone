@@ -36,9 +36,10 @@ export default function ProviderPreviewScreen() {
     }
   };
 
-  const providerId = Array.isArray(id) ? id[0] : id;
-  const resolvedProviderId = providerId ?? user?.uid;
-  const { provider: savedProvider, isLoading, error } = useProvider(resolvedProviderId);
+  const resolvedProviderId = id === undefined
+    ? user?.uid
+    : typeof id === 'string' && id.trim() && !id.includes('/') ? id : undefined;
+  const { provider: savedProvider, isLoading, error, refetch } = useProvider(resolvedProviderId);
   const [provider, setProvider] = useState<ProviderViewModel | null>(null);
   const [portfolioExpanded, setPortfolioExpanded] = useState(false);
   const [servicesExpanded, setServicesExpanded] = useState(false);
@@ -78,7 +79,7 @@ export default function ProviderPreviewScreen() {
     setProvider(prev => prev ? { ...prev, [field]: value } : prev);
   };
 
-  if (isLoading) {
+  if (isLoading || (savedProvider && provider?.id !== savedProvider.id)) {
     return (
       <SafeAreaView style={styles.centeredState}>
         <ThemedText>{t('preview.loading')}</ThemedText>
@@ -86,22 +87,25 @@ export default function ProviderPreviewScreen() {
     );
   }
 
-  if (!provider) {
+  if (error || !savedProvider || !provider) {
     return (
       <SafeAreaView style={styles.centeredState}>
         <ThemedText type="subtitle">{t('preview.unavailableTitle')}</ThemedText>
-        <ThemedText style={styles.stateMessage}>
-          {error?.message ?? t('preview.unavailableMessage')}
+        <ThemedText accessibilityRole="alert" style={styles.stateMessage}>
+          {error ? t('preview.loadFailed') : t('preview.unavailableMessage')}
         </ThemedText>
-        <Button
-          label={t('registration.editTitle')}
-          onPress={() => router.push({
-            pathname: '/provider/registration',
-            params: { editMode: 'true', providerId: resolvedProviderId ?? '' },
-          })}
+        {error ? <Button
+          label={t('profile.retry')}
+          onPress={() => void refetch()}
           variant="primary"
           style={styles.quoteButton}
-        />
+        /> : user?.uid && resolvedProviderId === user.uid ? <Button
+          label={t('registration.title')}
+          onPress={() => router.push('/provider/registration')}
+          variant="primary"
+          style={styles.quoteButton}
+        /> : null}
+        <Button label={t('profile.goBack')} onPress={() => router.back()} variant="secondary" style={{ marginTop: 12 }} />
       </SafeAreaView>
     );
   }

@@ -5,6 +5,8 @@
     "title": "Réserver un service",
     "bookProvider": "Réserver {{name}}",
     "loadingProvider": "Chargement du prestataire...",
+    "loadFailedTitle": "Informations du prestataire indisponibles",
+    "loadFailedMessage": "Impossible de charger les services du prestataire. Vérifiez votre connexion et réessayez.",
     "unavailableTitle": "Réservation indisponible",
     "unavailableMessage": "Ce prestataire n'a pas encore publié de service. Veuillez réessayer plus tard ou choisir un autre prestataire.",
     "backToProvider": "Retour au prestataire",

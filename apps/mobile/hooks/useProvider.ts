@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   getProviderViewModel,
   getAllProvidersWithDetails,
@@ -41,7 +41,14 @@ export interface UseProviderResult {
  * @param providerId - Optional provider ID to fetch a single provider
  */
 export const useProvider = (providerId?: string): UseProviderResult => {
-  const [provider, setProvider] = useState<ProviderViewModel | null>(null);
+  const [detail, setDetail] = useState<{
+    identity: string;
+    provider: ProviderViewModel | null;
+    loading: boolean;
+    error: Error | null;
+  }>();
+  const detailRequest = useRef(0);
+  const invalidateDetail = useCallback(() => { detailRequest.current++; }, []);
   const [providers, setProviders] = useState<ProviderViewModel[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -49,26 +56,32 @@ export const useProvider = (providerId?: string): UseProviderResult => {
   // Get the current user's ID to exclude their own provider profile from lists
   const { user } = useAuth();
   const currentUserId = user?.uid;
+  const detailIdentity = JSON.stringify([providerId, currentUserId]);
 
-  // Fetch single provider when providerId is provided
-  useEffect(() => {
-    if (providerId) {
-      setIsLoading(true);
-      setError(null);
-
-      getProviderViewModel(providerId)
-        .then((data: ProviderViewModel | null) => {
-          setProvider(data);
-          setIsLoading(false);
-        })
-        .catch((err: Error) => {
-          setError(err);
-          setIsLoading(false);
-        });
-    } else {
-      setIsLoading(false);
+  // Every request is scoped to its provider and sequence. A late response
+  // from a previous route or retry must not open the wrong provider's form.
+  const refetch = useCallback(async (userLocation?: Coordinates | null) => {
+    if (!providerId) return;
+    const request = ++detailRequest.current;
+    setDetail({ identity: detailIdentity, provider: null, loading: true, error: null });
+    try {
+      const provider = await getProviderViewModel(providerId, userLocation);
+      if (request === detailRequest.current) {
+        setDetail({ identity: detailIdentity, provider, loading: false, error: null });
+      }
+    } catch (err) {
+      if (request === detailRequest.current) {
+        setDetail({ identity: detailIdentity, provider: null, loading: false,
+          error: err instanceof Error ? err : new Error('Provider load failed') });
+      }
     }
-  }, [providerId]);
+  }, [providerId, detailIdentity]);
+
+  useEffect(() => {
+    if (providerId) void refetch();
+    else setIsLoading(false);
+    return invalidateDetail;
+  }, [providerId, refetch, invalidateDetail]);
 
   /**
    * Fetches all providers with details
@@ -126,26 +139,6 @@ export const useProvider = (providerId?: string): UseProviderResult => {
   }, [currentUserId]);
 
   /**
-   * Refetches the current provider data
-   * @param userLocation - Optional user location for distance calculation
-   */
-  const refetch = useCallback(async (userLocation?: Coordinates | null) => {
-    if (!providerId) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const data = await getProviderViewModel(providerId, userLocation);
-      setProvider(data);
-    } catch (err: any) {
-      setError(err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [providerId]);
-
-  /**
    * Creates or updates a provider profile
    * @param userId - The user ID creating/updating the provider profile
    * @param providerId - Optional provider ID for updates (null for new providers)
@@ -155,7 +148,7 @@ export const useProvider = (providerId?: string): UseProviderResult => {
   const saveProviderProfile = useCallback(
     async (
       userId: string,
-      providerId: string | null,
+      targetProviderId: string | null,
       registrationData: ProviderRegistration
     ): Promise<string> => {
       setIsLoading(true);
@@ -164,15 +157,13 @@ export const useProvider = (providerId?: string): UseProviderResult => {
       try {
         const resultProviderId = await createOrUpdateProviderProfile(
           userId,
-          providerId,
+          targetProviderId,
           registrationData
         );
 
         // If we were tracking this provider, refetch it
-        if (providerId === resultProviderId) {
-          const updatedProvider = await getProviderViewModel(resultProviderId);
-          setProvider(updatedProvider);
-        }
+        // A successful durable save is not a failure merely because a
+        // subsequent read fails. The preview route loads the saved profile.
 
         return resultProviderId;
       } catch (err: any) {
@@ -185,11 +176,12 @@ export const useProvider = (providerId?: string): UseProviderResult => {
     []
   );
 
+  const currentDetail = detail?.identity === detailIdentity ? detail : undefined;
   return {
-    provider,
+    provider: currentDetail?.provider ?? null,
     providers,
-    isLoading,
-    error,
+    isLoading: providerId ? (currentDetail?.loading ?? true) : isLoading,
+    error: providerId ? (currentDetail?.error ?? null) : error,
     fetchAllProviders,
     fetchProvidersByCategory,
     searchProviders,

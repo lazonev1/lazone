@@ -78,7 +78,8 @@
   },
   "profile": {
     "loading": "Chargement des détails du prestataire...",
-    "loadFailed": "Impossible de charger le prestataire",
+    "loadFailed": "Impossible de charger ce prestataire. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
     "notFound": "Prestataire introuvable",
     "goBack": "Retour",
     "about": "À propos",
@@ -105,6 +106,7 @@
     "loading": "Chargement de votre profil prestataire…",
     "unavailableTitle": "Profil prestataire indisponible",
     "unavailableMessage": "Créez votre profil prestataire avant de le consulter.",
+    "loadFailed": "Impossible de charger votre profil. Vérifiez votre connexion et réessayez.",
     "editProfile": "Modifier le profil",
     "clientReviews": "Avis des clients",
     "permissionRequired": "Désolé, nous avons besoin de l'accès à votre galerie pour continuer !",

@@ -23,9 +23,10 @@ export default function ProviderProfileScreen() {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
+  const providerId = typeof id === 'string' && id.trim() && !id.includes('/') ? id : '';
 
   // Fetch real provider data from Firebase
-  const { provider, isLoading: providerLoading, error: providerError } = useProvider(id as string);
+  const { provider, isLoading: providerLoading, error: providerError, refetch } = useProvider(providerId || undefined);
 
   const scrollRef = useRef<ScrollView>(null);
   const aboutRef = useRef<View>(null);
@@ -74,7 +75,6 @@ export default function ProviderProfileScreen() {
   };
 
   const { isBookmarked, isBookmarkPending, toggleBookmark, isLoading, hasLoadError, refreshBookmarkIds } = useBookmarks();
-  const providerId = id.toString();
   const { toast, showToast, hideToast } = useToast();
 
   // Get current user for review submission
@@ -99,7 +99,7 @@ export default function ProviderProfileScreen() {
     updateReview,
     deleteReview,
     markHelpful,
-  } = useReviews(providerId, currentUserId);
+  } = useReviews(providerId || undefined, currentUserId);
 
   // Handler for provider responding to reviews
   const handleRespondToReview = async (reviewId: string, responseText: string) => {
@@ -122,13 +122,20 @@ export default function ProviderProfileScreen() {
     return (
       <SafeAreaView style={styles.loadingContainer}>
         <Ionicons name="alert-circle-outline" size={64} color={theme.icon} />
-        <ThemedText style={styles.errorText}>
+        <ThemedText accessibilityRole="alert" style={styles.errorText}>
           {providerError ? t('profile.loadFailed') : t('profile.notFound')}
         </ThemedText>
+        {providerError && <Button
+          label={t('profile.retry')}
+          onPress={() => void refetch()}
+          variant="primary"
+          size="small"
+          style={{ marginTop: 16 }}
+        />}
         <Button
           label={t('profile.goBack')}
           onPress={() => router.back()}
-          variant="primary"
+          variant={providerError ? 'secondary' : 'primary'}
           size="small"
           style={{ marginTop: 16 }}
         />

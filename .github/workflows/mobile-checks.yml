@@ -34,6 +34,7 @@ jobs:
       - run: pnpm --filter ./apps/mobile test:saved-providers
       - run: pnpm --filter ./apps/mobile test:review-experience
       - run: pnpm --filter ./apps/mobile test:provider-recovery
+      - run: pnpm --filter ./apps/mobile test:provider-load-recovery
       - run: pnpm --filter ./apps/mobile test:buttons
       - run: pnpm --filter ./apps/mobile test:localization
       - run: pnpm --filter ./apps/mobile test:booking-lifecycle
