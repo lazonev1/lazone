@@ -103,8 +103,8 @@ for (const language of ['en', 'fr']) {
   await instance.changeLanguage(language);
   const base = { sender: 'A long participant name', time: 'Aug 20', avatar: { uri: 'fixture' }, onPress: () => {} };
   for (const [text, typing, fromOther, expected] of [
-    ['', false, true, instance.t('messages:list.noMessagesYet')],
-    [' ', false, false, instance.t('messages:list.noMessagesYet')],
+    ['', false, true, instance.t('messages:list.previewUnavailable')],
+    [' ', false, false, instance.t('messages:list.previewUnavailable')],
     ['', true, true, instance.t('messages:list.typing')],
     ['Hello', false, false, instance.t('messages:list.fromYou', { text: 'Hello' })],
     ['Hello', false, true, 'Hello'],

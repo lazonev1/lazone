@@ -72,7 +72,7 @@ export function ConversationItem({
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
-                            {isTyping ? t('list.typing') : !text.trim() ? t('list.noMessagesYet') : isFromOther ? text : t('list.fromYou', { text })}
+                            {isTyping ? t('list.typing') : !text.trim() ? t('list.previewUnavailable') : isFromOther ? text : t('list.fromYou', { text })}
                         </ThemedText>
                     </View>
                 </View>

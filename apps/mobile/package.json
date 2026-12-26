@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "test:search-controls": "node scripts/testSearchControls.mjs",
+    "test:inbox": "node scripts/testInboxVisibility.mjs",
     "test:provider-cards": "node scripts/testProviderCards.mjs",
     "test:category-cards": "node scripts/testCategoryCards.mjs",
     "test:account-actions": "node scripts/testAccountActions.mjs",

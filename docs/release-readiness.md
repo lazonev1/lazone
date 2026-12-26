@@ -579,10 +579,19 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
-  **Draft inbox slice:** `fix/inbox-conversation-clarity` adds localized empty
-  message previews, reserves space for dates beside wrapping participant names,
-  improves date/badge contrast and names the conversation as a button. Actual
-  iOS inbox and EN/FR component checks pass; no messaging persistence changes.
+  **Draft inbox slice (PR #139):** `fix/inbox-conversation-clarity` reserves
+  space for dates beside wrapping names, improves date/badge contrast and names
+  conversation buttons. Opening a chat does not add an empty row: the inbox
+  now requires a persisted message, uses the existing atomic last-message
+  summary and checks at most one historical message for legacy records with a
+  missing summary. Existing history remains available, and no records are
+  deleted. A truly empty inbox provides a Browse providers action. Native iOS
+  verified three empty rows disappeared, two real conversations remained, and
+  reopening an empty chat then returning without sending did not add a row.
+  Actual repository tests cover first-message publication to both participants,
+  typing-only drafts, legacy recovery, chronological order and error retention;
+  localization and TypeScript pass. No new messages were sent during native
+  verification; no rules, migration, or rebuild required.
 
   **Merged shared-search slice (PR #135):** `fix/accessible-search-controls` adds a named
   search field, independent named 48-unit Clear/Filters targets, truthful filter

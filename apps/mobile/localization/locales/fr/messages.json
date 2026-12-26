@@ -1,14 +1,15 @@
 {
   "title": "Messages",
   "list": {
-    "noMessagesYet": "Aucun message pour le moment",
+    "previewUnavailable": "Aperçu du message indisponible",
     "typing": "Écrit…",
     "fromYou": "Vous : {{text}}",
     "loginTitle": "Bon retour !",
     "loginMessage": "Connectez-vous pour voir vos messages et discuter avec les prestataires.",
     "searchPlaceholder": "Rechercher des messages",
     "noResults": "Aucun message correspondant à « {{query}} »",
-    "empty": "Vos messages apparaîtront ici.",
+    "empty": "Aucune conversation pour le moment. Trouvez un prestataire pour discuter.",
+    "browseProviders": "Voir les prestataires",
     "loadError": "Impossible d’actualiser vos conversations.",
     "retry": "Réessayer"
   },

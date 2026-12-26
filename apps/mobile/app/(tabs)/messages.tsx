@@ -12,6 +12,7 @@ import { Colors } from '@/constants/Colors';
 import { LoginPrompt } from "@/components/auth/LoginPrompt";
 import SearchBar from '@/components/ui/SearchBar';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@lazone/ui';
 
 export default function Messages() {
   const navigation = useNavigation();
@@ -84,6 +85,9 @@ export default function Messages() {
                   ? t('list.noResults', { query: searchQuery })
                   : t('list.empty')}
               </ThemedText>
+              {!searchQuery && !error && (
+                <Button label={t('list.browseProviders')} onPress={() => router.push('/(tabs)')} variant="primary" style={{ marginTop: 16 }} />
+              )}
             </ThemedView>
           ) : (
             filteredConversations.map((conversation) => {
