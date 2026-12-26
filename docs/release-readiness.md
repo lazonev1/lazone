@@ -553,6 +553,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
+  **Draft review-card slice:** `fix/review-card-layout` separates the reviewer
+  identity/date from the rating and author actions, with wrapping names,
+  higher-contrast stars, localized rating accessibility labels and 48-unit
+  edit/delete targets. Actual iPhone 15 owner preview confirms the reported
+  overlapping name/stars are separated. Review regression, localization,
+  TypeScript and focused lint pass. Android/large-text/screen-reader runtime
+  checks remain open. No data changes or deployment required.
+
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
 
   **Sources:** [shared button][shared-button], [chat screen][chat-ui], [reviews UI][reviews-ui], [select control][select-ui], [bottom sheet][bottom-popup], [toast][toast-ui].

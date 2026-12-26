@@ -116,6 +116,7 @@
     "count_one": "{{count}} review",
     "count_other": "{{count}} reviews",
     "starsLabel_one": "{{count}} star",
+    "ratingUnavailable": "Rating unavailable",
     "starsLabel_other": "{{count}} stars",
     "filters": {
       "recent": "Most Recent",

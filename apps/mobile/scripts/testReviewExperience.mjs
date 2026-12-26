@@ -71,6 +71,22 @@ const displayed = tree => tree.map(node => node.props?.children)
 
 let tree = render();
 assert.equal(displayed(tree), 'New low,New high,Old high,Legacy');
+// The rating/actions must have a separate wrapping row, even with a long name.
+const longName = 'A very long reviewer name that must wrap rather than overlap the stars';
+const layoutTree = render({ reviews: [{ ...reviews[0], clientName: longName }], currentUserId: 'author', onDeleteReview: async () => {}, onUpdateReview: async () => {} });
+const header = layoutTree.find(node => node.props?.style?.gap === 4 && node.props?.style?.marginBottom === 12);
+assert.ok(header);
+const [identity, ratingRow] = header.props.children;
+assert.ok(all(identity).some(node => node.props?.children === longName));
+assert.ok(!all(identity).some(node => node.type === 'Ionicons' && node.props.name === 'star'));
+const details = all(identity).find(node => node.props?.style?.minWidth === 0);
+assert.equal(details.props.style.flex, 1);
+assert.equal(ratingRow.props.style.flexWrap, 'wrap');
+assert.ok(all(ratingRow).some(node => node.props?.accessibilityLabel === 'reviews.starsLabel'));
+for (const label of ['reviews.deleteTitle', 'reviews.editReview']) {
+  const action = control(all(ratingRow), label);
+  assert.ok(action.props.style.minWidth >= 48 && action.props.style.minHeight >= 48);
+}
 control(tree, 'reviews.filters.highest').props.onPress();
 tree = render();
 assert.equal(displayed(tree), 'New high,Old high,New low,Legacy');

@@ -108,7 +108,8 @@ export default function ReviewsComponent({
             key={star}
             name={star <= rating ? "star" : "star-outline"}
             size={size}
-            color="#FFD700"
+            color={colorScheme === 'dark' ? '#F5C66D' : '#906000'}
+            accessible={false}
           />
         ))}
       </View>
@@ -233,13 +234,16 @@ export default function ReviewsComponent({
                     <View style={styles.avatarContainer}>
                       <Ionicons name="person-circle" size={40} color={theme.icon} />
                     </View>
-                    <View>
+                    <View style={styles.reviewerDetails}>
                       <ThemedText style={styles.reviewerName}>{review.clientName}</ThemedText>
                       <ThemedText style={styles.reviewDate}>{formatDate(review.date)}</ThemedText>
                     </View>
                   </View>
-                  <View style={styles.reviewHeaderRight}>
-                    {renderStarRating(review.rating)}
+                  <View style={styles.reviewRatingRow}>
+                    <View accessible accessibilityLabel={Number.isInteger(review.rating) && review.rating >= 1 && review.rating <= 5 ? t('reviews.starsLabel', { count: review.rating }) : t('reviews.ratingUnavailable')}>
+                      {renderStarRating(review.rating)}
+                    </View>
+                    <View style={styles.reviewActions}>
                     {/* Delete button - only for review author */}
                     {currentUserId && currentUserId === review.userId && onDeleteReview && (
                       <TouchableOpacity
@@ -270,6 +274,7 @@ export default function ReviewsComponent({
                         <Ionicons name="create-outline" size={18} color={theme.tint} />
                       </TouchableOpacity>
                     )}
+                    </View>
                   </View>
                 </View>
                 
@@ -593,26 +598,39 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   reviewHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    gap: 4,
     marginBottom: 12,
   },
   reviewerInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    flex: 1,
   },
-  reviewHeaderRight: {
-    alignItems: 'flex-end',
+  reviewerDetails: {
+    flex: 1,
+    minWidth: 0,
+  },
+  reviewRatingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
     gap: 8,
   },
+  reviewActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    marginLeft: 'auto',
+  },
   deleteButton: {
-    padding: 4,
-    marginTop: 4,
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   avatarContainer: {
     marginRight: 12,
+    flexShrink: 0,
   },
   reviewerName: {
     fontWeight: '600',
