@@ -16,9 +16,12 @@ import Toast from '@/components/ui/Toast';
 import { useToast } from '@/hooks/useToast';
 import * as messageRepository from '@/repositories/messageRepository';
 import { useTranslation } from 'react-i18next';
+import { formatProviderServicePrice, formatProviderStartingPrice } from '@/utils/providerPricePresentation';
 
 export default function ProviderProfileScreen() {
   const { t } = useTranslation('provider');
+  const { t: priceText, i18n } = useTranslation('explore');
+  const priceLocale = i18n.resolvedLanguage?.startsWith('fr') ? 'fr-FR' : 'en-US';
   const { t: accountText } = useTranslation('account');
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
@@ -137,6 +140,7 @@ export default function ProviderProfileScreen() {
   }
 
   const hasBookableServices = provider.services.length > 0;
+  const startingPrice = formatProviderStartingPrice(provider, priceLocale);
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
@@ -285,7 +289,7 @@ export default function ProviderProfileScreen() {
               {(servicesExpanded ? provider.services : provider.services.slice(0, 1)).map((service, i) => (
                 <View key={service.id || i} style={styles.serviceCard}>
                   <ThemedText type="defaultSemiBold">{service.name}</ThemedText>
-                  <ThemedText style={{ color: '#FF9900' }}>{service.price} CFA</ThemedText>
+                  <ThemedText style={{ color: theme.text }}>{formatProviderServicePrice(service.price, priceLocale) ?? priceText('search.priceUnavailable')}</ThemedText>
                   <ThemedText style={{ fontSize: 12 }}>{service.availability}</ThemedText>
                 </View>
               ))}
@@ -352,7 +356,7 @@ export default function ProviderProfileScreen() {
 
         <View style={styles.section}>
           <ThemedText type="subtitle">{t('profile.pricingEstimate')}</ThemedText>
-          <ThemedText>{provider.pricing}</ThemedText>
+          <ThemedText>{startingPrice === undefined ? priceText('search.priceUnavailable') : priceText('search.fromPrice', { price: startingPrice })}</ThemedText>
           <Button
             label={hasBookableServices ? t('profile.bookNow') : t('profile.bookingUnavailable')}
             disabled={!hasBookableServices}

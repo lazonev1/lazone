@@ -13,9 +13,12 @@ import { useProvider } from '@/hooks/useProvider';
 import { useReviews } from '@/hooks/useReviews';
 import { useAuth } from '@/contexts/auth';
 import { useTranslation } from 'react-i18next';
+import { formatProviderServicePrice, formatProviderStartingPrice } from '@/utils/providerPricePresentation';
 
 export default function ProviderPreviewScreen() {
   const { t } = useTranslation('provider');
+  const { t: priceText, i18n } = useTranslation('explore');
+  const priceLocale = i18n.resolvedLanguage?.startsWith('fr') ? 'fr-FR' : 'en-US';
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
@@ -164,6 +167,7 @@ export default function ProviderPreviewScreen() {
     }
   };
 
+  const startingPrice = formatProviderStartingPrice(provider, priceLocale);
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Animated.View style={[styles.tabsRowSticky, { opacity: stickyHeaderOpacity }]}> 
@@ -259,7 +263,7 @@ export default function ProviderPreviewScreen() {
           {(servicesExpanded ? provider.services : provider.services.slice(0, 1)).map((service, i) => (
             <View key={i} style={styles.serviceCard}>
               <ThemedText type="defaultSemiBold">{service.name}</ThemedText>
-              <ThemedText style={{ color: '#FF9900' }}>{service.price}</ThemedText>
+              <ThemedText style={{ color: theme.text }}>{formatProviderServicePrice(service.price, priceLocale) ?? priceText('search.priceUnavailable')}</ThemedText>
               <ThemedText style={{ fontSize: 12 }}>{service.availability}</ThemedText>
             </View>
           ))}
@@ -288,7 +292,7 @@ export default function ProviderPreviewScreen() {
 
         <View style={styles.section}>
           <ThemedText type="subtitle">{t('profile.pricingEstimate')}</ThemedText>
-          <ThemedText>{provider.pricing}</ThemedText>
+          <ThemedText>{startingPrice === undefined ? priceText('search.priceUnavailable') : priceText('search.fromPrice', { price: startingPrice })}</ThemedText>
           <Button
             label={t('preview.editProfile')}
             onPress={handleEditProfile}
