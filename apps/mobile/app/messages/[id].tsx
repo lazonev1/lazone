@@ -1,14 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, Image, FlatList, TextInput, TouchableOpacity, Appearance, Alert, ActivityIndicator, useWindowDimensions, AppState, AppStateStatus, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, Image, FlatList, TextInput, TouchableOpacity, Appearance, ActivityIndicator, useWindowDimensions, AppState, AppStateStatus, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, useIsFocused, useLocalSearchParams } from 'expo-router';
-import {
-  RecordingPresets,
-  requestRecordingPermissionsAsync,
-  setAudioModeAsync,
-  useAudioRecorder,
-  useAudioRecorderState,
-} from 'expo-audio';
 import { ThemedText } from '@/components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
@@ -27,11 +20,7 @@ export default function ConversationScreen() {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const scrollRef = useRef<FlatList<DisplayItem> | null>(null);
-  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const recorderState = useAudioRecorderState(audioRecorder);
   const [messageText, setMessageText] = useState('');
-  const isRecording = recorderState.isRecording;
-  const isRecordingRef = useRef(false);
   const [appState, setAppState] = useState<AppStateStatus>(AppState.currentState);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingSentRef = useRef(false);
@@ -150,74 +139,8 @@ export default function ConversationScreen() {
     if (!isFocused || appState !== 'active') clearTyping();
   }, [appState, clearTyping, isFocused]);
 
-  useEffect(() => {
-    isRecordingRef.current = isRecording;
-  }, [isRecording]);
-
   // Clean up typing status on unmount
-  useEffect(() => {
-    return () => {
-      clearTyping();
-      if (isRecordingRef.current) {
-        isRecordingRef.current = false;
-        try {
-          void audioRecorder.stop().catch(() => {});
-        } catch {
-          // Expo may release the native recorder before React runs cleanup.
-        }
-      }
-    };
-  }, [audioRecorder, clearTyping]);
-
-  const formatDuration = (durationMillis: number) => {
-    const totalSeconds = Math.floor(durationMillis / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-  };
-
-  const handleVoiceRecord = useCallback(async () => {
-    if (!userId) return;
-
-    if (isRecording) {
-      try {
-        const durationMillis = audioRecorder.getStatus().durationMillis;
-        isRecordingRef.current = false;
-        await audioRecorder.stop();
-
-        await setAudioModeAsync({
-          allowsRecording: false,
-        });
-
-        const voiceNoteText = t('chat.voiceNote', { duration: formatDuration(durationMillis) });
-        await sendMessage(userId, voiceNoteText);
-      } catch (err) {
-        console.error('Failed to stop recording:', err);
-        Alert.alert(t('common:alerts.error'), t('chat.voiceSaveFailed'));
-      }
-      return;
-    }
-
-    try {
-      const permission = await requestRecordingPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert(t('chat.micPermissionTitle'), t('chat.micPermissionMessage'));
-        return;
-      }
-
-      await setAudioModeAsync({
-        allowsRecording: true,
-        playsInSilentMode: true,
-      });
-
-      await audioRecorder.prepareToRecordAsync();
-      audioRecorder.record();
-      isRecordingRef.current = true;
-    } catch (err) {
-      console.error('Failed to start recording:', err);
-      Alert.alert(t('common:alerts.error'), t('chat.voiceStartFailed'));
-    }
-  }, [audioRecorder, isRecording, sendMessage, userId, t]);
+  useEffect(() => clearTyping, [clearTyping]);
 
   const handleSendMessage = async () => {
     if (!messageText.trim() || !userId) return;
@@ -405,15 +328,7 @@ export default function ConversationScreen() {
 
         {!peerError && <View style={[styles.inputContainer, { paddingBottom: insets.bottom > 0 ? insets.bottom : 8 }]}>
           <View style={styles.inputWrapper}>
-            <TouchableOpacity
-              style={styles.inputButton}
-              onPress={() => Alert.alert(t('chat.comingSoon'))}
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.addAttachment')}
-            >
-              <Ionicons name='add-outline' size={24} color='#0A58A5' />
-            </TouchableOpacity>
-
+            {/* Media actions require real upload, authorization and playback before exposure. */}
             <TextInput
               style={styles.input}
               placeholder={t('chat.inputPlaceholder')}
@@ -427,20 +342,12 @@ export default function ConversationScreen() {
           </View>
 
           <TouchableOpacity
-            style={[styles.voiceButton, isRecording && styles.voiceButtonRecording]}
-            onPress={handleVoiceRecord}
-            accessibilityRole="button"
-            accessibilityLabel={isRecording ? t('chat.stopRecording') : t('chat.recordVoice')}
-          >
-            <Ionicons name={isRecording ? 'stop' : 'mic'} size={20} color='#fff' />
-          </TouchableOpacity>
-
-          <TouchableOpacity
             style={[styles.sendButton, !messageText.trim() && styles.sendButtonDisabled]}
             disabled={!messageText.trim()}
             onPress={handleSendMessage}
             accessibilityRole="button"
             accessibilityLabel={t('chat.sendMessage')}
+            accessibilityState={{ disabled: !messageText.trim() }}
           >
             <Ionicons name="send" size={20} color="#fff" />
           </TouchableOpacity>
@@ -551,14 +458,9 @@ function createStyles(theme: any, colorScheme: any) {
       paddingRight: 4,
       maxHeight: 100,
     },
-    inputButton: {
-      justifyContent: 'center',
-      alignItems: 'center',
-      width: 44,
-      height: 44,
-    },
     input: {
       flex: 1,
+      minHeight: 48,
       fontSize: 16,
       color: theme.text,
       paddingVertical: 10,
@@ -566,23 +468,11 @@ function createStyles(theme: any, colorScheme: any) {
     },
     sendButton: {
       backgroundColor: '#0A58A5',
-      width: 44,
-      height: 44,
-      borderRadius: 22,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       justifyContent: 'center',
       alignItems: 'center',
-    },
-    voiceButton: {
-      backgroundColor: '#0A58A5',
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginRight: 8,
-    },
-    voiceButtonRecording: {
-      backgroundColor: '#C0392B',
     },
     sendButtonDisabled: {
       backgroundColor: '#0A58A5AA',

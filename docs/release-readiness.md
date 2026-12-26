@@ -699,6 +699,16 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### C02 · Voice, attachments, review images, and optional public media
 
+  **Draft interim text-only composer:** `fix/chat-composer-controls` removes the
+  placeholder attachment action and recording flow that sent only a duration
+  marker, not audio. Keeps existing text sending, typing, history and retry;
+  enlarges Send to 48 units and exposes its disabled state. Existing media
+  records and native dependencies are untouched. Real media upload, authorized
+  retrieval and playback remain C02 work; no claim of implemented audio delivery.
+  Actual iOS existing conversation renders history and enables/disables Send
+  as a draft is entered/cleared; no test message was sent. Source contracts,
+  localization and TypeScript pass; existing chat effect lint warning remains.
+
 - [ ] **Decision needed:** Which media features must launch? Current voice recording sends only a text duration marker and discards the recording; attachment controls say Coming soon. Review image uploads remain disabled.
 
   **Sources:** [chat screen][chat-ui], [upload service][storage-service], [Storage rules][storage-rules].
