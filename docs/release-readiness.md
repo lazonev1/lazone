@@ -579,6 +579,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U04 · P1 · Complete localization, not just translation resources
 
+  **Draft provider-label slice:** `fix/provider-category-labels` replaces raw
+  stored category IDs in visitor profiles and owner previews with render-time
+  names from the existing EN/FR catalogue, preserving custom professional titles
+  and stored data. Actual iOS search/profile/Back testing passed `home` →
+  `Home Services`; ten-category/locale/fallback regressions and existing checks
+  cover the change. Native French/owner-preview/Android/speech checks remain
+  open. No deployment/build/migration. See [flow and evidence](provider-category-labels.md).
+
 - [ ] **Problem:** EN/FR keys match, but hardcoded strings remain in shared controls, service errors, fallback labels, dates/typing/read previews, and server notifications. Resource copy still describes provider completion in places that now require requester confirmation. Saved language loads asynchronously, and some formatting follows device locale or forced French rather than the selected language.
 
   **Sources:** [localization setup][localization], [locale resources][locales], [select control][select-ui], [provider mapping][provider-repo], [date helpers][date-utils], [Functions][functions].

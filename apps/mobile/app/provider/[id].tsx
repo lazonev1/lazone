@@ -16,6 +16,7 @@ import Toast from '@/components/ui/Toast';
 import { useToast } from '@/hooks/useToast';
 import * as messageRepository from '@/repositories/messageRepository';
 import { useTranslation } from 'react-i18next';
+import { getProviderCategoryLabel } from '@/utils/providerCategoryLabel';
 
 export default function ProviderProfileScreen() {
   const { t } = useTranslation('provider');
@@ -187,7 +188,7 @@ export default function ProviderProfileScreen() {
                 />
               </TouchableOpacity>
             </View>
-            <ThemedText>{provider.profession}</ThemedText>
+            <ThemedText>{getProviderCategoryLabel(provider)}</ThemedText>
             {reviewStats.totalReviews > 0 && (
               <ThemedText style={styles.rating}>{t('profile.ratingSummary', {
                 rating: reviewStats.averageRating, count: reviewStats.totalReviews,
