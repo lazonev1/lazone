@@ -572,7 +572,18 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
-  **Draft review-card slice:** `fix/review-card-layout` separates the reviewer
+  **Draft shared-search slice:** `fix/accessible-search-controls` adds a named
+  search field, independent named 48-unit Clear/Filters targets, truthful filter
+  expansion state, clear/refocus behavior, reactive colors and no dead callback
+  controls. Existing search behavior is preserved; EN/FR/component/search/
+  TypeScript/lint checks cover the slice. Subsequent actual iPhone 15/iOS 17.5
+  testing passed home/results Clear without navigation, focused caret, real
+  query submission, Filters/Hide with exposed expanded state, and query
+  preservation. No records were written. Native keyboard visibility retention,
+  Android/large-font/speech checks remain open; this is not U02 completion.
+  See [scope and pending checks](accessible-search-controls.md).
+
+  **Merged review-card slice (PR #138):** `fix/review-card-layout` separates the reviewer
   identity/date from the rating and author actions, with wrapping names,
   original gold stars, localized rating accessibility labels and 48-unit
   edit/delete targets. Actual iPhone 15 owner preview confirms the reported
