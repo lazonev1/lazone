@@ -70,6 +70,11 @@ assert.equal(instance.t('messages:list.fromYou', { text: 'Bonjour' }), 'Vous : B
 assert.equal(instance.t('explore:search.found', { count: 2 }), '2 résultats trouvés');
 await instance.changeLanguage('en');
 assert.equal(instance.t('messages:list.fromYou', { text: 'Hello' }), 'You: Hello');
+const notifications = readFileSync(new URL('../app/account/subscreens/notifications.tsx', import.meta.url), 'utf8');
+assert.match(notifications, /<View style=\{styles.masterRow\}>/);
+assert.match(notifications, /value=\{allState === 'on'\}\s+accessibilityLabel=\{t\('notifications.allTitle'\)\}/);
+assert.match(notifications, /value=\{isEnabled\}\s+accessibilityLabel=\{title\}\s+accessibilityHint=\{description\}/);
+assert.match(notifications, /accessibilityLabel=\{t\('notifications.enableAll'\)\}/);
 assert.equal(instance.t('explore:search.found', { count: 1 }), 'Found 1 result');
 
 // Compile the real pure helper and adapter, without native localization modules.

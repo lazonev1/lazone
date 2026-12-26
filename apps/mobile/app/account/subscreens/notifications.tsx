@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Switch } from 'react-native';
+import { Appearance, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Switch } from 'react-native';
 import { useNavigation } from 'expo-router';
-import { Appearance } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { ThemedText } from '@/components/ThemedText';
 import { useAuth } from '@/contexts/auth';
@@ -93,7 +92,7 @@ export default function NotificationsScreen() {
       <ScrollView style={styles.scrollContent}>
         {/* ── Master toggle ──────────────────────────────── */}
         <View style={styles.card}>
-          <TouchableOpacity style={styles.masterRow} onPress={() => toggle('all')}>
+          <View style={styles.masterRow}>
             <Ionicons
               name={
                 allState === 'on'
@@ -105,6 +104,7 @@ export default function NotificationsScreen() {
               size={24}
               color={allState === 'off' ? '#666' : '#e1a100'}
               style={styles.rowIcon}
+              accessible={false}
             />
             <View style={styles.rowText}>
               <ThemedText type="defaultSemiBold">{t('notifications.allTitle')}</ThemedText>
@@ -117,18 +117,19 @@ export default function NotificationsScreen() {
               </ThemedText>
             </View>
             {allState === 'mixed' ? (
-              <View style={styles.mixedIndicator}>
-                <Ionicons name="notifications" size={24} color="#0A58A5" />
-              </View>
+              <TouchableOpacity style={styles.mixedIndicator} accessibilityRole="button" accessibilityLabel={t('notifications.enableAll')} accessibilityHint={t('notifications.someEnabled')} onPress={() => toggle('all')}>
+                <Ionicons name="notifications" size={24} color="#0A58A5" accessible={false} />
+              </TouchableOpacity>
             ) : (
               <Switch
                 value={allState === 'on'}
+                accessibilityLabel={t('notifications.allTitle')}
                 onValueChange={() => toggle('all')}
                 trackColor={{ false: colorScheme === 'dark' ? '#444' : '#d9d9d9', true: '#0A58A5' }}
                 thumbColor="#fff"
               />
             )}
-          </TouchableOpacity>
+          </View>
         </View>
 
         {/* ── Individual toggles ─────────────────────────── */}
@@ -214,6 +215,7 @@ function NotificationRow({
         size={24}
         color={isEnabled ? '#e1a100' : '#666'}
         style={styles.rowIcon}
+        accessible={false}
       />
       <View style={styles.rowText}>
         <ThemedText type="defaultSemiBold">{title}</ThemedText>
@@ -221,6 +223,8 @@ function NotificationRow({
       </View>
       <Switch
         value={isEnabled}
+        accessibilityLabel={title}
+        accessibilityHint={description}
         onValueChange={onToggle}
         trackColor={{ false: colorScheme === 'dark' ? '#444' : '#d9d9d9', true: '#0A58A5' }}
         thumbColor="#fff"
@@ -278,6 +282,10 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
     mixedIndicator: {
       backgroundColor: 'rgba(10, 88, 165, 0.15)',
       borderRadius: 16,
+      minWidth: 48,
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
       padding: 4,
     },
   });

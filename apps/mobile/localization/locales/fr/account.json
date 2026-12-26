@@ -62,6 +62,7 @@
     "notConfirmed": "non confirmé"
   },
   "notifications": {
+    "enableAll": "Activer toutes les notifications",
     "title": "Notifications",
     "allTitle": "Toutes les notifications",
     "allEnabled": "Toutes les notifications sont activées",

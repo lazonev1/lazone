@@ -553,6 +553,12 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
+  **Draft notification-control slice:** `fix/notification-switch-accessibility`
+  adds actual localized switch names/hints and removes nested master touch
+  targets while preserving mixed-state enable-all behavior. Actual iOS tree
+  exposes all six switches with correct names; no preferences changed in the
+  walkthrough. Existing notification persistence/security work remains separate.
+
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
 
   **Sources:** [shared button][shared-button], [chat screen][chat-ui], [reviews UI][reviews-ui], [select control][select-ui], [bottom sheet][bottom-popup], [toast][toast-ui].

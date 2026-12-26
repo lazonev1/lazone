@@ -64,6 +64,7 @@
   "notifications": {
     "title": "Notifications",
     "allTitle": "All Notifications",
+    "enableAll": "Enable all notifications",
     "allEnabled": "All notifications are enabled",
     "allDisabled": "All notifications are disabled",
     "someEnabled": "Some notifications are enabled",
