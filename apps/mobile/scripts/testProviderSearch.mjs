@@ -21,6 +21,7 @@ function loadTypeScript(url, overrides = {}) {
 }
 
 const { filterProviders, getStartingPrice } = loadTypeScript(new URL('../utils/providerSearch.ts', import.meta.url));
+const { formatProviderServicePrice, formatProviderStartingPrice } = loadTypeScript(new URL('../utils/providerPricePresentation.ts', import.meta.url));
 const { DEFAULT_FILTERS, FILTER_RANGES } = loadTypeScript(new URL('../types/filters.ts', import.meta.url));
 assert.equal(DEFAULT_FILTERS.maxPrice, FILTER_RANGES.price.maximumValue);
 assert.equal(DEFAULT_FILTERS.radius, FILTER_RANGES.radius.maximumValue);
@@ -38,6 +39,11 @@ const remote = fixture('remote', { remoteService: true, location: { latitude: 48
 const all = [nearby, mixed, unknown, remote];
 const ids = values => Array.from(values, value => value.id).sort();
 assert.equal(getStartingPrice(mixed), 5000);
+assert.equal(formatProviderServicePrice('50000', 'en-US'), '50,000 CFA');
+assert.equal(formatProviderServicePrice('50000', 'fr-FR'), `${(50000).toLocaleString('fr-FR')} CFA`);
+assert.equal(formatProviderServicePrice('unknown', 'en-US'), undefined);
+assert.equal(formatProviderStartingPrice(mixed, 'en-US'), '5,000');
+assert.equal(formatProviderStartingPrice(unknown, 'en-US'), undefined);
 assert.equal(getStartingPrice(unknown), undefined);
 assert.equal(getStartingPrice(fixture('malformed', { services: [{ price: null }, { price: {} }] })), undefined);
 assert.equal(getStartingPrice(fixture('invalid', { services: [{ price: '-1' }, { price: '1e3' }, { price: 'Infinity' }] })), undefined);
