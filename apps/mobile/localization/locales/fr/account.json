@@ -1,5 +1,43 @@
 {
   "title": "Compte",
+  "passwordChange": {
+    "title": "Changer le mot de passe",
+    "description": "Confirmez votre mot de passe actuel, puis choisissez-en un nouveau. La connexion par téléphone et vos données restent inchangées.",
+    "current": "Mot de passe actuel",
+    "new": "Nouveau mot de passe",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "show": "Afficher les mots de passe",
+    "hide": "Masquer les mots de passe",
+    "save": "Mettre à jour le mot de passe",
+    "saving": "Mise à jour du mot de passe…",
+    "forgot": "Mot de passe actuel oublié ?",
+    "back": "Retour au changement de mot de passe",
+    "successTitle": "Mot de passe mis à jour",
+    "success": "Utilisez votre nouveau mot de passe lors de votre prochaine connexion par e-mail. La connexion par téléphone reste inchangée.",
+    "done": "Terminé",
+    "unsupported": "Ce compte n'a pas de connexion par e-mail et mot de passe. Vous pouvez en ajouter une dans Modes de connexion sans modifier la connexion par téléphone.",
+    "errors": {
+      "required": "Remplissez les trois champs de mot de passe.",
+      "mismatch": "Les nouveaux mots de passe ne correspondent pas.",
+      "samePassword": "Choisissez un mot de passe différent du mot de passe actuel.",
+      "unsupported": "Ce compte n'a pas de connexion par e-mail et mot de passe. Ouvrez Modes de connexion pour en ajouter une.",
+      "sessionChanged": "Votre session a changé ou a expiré. Reconnectez-vous avant de modifier votre mot de passe.",
+      "wrongPassword": "Le mot de passe actuel est incorrect. Réessayez ou utilisez la récupération du mot de passe.",
+      "network": "Connexion impossible. Vérifiez votre connexion et réessayez.",
+      "tooManyRequests": "Trop de tentatives. Patientez un peu avant de réessayer.",
+      "policy": "Choisissez un mot de passe conforme aux exigences de sécurité du compte.",
+      "busy": "Une mise à jour du mot de passe est déjà en cours.",
+      "unavailable": "Impossible de mettre à jour votre mot de passe. Veuillez réessayer."
+    },
+    "policy": {
+      "minLength": "Au moins {{count}} caractères.",
+      "maxLength": "Au maximum {{count}} caractères.",
+      "lowercase": "Incluez une lettre minuscule.",
+      "uppercase": "Incluez une lettre majuscule.",
+      "number": "Incluez un chiffre.",
+      "symbol": "Incluez un symbole."
+    }
+  },
   "menu": {
     "savedBusinesses": "Entreprises enregistrées",
     "referFriend": "Parrainer un ami",

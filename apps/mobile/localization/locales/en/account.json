@@ -1,5 +1,43 @@
 {
   "title": "Account",
+  "passwordChange": {
+    "title": "Change password",
+    "description": "Confirm your current password, then choose a new one. Your phone sign-in and account data stay unchanged.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "show": "Show passwords",
+    "hide": "Hide passwords",
+    "save": "Update password",
+    "saving": "Updating password…",
+    "forgot": "Forgot your current password?",
+    "back": "Back to change password",
+    "successTitle": "Password updated",
+    "success": "Use your new password next time you sign in with email. Your phone sign-in is unchanged.",
+    "done": "Done",
+    "unsupported": "This account has no email/password sign-in. You can add one in Sign-in methods without changing your phone sign-in.",
+    "errors": {
+      "required": "Complete all three password fields.",
+      "mismatch": "The new passwords do not match.",
+      "samePassword": "Choose a password different from your current one.",
+      "unsupported": "This account has no email/password sign-in. Open Sign-in methods to add one.",
+      "sessionChanged": "Your session changed or expired. Sign in again before changing your password.",
+      "wrongPassword": "Your current password is incorrect. Try again or use password recovery.",
+      "network": "Could not connect. Check your connection and try again.",
+      "tooManyRequests": "Too many attempts. Wait a little before trying again.",
+      "policy": "Choose a password that meets the account security requirements.",
+      "busy": "A password update is already in progress.",
+      "unavailable": "Could not update your password. Please try again."
+    },
+    "policy": {
+      "minLength": "At least {{count}} characters.",
+      "maxLength": "No more than {{count}} characters.",
+      "lowercase": "Include a lowercase letter.",
+      "uppercase": "Include an uppercase letter.",
+      "number": "Include a number.",
+      "symbol": "Include a symbol."
+    }
+  },
   "menu": {
     "savedBusinesses": "Saved Businesses",
     "referFriend": "Refer a Friend",

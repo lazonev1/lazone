@@ -31,6 +31,7 @@ jobs:
       - run: pnpm --filter ./apps/mobile lint
       - run: pnpm --filter ./apps/mobile typecheck
       - run: pnpm --filter ./apps/mobile test:account-actions
+      - run: pnpm --filter ./apps/mobile test:password-change
       - run: pnpm --filter ./apps/mobile test:saved-providers
       - run: pnpm --filter ./apps/mobile test:review-experience
       - run: pnpm --filter ./apps/mobile test:provider-recovery
@@ -56,3 +57,4 @@ jobs:
       - run: pnpm --filter ./apps/web build
       - run: pnpm --filter ./apps/web test:sign-in:emulator
       - run: cd apps/mobile && pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-recovery --only auth "node scripts/testPasswordRecovery.mjs"
+      - run: cd apps/mobile && pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-password-change --only auth "pnpm test:password-change:emulator"
