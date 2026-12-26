@@ -1,6 +1,7 @@
 {
   "title": "Messages",
   "list": {
+    "noMessagesYet": "Aucun message pour le moment",
     "typing": "Écrit…",
     "fromYou": "Vous : {{text}}",
     "loginTitle": "Bon retour !",
