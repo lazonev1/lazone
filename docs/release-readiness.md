@@ -319,6 +319,16 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### B08 · P1 · Finish navigation and authenticated-action continuity
 
+  **Draft authenticated return slice:** `fix/auth-return-destination` carries
+  allowlisted public provider/review, booking-form and tab destinations through
+  sign-in and profile completion. Waits for profile hydration and refuses a
+  self-booking return; existing authorization remains authoritative. Save and
+  Message return to the correct provider for an explicit action (no automatic
+  data mutation). Login chooser has a visible Back action. Automated route,
+  profile/review/account tests and TypeScript pass; native guest→login→return
+  requires a disposable signed-out test account and remains pending. No rules,
+  storage, or deployment changes.
+
 - [ ] **Problem:** Guest booking/message/save actions lose their destination after login; registration/owner preview need consistent route guards. Success/profile/details navigation needs a tested stack rather than accumulating form/profile screens.
 
   **Sources:** [root navigation][root-layout], [login prompt][login-prompt], [booking success][booking-success], [provider profile][provider-ui].

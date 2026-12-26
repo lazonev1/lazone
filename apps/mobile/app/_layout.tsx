@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { useFonts } from 'expo-font';
-import { Stack, useRouter, useSegments, usePathname } from 'expo-router';
+import { Stack, useRouter, useSegments, usePathname, useGlobalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import '@/localization';
@@ -17,14 +17,16 @@ import {
 } from '@/services/notifications/messageHandlers';
 import NotificationBanner from '@/components/ui/NotificationBanner';
 import { useTranslation } from 'react-i18next';
+import { authReturnDestination, parseAuthReturn } from '@/utils/authReturn';
 
 
 function RootLayoutNav() {
-  const { isAuthenticated, loading, profileMissing } = useAuth();
+  const { isAuthenticated, loading, profileMissing, profileLoading, profileError, user, userProfile } = useAuth();
   const { t } = useTranslation('auth');
   const segments = useSegments();
   const router = useRouter();
   const pathname = usePathname();
+  const { returnTo, returnId, providerId } = useGlobalSearchParams();
 
   const currentPathRef = useRef<string | null>(null);
   useEffect(() => {
@@ -67,6 +69,8 @@ function RootLayoutNav() {
     }
 
     const inAuthGroup = segments[0] === '(auth)';
+    if (inAuthGroup && isAuthenticated && (profileLoading || (!userProfile && !profileMissing && !profileError))) return;
+    const intent = inAuthGroup ? parseAuthReturn(returnTo, returnId) : undefined;
     const onCompleteProfile = inAuthGroup && (segments as string[])[1] === 'complete-profile';
     // Route areas that require authentication. Bookings span two prefixes: the
     // tab is /booked, its detail and creation stack is /booking/* — same feature,
@@ -85,18 +89,18 @@ function RootLayoutNav() {
     // A signed-in account without a profile (new phone number, interrupted
     // signup) must finish creating it before using the app.
     if (isAuthenticated && profileMissing) {
-      if (!onCompleteProfile) router.replace('/(auth)/complete-profile');
+      if (!onCompleteProfile) router.replace({ pathname: '/(auth)/complete-profile', params: intent ?? {} });
     }
     // If authenticated and in auth group, redirect to home
     else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(tabs)');
+      router.replace(profileError ? '/(tabs)/account' : authReturnDestination(intent, user?.uid));
     }
     // If not authenticated and trying to access protected route, redirect to login
     else if (!isAuthenticated && (inProtectedRoute || onCompleteProfile)) {
-      router.replace('/(auth)/login');
+      router.replace({ pathname: '/(auth)/login', params: pathname === '/booking/new' ? parseAuthReturn('booking', providerId) ?? {} : {} });
     }
     // Otherwise, allow browsing (home, explore, provider details) without auth
-  }, [isAuthenticated, profileMissing, segments, loading, pathname, router]);
+  }, [isAuthenticated, profileMissing, profileLoading, profileError, userProfile, segments, loading, pathname, router, returnTo, returnId, providerId, user?.uid]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
