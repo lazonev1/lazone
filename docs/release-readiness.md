@@ -309,6 +309,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### B07 · P1 · Define scheduling, cancellation, and stalled-job escape paths
 
+  **Provider history slice:** Business now has accessible Completed and Cancelled/declined history filters over the existing authorized booking stream. Both open the appropriate provider booking details; cancelled records do not contribute to completed value or completed count, and failed synchronization cannot masquerade as an empty history. Actual dashboard and segmented-control tests cover EN/FR labels, switching, navigation, empty states and unchanged financial metrics. TypeScript and localization pass. Native verification remains pending while the simulator window is unavailable. No status, scheduling, payment, rules, data or rebuild change; the product policy decisions below remain open.
+
 - [ ] **Problem:** The data captures a preferred date/time but not a complete availability/service-area/duration contract. Late, abandoned, disputed, or indefinitely awaiting-confirmation work lacks a complete operational path. Declined/cancelled history is not equally discoverable for providers.
 
   **Sources:** [booking model][booking-model], [booking service][booking-service], [business dashboard][business-ui], [provider registration][registration-ui].

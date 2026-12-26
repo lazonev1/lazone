@@ -177,6 +177,12 @@
     "completedBookings": "Réservations terminées",
     "valueUnavailable": "Montant indisponible",
     "noCompleted": "Aucune réservation terminée pour le moment",
+    "history": {
+      "title": "Historique des réservations",
+      "completed": "Terminées ({{count}})",
+      "cancelled": "Annulées / refusées ({{count}})",
+      "noCancelled": "Aucune réservation annulée ou refusée pour le moment"
+    },
     "manage": "Gérer",
     "quickActions": {
       "portfolio": "Portfolio",
