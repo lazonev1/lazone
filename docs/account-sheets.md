@@ -67,3 +67,18 @@ Small viewport sizing is automated coverage. These remain broader U02/U03 releas
 checks, not evidence that the entire accessibility backlog is complete.
 
 No Firebase deployment, migration, dependency change or new EAS build is required.
+
+## Review follow-up: switching fields with the keyboard open
+
+The scrolling body now also checks visibility when a child input receives focus.
+Previously, switching fields could leave a clipped input hidden because neither
+the keyboard-show event nor a layout change necessarily fires again.
+
+The regression test changes the focused input and invokes focus alone, without
+keyboard/layout events. It covers a field below the viewport, a field above it,
+an already-visible field (no jump), and focus while the keyboard is hidden.
+On the actual iPhone 15/iOS 17.5 account editor, switching first/last-name focus
+with the software keyboard still open, first-tap Save confirmation, and
+keyboard-open Cancel/discard/reopen passed. The normal two-field form fits this
+device; clipped-field scrolling is automated coverage, not a claimed native
+small-screen test. No profile changes were submitted in this follow-up.

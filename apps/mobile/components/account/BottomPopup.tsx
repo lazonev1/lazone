@@ -117,6 +117,9 @@ export function BottomPopup({ visible, onClose, title, children, footer, dismiss
             ref={body}
             style={styles.body}
             onLayout={revealFocusedInput}
+            // TextInput focus bubbles here even when the keyboard stays open
+            // and neither its visibility nor the body's layout changes.
+            onFocus={revealFocusedInput}
             onContentSizeChange={(_width, contentSize) => setContentHeight(contentSize)}
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
