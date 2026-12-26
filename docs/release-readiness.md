@@ -541,6 +541,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U01 · P1 · Establish a coherent, accessible design system
 
+  **Draft category-card slice:** `fix/service-category-icons` replaces platform
+  emojis with consistent bundled outline icons, soft blue light/dark tiles,
+  lighter borders, wrapping localized labels and explicit named button targets.
+  Category IDs, routes and registration/filter options remain unchanged. Actual
+  iOS rendering/Home Services navigation, component/catalogue tests, TypeScript,
+  focused lint and EN/FR checks pass. Native Android/large-text/screen-reader
+  checks remain open; no deployment or rebuild. See [scope](service-category-icons.md).
+
 - [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. Appearance preference is saved but not applied; app configuration forces light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
 
   **Sources:** [shared button][shared-button], [shared input][shared-input], [color tokens][colors], [theme hook][theme-hook], [preferences][preferences-ui], [booking status][booking-status].

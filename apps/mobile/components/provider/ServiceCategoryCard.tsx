@@ -1,55 +1,59 @@
-import { View, Image, StyleSheet, Pressable } from 'react-native';
+import { View, Image, StyleSheet, Pressable, useColorScheme, type ImageSourcePropType } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
-import { Appearance } from 'react-native';
 import { Colors } from '@/constants/Colors';
+import type { CategoryIconName } from '@/constants/categories';
 
 type Props = {
   id: string;           // Category ID for URL routing
   name: string;         // Display name
-  icon?: string;        // Emoji icon
-  image?: any;          // Optional image
+  icon?: CategoryIconName;
+  image?: ImageSourcePropType;
 };
 
 export default function ServiceCategoryCard({ id, name, icon, image }: Props) {
   const router = useRouter();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const styles = createStyles(theme, colorScheme);
+  const dark = colorScheme === 'dark';
+  const styles = createStyles(theme, dark);
 
   return (
     <Pressable
-      style={styles.card}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={name}
       onPress={() => router.push(`/explore/${id}`)}
     >
       {image ? (
-        <Image source={image} style={styles.image} />
+        <Image source={image} style={styles.image} accessible={false} />
       ) : (
         <View style={styles.imagePlaceholder}>
-          <ThemedText type="defaultSemiBold" style={styles.imageText}>{icon || '🛠'}</ThemedText>
+          <Ionicons name={icon ?? 'grid-outline'} size={28} color={dark ? '#9BCBFF' : '#0A58A5'} accessible={false} />
         </View>
       )}
-      <ThemedText type="defaultSemiBold" style={styles.label} numberOfLines={2}>
+      <ThemedText type="defaultSemiBold" style={styles.label}>
         {name}
       </ThemedText>
     </Pressable>
   );
 }
 
-function createStyles(theme: { text: any; background: any; tint?: string; icon: any; tabIconDefault?: string; tabIconSelected?: string; }, colorScheme: string | null | undefined) {
+function createStyles(theme: typeof Colors.light, dark: boolean) {
   return StyleSheet.create({
     card: {
       width: 100,
       alignItems: 'center',
       marginRight: 12,
-      backgroundColor: colorScheme ==='dark'?'#1c1c1e':theme.background,
+      backgroundColor: dark ? '#1c1c1e' : theme.background,
       borderRadius: 12,
       padding: 10,
-      shadowColor: theme.icon,
-      shadowOpacity: 0.15,
-      shadowRadius: 6,
-      elevation: 2,
+      borderWidth: 1,
+      borderColor: dark ? '#343C45' : '#E3EAF2',
+      minHeight: 112,
     },
+    pressed: { backgroundColor: dark ? '#253449' : '#EAF2FC' },
     image: {
       width: 60,
       height: 60,
@@ -60,19 +64,16 @@ function createStyles(theme: { text: any; background: any; tint?: string; icon: 
     imagePlaceholder: {
       width: 60,
       height: 60,
-      borderRadius: 8,
-      backgroundColor: theme.icon,
+      borderRadius: 16,
+      backgroundColor: dark ? '#20364F' : '#EDF4FC',
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 6,
     },
-    imageText: {
-      fontSize: 24,
-      color: theme.text,
-    },
     label: {
       textAlign: 'center',
       fontSize: 14,
+      lineHeight: 20,
       color: theme.text,
     },
   });
