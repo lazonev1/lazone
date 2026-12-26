@@ -442,6 +442,17 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### A02 · P1 · Finish credential and profile-edit promises
 
+  **Draft password-change slice:** `fix/account-password-change` replaces the
+  Account Info TODO with an EN/FR secure form, existing-password reauthentication,
+  Firebase project-policy validation, session/duplicate guards, honest retry and
+  success states, and context-correct access to existing recovery. Phone-only
+  users are not assigned a password; linked phone login is preserved. Real Auth
+  emulator credential/update/login tests and native iOS form/recovery checks
+  pass without changing shared account credentials. Policy lookup is mocked
+  only in emulator tests because the emulator lacks that endpoint. Keep A02
+  open for broader identity/avatar and native/inbox checks. No deployment or
+  rebuild. See [scope and evidence](account-password-change.md).
+
   **Progress — 2026-10-10:** Password recovery slice merged in PR #89: real Firebase reset requests, email prefill/draft recovery, generic account-existence confirmation, safe retry/loading states, EN/FR copy, truthful email-only login label, and removal of the nonfunctional Remember me control. Auth emulator coverage exercises reset-code generation/redemption, rejection of reuse and old passwords, and successful new-password login; validation/error/locale tests run in CI. See the [flow, data boundary, and acceptance steps](password-recovery.md). No Firestore or live Auth configuration change is required. Keep A02 open: native/inbox verification and broader email-change/profile/avatar work remain outstanding.
 
 - [ ] **Problem remaining:** Email password recovery is implemented, but native/inbox verification is not signed off. Account email is editable but ignored on save; password change and avatar/account controls remain incomplete, and identity copies can diverge across users/providers/conversations. Phone authentication is separately specified in A04.

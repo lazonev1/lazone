@@ -3,6 +3,8 @@
   "main": "index.js",
   "version": "1.0.0",
   "scripts": {
+    "test:password-change": "node scripts/testPasswordChange.mjs",
+    "test:password-change:emulator": "node scripts/testPasswordChange.mjs --emulator",
     "test:account-actions": "node scripts/testAccountActions.mjs",
     "start": "expo start",
     "android": "expo run:android",

@@ -89,7 +89,8 @@ export default function AccountInfoScreen() {
 
 						<Pressable
 							style={styles.row}
-							onPress={() => Alert.alert('TODO', 'Handle change password')}
+							accessibilityRole="button"
+							onPress={() => router.push('/account/change-password')}
 						>
 							<ThemedText>{t('info.changePassword')}</ThemedText>
 							<ThemedText style={styles.arrow}>›</ThemedText>

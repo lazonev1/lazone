@@ -6,7 +6,10 @@ import { auth } from '@/backend/main/src/config/firebase';
 import { RecoveryError, recoveryErrorKey, requestPasswordReset } from '@/backend/main/src/services/passwordRecoveryService';
 
 // Email stays in component state rather than navigation URLs or analytics params.
-export default function PasswordRecoveryScreen({ initialEmail, onBack }: { initialEmail: string; onBack: (email: string) => void }) {
+export default function PasswordRecoveryScreen({ initialEmail, onBack, backLabel, embedded = false, showPhoneHint = true, tone = 'dark' }: {
+  initialEmail: string; onBack: (email: string) => void; backLabel?: string;
+  embedded?: boolean; showPhoneHint?: boolean; tone?: 'dark' | 'light';
+}) {
   const { t, i18n } = useTranslation('auth');
   const [email, setEmail] = useState(initialEmail);
   const [pending, setPending] = useState(false);
@@ -16,6 +19,9 @@ export default function PasswordRecoveryScreen({ initialEmail, onBack }: { initi
   const [remaining, setRemaining] = useState(0);
   const busy = useRef(false);
   const mounted = useRef(true);
+  const palette = tone === 'light'
+    ? { background: '#F4F6F8', text: '#11181C', muted: '#384650', field: '#FFFFFF', link: '#0A58A5', error: '#A82020' }
+    : { background: '#151718', text: '#ECEDEE', muted: '#CCCCCC', field: '#242628', link: '#FCBD02', error: '#FFB4AB' };
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -56,23 +62,23 @@ export default function PasswordRecoveryScreen({ initialEmail, onBack }: { initi
   };
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: palette.background }]} edges={embedded ? ['left', 'right', 'bottom'] : undefined}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <TouchableOpacity accessibilityRole="button" style={styles.back} onPress={() => onBack(email.trim())}>
-            <Text style={styles.link}>{t('recovery.back')}</Text>
+            <Text style={[styles.link, { color: palette.link }]}>{backLabel ?? t('recovery.back')}</Text>
           </TouchableOpacity>
-          <Text accessibilityRole="header" style={styles.title}>{t(sent ? 'recovery.sentTitle' : 'recovery.title')}</Text>
-          <Text style={styles.copy} accessibilityLiveRegion="polite">{t(sent ? 'recovery.sentMessage' : 'recovery.description')}</Text>
-          {sent && <Text style={styles.copy}>{email.trim()}</Text>}
-          {!sent && <Text style={styles.copy}>{t('recovery.phoneHint')}</Text>}
+          <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{t(sent ? 'recovery.sentTitle' : 'recovery.title')}</Text>
+          <Text style={[styles.copy, { color: palette.muted }]} accessibilityLiveRegion="polite">{t(sent ? 'recovery.sentMessage' : 'recovery.description')}</Text>
+          {sent && <Text style={[styles.copy, { color: palette.muted }]}>{email.trim()}</Text>}
+          {!sent && showPhoneHint && <Text style={[styles.copy, { color: palette.muted }]}>{t('recovery.phoneHint')}</Text>}
           {!sent && <>
-            <Text style={styles.label}>{t('login.emailAddress')}</Text>
+            <Text style={[styles.label, { color: palette.text }]}>{t('login.emailAddress')}</Text>
             <TextInput
               accessibilityLabel={t('login.emailAddress')}
               value={email}
               onChangeText={(value) => { setEmail(value); setError(null); }}
-              style={styles.input}
+              style={[styles.input, { color: palette.text, backgroundColor: palette.field }]}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
@@ -84,7 +90,7 @@ export default function PasswordRecoveryScreen({ initialEmail, onBack }: { initi
               onSubmitEditing={submit}
             />
           </>}
-          {error && <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.error}>{t(`recovery.errors.${error}`)}</Text>}
+          {error && <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={[styles.error, { color: palette.error }]}>{t(`recovery.errors.${error}`)}</Text>}
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityState={{ disabled: pending || remaining > 0, busy: pending }}
@@ -96,7 +102,7 @@ export default function PasswordRecoveryScreen({ initialEmail, onBack }: { initi
             <Text style={styles.primaryText}>{t(pending ? 'recovery.sending' : remaining > 0 ? 'recovery.wait' : sent ? 'recovery.resend' : 'recovery.send', { seconds: remaining })}</Text>
           </TouchableOpacity>
           {sent && <TouchableOpacity accessibilityRole="button" disabled={pending} style={styles.back} onPress={() => { setSent(false); setError(null); }}>
-            <Text style={styles.link}>{t('recovery.changeEmail')}</Text>
+            <Text style={[styles.link, { color: palette.link }]}>{t('recovery.changeEmail')}</Text>
           </TouchableOpacity>}
         </ScrollView>
       </KeyboardAvoidingView>
