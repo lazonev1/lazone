@@ -3,6 +3,7 @@
   "main": "index.js",
   "version": "1.0.0",
   "scripts": {
+    "test:search-controls": "node scripts/testSearchControls.mjs",
     "test:account-actions": "node scripts/testAccountActions.mjs",
     "start": "expo start",
     "android": "expo run:android",

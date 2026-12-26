@@ -553,6 +553,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U02 · P1 · Make critical journeys accessible beyond visual appearance
 
+  **Draft shared-search slice:** `fix/accessible-search-controls` adds a named
+  search field, independent named 48-unit Clear/Filters targets, truthful filter
+  expansion state, clear/refocus behavior, reactive colors and no dead callback
+  controls. Existing search behavior is preserved; EN/FR/component/search/
+  TypeScript/lint checks cover the slice. Native keyboard/touch/speech checks
+  remain blocked by lost Simulator control; keep draft, not U02 completion.
+  See [scope and pending checks](accessible-search-controls.md).
+
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.
 
   **Sources:** [shared button][shared-button], [chat screen][chat-ui], [reviews UI][reviews-ui], [select control][select-ui], [bottom sheet][bottom-popup], [toast][toast-ui].
