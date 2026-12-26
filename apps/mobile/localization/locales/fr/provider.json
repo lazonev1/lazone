@@ -1,4 +1,9 @@
 {
+  "card": {
+    "rating": "{{rating}} sur 5",
+    "noReviews": "Aucun avis pour le moment",
+    "ratingUnavailable": "Note indisponible"
+  },
   "registration": {
     "ownerOnly": "Seul le titulaire du compte peut modifier ce profil de prestataire.",
     "loadFailed": "Impossible de charger votre profil. Réessayez avant de le modifier ; votre profil enregistré n'a pas été remplacé.",
@@ -203,7 +208,7 @@
       "qualifications": "Vos qualifications pour chaque catégorie de service.",
       "call": "Un appel téléphonique avec vous, au moment de votre choix."
     },
-    "review": "Nous examinons votre demande dans les 48 heures suivant le paiement. Si tout est en ordre, votre profil affiche le badge Vérifié par LaZone.",
+    "review": "Nous examinons votre demande après le paiement ; la page web vous indique la date limite. Si tout est en ordre, votre profil affiche le badge Vérifié par LaZone.",
     "paid": "La vérification est un service payant et facultatif. Les frais couvrent l’examen, quel qu’en soit le résultat, et ne sont pas remboursés. Vous faites votre demande et payez sur la page web de LaZone.",
     "continue": "Continuer sur le web",
     "unavailable": "La vérification n’est pas encore disponible."

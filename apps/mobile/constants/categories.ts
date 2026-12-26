@@ -13,26 +13,30 @@
  */
 
 import i18n from '@/localization';
+import type { ComponentProps } from 'react';
+import type { Ionicons } from '@expo/vector-icons';
+
+export type CategoryIconName = ComponentProps<typeof Ionicons>['name'];
 
 export interface Category {
   id: string;           // URL-safe identifier, stored in Firebase as categoryName
   name: string;         // Display name (localized)
   description: string;  // Description for category page (localized)
-  icon: string;         // Emoji icon for display
+  icon: CategoryIconName; // One consistent outline icon family on both platforms
 }
 
 const CATEGORY_DEFS = [
-  { id: 'beauty', icon: '💅' },
-  { id: 'home', icon: '🏠' },
-  { id: 'tech', icon: '💻' },
-  { id: 'health', icon: '🏥' },
-  { id: 'education', icon: '📚' },
-  { id: 'events', icon: '🎉' },
-  { id: 'automotive', icon: '🚗' },
-  { id: 'legal', icon: '⚖️' },
-  { id: 'creative', icon: '🎨' },
-  { id: 'fitness', icon: '💪' },
-] as const;
+  { id: 'beauty', icon: 'sparkles-outline' },
+  { id: 'home', icon: 'home-outline' },
+  { id: 'tech', icon: 'laptop-outline' },
+  { id: 'health', icon: 'medkit-outline' },
+  { id: 'education', icon: 'book-outline' },
+  { id: 'events', icon: 'calendar-outline' },
+  { id: 'automotive', icon: 'car-outline' },
+  { id: 'legal', icon: 'scale-outline' },
+  { id: 'creative', icon: 'color-palette-outline' },
+  { id: 'fitness', icon: 'barbell-outline' },
+] as const satisfies readonly { id: string; icon: CategoryIconName }[];
 
 export type CategoryId = (typeof CATEGORY_DEFS)[number]['id'];
 

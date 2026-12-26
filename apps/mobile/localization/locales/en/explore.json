@@ -12,6 +12,7 @@
   "search": {
     "title": "Search",
     "filters": "Filters",
+    "clear": "Clear search",
     "hide": "Hide",
     "distance": "Distance: {{km}}km",
     "anyDistance": "Any distance",

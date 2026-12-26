@@ -1,4 +1,5 @@
-import { TextInput, StyleSheet, View, Pressable, Appearance } from 'react-native';
+import { useRef } from 'react';
+import { TextInput, StyleSheet, View, Pressable, useColorScheme, type StyleProp, type ViewStyle } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { ThemedText } from '@/components/ThemedText';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,8 +12,9 @@ interface SearchBarProps {
   showFilterButton?: boolean;
   onFilterPress?: () => void;
   filterButtonText?: string;
+  filtersExpanded?: boolean;
   placeholder?: string;
-  style?: any;
+  style?: StyleProp<ViewStyle>;
 }
 
 export default function SearchBar({
@@ -22,21 +24,26 @@ export default function SearchBar({
   showFilterButton = false,
   onFilterPress,
   filterButtonText,
+  filtersExpanded,
   placeholder,
   style,
 }: SearchBarProps) {
   const { t } = useTranslation('explore');
+  const input = useRef<TextInput>(null);
   filterButtonText = filterButtonText ?? t('search.filters');
   placeholder = placeholder ?? t('searchPlaceholder');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme);
 
   return (
     <View style={[styles.container, style]}>
       <View style={[styles.inputContainer]}>
-        <Ionicons name="search" size={20} color={theme.icon} style={{ marginRight: 8 }} />
+        <Ionicons name="search" size={20} color={theme.icon} style={{ marginRight: 8 }} accessible={false} />
         <TextInput
+          ref={input}
+          accessibilityLabel={placeholder}
+          accessibilityRole="search"
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
@@ -44,16 +51,22 @@ export default function SearchBar({
           style={styles.input}
           returnKeyType="search"
           onSubmitEditing={onSubmit}
+          autoCorrect={false}
+          autoCapitalize="none"
         />
-        {value.length > 0 && (<Ionicons
-          name="close-circle"
-          size={20}
-          color={theme.icon}
-          onPress={() => onChangeText?.('')}
-          style={{ marginLeft: 8 }}/>)}
+        {value.length > 0 && onChangeText && (
+          <Pressable
+            style={styles.clearButton}
+            accessibilityRole="button"
+            accessibilityLabel={t('search.clear')}
+            onPress={() => { onChangeText(''); input.current?.focus(); }}
+          >
+            <Ionicons name="close-circle" size={20} color={theme.icon} accessible={false} />
+          </Pressable>
+        )}
       </View>
-      {showFilterButton && (
-        <Pressable onPress={onFilterPress} style={styles.filterButton}>
+      {showFilterButton && onFilterPress && (
+        <Pressable onPress={onFilterPress} style={styles.filterButton} accessibilityRole="button" accessibilityLabel={filterButtonText} accessibilityState={{ expanded: filtersExpanded }}>
           <ThemedText>{filterButtonText}</ThemedText>
         </Pressable>
       )}
@@ -78,20 +91,22 @@ function createStyles(theme: typeof Colors.light) {
           },
           input: {
             flex: 1,
-            padding: 12,
+            minWidth: 0,
+            minHeight: 48,
+            paddingVertical: 12,
             borderRadius: 12,
             fontSize: 16,
             color : theme.text,
           },
           
-          searchButton: {
-            padding: 8,
-          },
+          clearButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
           filterButton: {
-            padding: 8,
+            minWidth: 48,
+            minHeight: 48,
+            maxWidth: 120,
+            padding: 12,
+            justifyContent: 'center',
             borderRadius: 8,
-            fontSize: 16,
-            color : theme.text,
             backgroundColor: theme.background,
             marginLeft: 8,
           },

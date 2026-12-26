@@ -1,7 +1,7 @@
 // Shared Firestore and Storage helpers for verification.
 const { FieldValue, Timestamp } = require('firebase-admin/firestore');
-const { VERIFICATION_APPLICATIONS, VERIFICATION_EVENTS } = require('./collections');
-const { OPEN_STATUSES, REVIEW_DEADLINE_MS } = require('./config');
+const { VERIFICATION_APPLICATIONS, VERIFICATION_EVENTS, VERIFICATION_REVIEWS } = require('./collections');
+const { OPEN_STATUSES, reviewWindowMs } = require('./config');
 
 // Errors a caller can act on. `code` is an HttpsError code; `reason` is a stable
 // identifier the web page translates.
@@ -16,6 +16,10 @@ class VerificationError extends Error {
 
 function applications(db) {
   return db.collection(VERIFICATION_APPLICATIONS);
+}
+
+function reviews(db) {
+  return db.collection(VERIFICATION_REVIEWS);
 }
 
 function openApplicationsQuery(db, uid) {
@@ -53,12 +57,13 @@ function recordEvent(transaction, db, { applicationId, uid, actorUid, action, de
   });
 }
 
-// Fields that start the review: the 48-hour clock and no pending expiry.
-function reviewFields(now) {
+// Fields that start the review, or resume it with the time that was left: the
+// clock and no pending expiry. `reviewDueAt` exists only while in review, so
+// ordering by it lists exactly the review queue.
+function reviewFields(now, remainingMs = reviewWindowMs()) {
   return {
     status: 'in_review',
-    reviewDueAt: Timestamp.fromMillis(now.getTime() + REVIEW_DEADLINE_MS),
-    pausedTotalMs: 0,
+    reviewDueAt: Timestamp.fromMillis(now.getTime() + remainingMs),
     warnAt: FieldValue.delete(),
     warnedAt: FieldValue.delete(),
     expiresAt: FieldValue.delete(),
@@ -74,4 +79,5 @@ module.exports = {
   getOpenApplication,
   recordEvent,
   reviewFields,
+  reviews,
 };
