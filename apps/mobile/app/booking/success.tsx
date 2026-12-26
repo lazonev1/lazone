@@ -1,4 +1,5 @@
-import { View, StyleSheet, Appearance } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
 import { Button } from '@lazone/ui';
@@ -11,7 +12,7 @@ export default function BookingSuccessScreen() {
   const params = useLocalSearchParams();
   const router = useRouter();
   const { t } = useTranslation('booking');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const { bookingId, providerId, providerName } = params;

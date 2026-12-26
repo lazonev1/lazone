@@ -44,7 +44,6 @@ const native = {
   View: 'View', SafeAreaView: 'SafeAreaView', ScrollView: 'ScrollView', Image: 'Image',
   Pressable: 'Pressable', TouchableOpacity: 'TouchableOpacity', ActivityIndicator: 'ActivityIndicator', Switch: 'Switch',
   StyleSheet: { create: value => value, hairlineWidth: 0.5 },
-  Appearance: { getColorScheme: () => 'light' },
 };
 const translations = { useTranslation: () => ({ t: key => key }) };
 const theme = { text: '#11181C', background: '#fff', tint: '#0A58A5', icon: '#687076' };
@@ -57,6 +56,7 @@ const accountHooks = hooks();
 const { default: Account } = load('app/(tabs)/account.tsx', {
   react: accountHooks,
   'react-native': native,
+  '@/hooks/useColorScheme': { useColorScheme: () => 'light' },
   'expo-router': { useRouter: () => router },
   'react-i18next': translations,
   '@expo/vector-icons': { Ionicons: 'Icon' },

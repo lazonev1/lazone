@@ -1,4 +1,5 @@
-import { View, StyleSheet, TouchableWithoutFeedback, Keyboard, Appearance, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableWithoutFeedback, Keyboard, ActivityIndicator } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { BookingRequestForm } from '@/components/booking/BookingRequestForm';
 import { useProvider } from '@/hooks/useProvider';
@@ -17,7 +18,7 @@ export default function NewBookingScreen() {
   const params = useLocalSearchParams();
   const router = useRouter();
   const { t } = useTranslation(['booking', 'common']);
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const providerId = params.providerId as string;

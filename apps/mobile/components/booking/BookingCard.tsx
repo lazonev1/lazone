@@ -1,4 +1,5 @@
-import { StyleSheet, View, Appearance, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, TouchableOpacity } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { BookingViewModel } from '@/types/booking';
@@ -13,7 +14,7 @@ type Props = {
 };
 
 export function BookingCard({ booking, onPress }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { t, i18n } = useTranslation('booking');
   const dateLocale = i18n.language === 'fr' ? 'fr-FR' : 'en-US';

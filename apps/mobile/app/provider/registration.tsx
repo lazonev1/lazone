@@ -1,4 +1,5 @@
-import { View, StyleSheet, Appearance, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Colors } from '@/constants/Colors';
 import BusinessInfoStep from '@/components/provider/BusinessInfoStep';
@@ -45,7 +46,7 @@ export default function ProviderRegistrationScreen() {
 
 function ProviderRegistrationForm() {
   const { editMode, providerId } = useLocalSearchParams();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const router = useRouter();
   const { t } = useTranslation(['provider', 'common']);

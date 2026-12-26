@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Text } from 'react-native';
-import { Stack, useRouter, useNavigation } from 'expo-router';
-import { Appearance } from 'react-native';
+import { Alert, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Text } from 'react-native';
+import { useRouter, useNavigation } from 'expo-router';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { MenuSection } from '@/components/ui/MenuSection';
 import { MenuItem } from '@/types/user';
 import { BottomPopup } from '@/components/account/BottomPopup';
 import { ThemedText } from '@/components/ThemedText';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getAppearancePreference, saveAppearance, type AppearancePreference } from '@/utils/appearancePreference';
 import { useTranslation } from 'react-i18next';
 import { setAppLanguage, isSupportedLanguage, type LanguageCode } from '@/localization';
 
@@ -18,7 +18,7 @@ import { setAppLanguage, isSupportedLanguage, type LanguageCode } from '@/locali
 export default function PreferencesScreen() {
   const router = useRouter();
   const navigation = useNavigation();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -31,30 +31,19 @@ export default function PreferencesScreen() {
   );
   // Appearance state variables
   const [appearancePopupVisible, setAppearancePopupVisible] = useState(false);
-  const [selectedAppearance, setSelectedAppearance] = useState<'light' | 'dark' | 'system'>('system');
+  const [selectedAppearance, setSelectedAppearance] = useState<AppearancePreference>(getAppearancePreference);
+  const [savingAppearance, setSavingAppearance] = useState(false);
 
   useEffect(() => {
     navigation.setOptions({ title: t('account:preferences.title') });
 
-    // Language now lives in i18n (see @/localization); only appearance is loaded here.
-    const loadAppearance = async () => {
-      try {
-        const storedAppearance = await AsyncStorage.getItem('userAppearance');
-        if (storedAppearance === 'light' || storedAppearance === 'dark' || storedAppearance === 'system') {
-          setSelectedAppearance(storedAppearance);
-        }
-      } catch (error) {
-        console.error('Failed to load appearance preference:', error);
-      }
-    };
-
-    loadAppearance();
   }, [navigation, t]);
 
   const navigateTo = (route: string) => {
     if (route === '/preferences/language') {
       setLanguagePopupVisible(true);
     } else if (route === '/preferences/appearance') {
+      setSelectedAppearance(getAppearancePreference());
       setAppearancePopupVisible(true);
     } else {
       router.push(route as any);
@@ -160,7 +149,7 @@ export default function PreferencesScreen() {
       {/* Appearance Selection Popup */}
       <BottomPopup
         visible={appearancePopupVisible}
-        onClose={() => setAppearancePopupVisible(false)}
+        onClose={() => { if (!savingAppearance) setAppearancePopupVisible(false); }}
         title={t('account:preferences.appearance.label')}
       >
         <View style={styles.appearanceContainer}>
@@ -172,6 +161,9 @@ export default function PreferencesScreen() {
             {/* System Default Option */}
             <TouchableOpacity
               style={styles.appearanceOption}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selectedAppearance === 'system', disabled: savingAppearance }}
+              disabled={savingAppearance}
               onPress={() => setSelectedAppearance('system')}
             >
               <View style={styles.optionLeft}>
@@ -198,6 +190,9 @@ export default function PreferencesScreen() {
             {/* Light Mode Option */}
             <TouchableOpacity
               style={styles.appearanceOption}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selectedAppearance === 'light', disabled: savingAppearance }}
+              disabled={savingAppearance}
               onPress={() => setSelectedAppearance('light')}
             >
               <View style={styles.optionLeft}>
@@ -224,6 +219,9 @@ export default function PreferencesScreen() {
             {/* Dark Mode Option */}
             <TouchableOpacity
               style={styles.appearanceOption}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selectedAppearance === 'dark', disabled: savingAppearance }}
+              disabled={savingAppearance}
               onPress={() => setSelectedAppearance('dark')}
             >
               <View style={styles.optionLeft}>
@@ -248,13 +246,20 @@ export default function PreferencesScreen() {
 
           <TouchableOpacity
             style={styles.saveButton}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: savingAppearance, busy: savingAppearance }}
+            disabled={savingAppearance}
             onPress={async () => {
+              if (savingAppearance) return;
+              setSavingAppearance(true);
               try {
-                await AsyncStorage.setItem('userAppearance', selectedAppearance);
-                // Apply the changes here before dismissing the popup
+                await saveAppearance(selectedAppearance);
                 setAppearancePopupVisible(false);
               } catch (error) {
                 console.error('Failed to save appearance preference:', error);
+                Alert.alert(t('account:preferences.appearance.saveError'));
+              } finally {
+                setSavingAppearance(false);
               }
             }}
           >
@@ -266,11 +271,11 @@ export default function PreferencesScreen() {
   );
 }
 
-function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: any, colorScheme: ReturnType<typeof useColorScheme>) {
   return StyleSheet.create({
     container: {
       flex: 1,
-      // backgroundColor: theme.background, This is setting the background to dark grey. Not pure dark.
+      ...(colorScheme === 'dark' ? { backgroundColor: theme.background } : {}),
     },
     section: {
       marginTop: 16,

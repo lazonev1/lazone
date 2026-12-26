@@ -1,4 +1,5 @@
-import { View, StyleSheet, SafeAreaView, Image, ScrollView, TouchableOpacity, ActivityIndicator, Switch, Appearance } from 'react-native';
+import { View, StyleSheet, SafeAreaView, Image, ScrollView, TouchableOpacity, ActivityIndicator, Switch } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -18,7 +19,7 @@ export default function AccountScreen() {
   const router = useRouter();
   const { t } = useTranslation(['account', 'provider']);
   const { user, userProfile, identities, refreshUserProfile, profileLoading } = useAuth();
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
 
@@ -164,7 +165,7 @@ export default function AccountScreen() {
   );
 }
 
-function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: any, colorScheme: ReturnType<typeof useColorScheme>) {
   const cardBg = colorScheme === 'dark' ? '#1c1c1e' : theme.background;
   const borderClr = colorScheme === 'dark' ? '#333' : '#ccc';
 

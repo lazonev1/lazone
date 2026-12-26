@@ -1,4 +1,5 @@
-import { SafeAreaView, StyleSheet, Appearance } from 'react-native';
+import { SafeAreaView, StyleSheet } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { useAuth } from '@/contexts/auth';
@@ -8,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function ReferralScreen() {
   const { t } = useTranslation('account');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const { user } = useAuth();

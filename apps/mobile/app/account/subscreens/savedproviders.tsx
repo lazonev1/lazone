@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl, Platform, Appearance } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Image, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl, Platform } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Stack, useRouter, useFocusEffect } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
@@ -11,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 export default function SavedProvidersScreen() {
     const router = useRouter();
     const { t } = useTranslation('account');
-    const colorScheme = Appearance.getColorScheme();
+    const colorScheme = useColorScheme();
     const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
     const styles = createStyles(theme, colorScheme);
 
@@ -100,7 +101,7 @@ export default function SavedProvidersScreen() {
     );
 }
 
-function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof Appearance.getColorScheme>) {
+function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof useColorScheme>) {
     return StyleSheet.create({
         container: {
             flex: 1,

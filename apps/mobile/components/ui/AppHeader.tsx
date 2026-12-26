@@ -1,16 +1,17 @@
 import React from 'react';
-import { View, Image, StyleSheet, StatusBar, Platform, Appearance } from 'react-native';
+import { View, Image, StyleSheet, StatusBar, Platform } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 
 const AppHeader = () => {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   return (
     <View style={styles.headerContainer}>
       <StatusBar
         animated={true}
-        backgroundColor="#ffffff"
-        barStyle="default"
+        backgroundColor={theme.background}
+        barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
         showHideTransition="fade"
         hidden={false}
       />

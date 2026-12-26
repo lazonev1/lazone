@@ -1,4 +1,5 @@
-import { SafeAreaView, StyleSheet, View, ActivityIndicator, TouchableOpacity, Appearance } from 'react-native';
+import { SafeAreaView, StyleSheet, View, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { ScrollView } from "react-native-gesture-handler";
 import { ConversationItem } from "@/components/messages/ConversationItem";
 import { useRouter, useNavigation } from 'expo-router';
@@ -18,7 +19,7 @@ export default function Messages() {
   const router = useRouter();
   const { t } = useTranslation('messages');
   const [searchQuery, setSearchQuery] = useState('');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const { user } = useAuth();

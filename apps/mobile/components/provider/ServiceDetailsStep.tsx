@@ -1,4 +1,5 @@
-import { View, StyleSheet, ScrollView, Appearance, TouchableOpacity, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useEffect, useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
 import { Button } from '@lazone/ui';
@@ -22,7 +23,7 @@ interface Props {
 }
 
 export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChange, isEditMode = false }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   const { t } = useTranslation('provider');
@@ -237,7 +238,7 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
 
 const createStyles = (
   theme: typeof Colors.light,
-  colorScheme: ReturnType<typeof Appearance.getColorScheme>
+  colorScheme: ReturnType<typeof useColorScheme>
 ) => StyleSheet.create({
   container: {
     flex: 1,

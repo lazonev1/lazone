@@ -21,9 +21,10 @@ const navigation = [];
 const translate = key => key.replace(/^provider:/, '').split('.').reduce((value, part) => value?.[part], resources[language]) ?? key;
 const exports = {};
 const native = Object.fromEntries(['View', 'SafeAreaView', 'ScrollView', 'TouchableOpacity', 'RefreshControl', 'ActivityIndicator'].map(name => [name, name]));
-Object.assign(native, { StyleSheet: { create: value => value }, Appearance: { getColorScheme: () => 'light' }, Alert: {} });
+Object.assign(native, { StyleSheet: { create: value => value }, Alert: {} });
 runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
   if (name === 'react-native') return native;
+  if (name === '@/hooks/useColorScheme') return { useColorScheme: () => 'light' };
   if (name === 'react') return { useState: initial => [initial, () => {}] };
   if (name === 'expo-router') return { useRouter: () => ({ push: target => navigation.push(target) }) };
   if (name === '@/contexts/auth') return { useAuth: () => ({ user: { uid: 'provider' }, userProfile: { role } }) };

@@ -1,4 +1,5 @@
-import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, Alert, Image, Appearance } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, Alert, Image } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useMemo, useRef, useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -45,7 +46,7 @@ export default function ReviewsComponent({
   maxReviewsCollapsed = 2,
   currentUserId
 }: ReviewsComponentProps) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { t, i18n } = useTranslation(['provider', 'common']);
   const dateLocale = i18n.resolvedLanguage?.startsWith('fr') ? 'fr-FR' : 'en-US';

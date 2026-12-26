@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Alert, ActivityIndicator, Appearance, ScrollView } from 'react-native';
+import { View, StyleSheet, Alert, ActivityIndicator, ScrollView } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { BottomPopup } from './BottomPopup';
 import EditableField from './EditableField';
 import { Button } from '@lazone/ui';
@@ -23,7 +24,7 @@ export default function EditInfoPopup({ visible, onClose, initialData }: Props) 
 
 	const { updateProfile } = useAuth();
 	const { t } = useTranslation(['account', 'common']);
-	const colorScheme = Appearance.getColorScheme();
+	const colorScheme = useColorScheme();
 	const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
 	// Reset form when popup opens with fresh data

@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Image, View, Text, TouchableOpacity, Animated, Appearance, SafeAreaView, Pressable, ActivityIndicator } from 'react-native';
+import { ScrollView, StyleSheet, Image, View, Text, TouchableOpacity, Animated, SafeAreaView, Pressable, ActivityIndicator } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useRef, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
@@ -20,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 export default function ProviderProfileScreen() {
   const { t } = useTranslation('provider');
   const { t: accountText } = useTranslation('account');
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
 

@@ -17,6 +17,7 @@ import {
 } from '@/services/notifications/messageHandlers';
 import NotificationBanner from '@/components/ui/NotificationBanner';
 import { useTranslation } from 'react-i18next';
+import { initializeAppearance } from '@/utils/appearancePreference';
 
 
 function RootLayoutNav() {
@@ -165,11 +166,22 @@ const styles = StyleSheet.create({
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [appearanceReady, setAppearanceReady] = useState(false);
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
 
-  if (!loaded) {
+  useEffect(() => {
+    let active = true;
+    initializeAppearance().catch(() => {
+      // If the native appearance API is unavailable, use the platform default.
+    }).finally(() => {
+      if (active) setAppearanceReady(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  if (!loaded || !appearanceReady) {
     return null;
   }
 
@@ -179,7 +191,7 @@ export default function RootLayout() {
         <BookmarkProvider>
           <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
             <RootLayoutNav />
-            <StatusBar style="auto" />
+            <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           </ThemeProvider>
         </BookmarkProvider>
       </AuthProvider>

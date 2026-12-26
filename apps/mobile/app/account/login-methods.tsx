@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Appearance, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useFocusEffect, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { PhoneAuthCredential } from 'firebase/auth';
@@ -30,7 +31,7 @@ export default function LoginMethodsScreen() {
     user, userProfile, identities, refreshIdentities, reauthenticate,
     linkPhone, changePhone, linkEmail, removeLoginMethod, resendEmailVerification,
   } = useAuth();
-  const tone = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+  const tone = useColorScheme() === 'dark' ? 'dark' : 'light';
   const palette = PALETTES[tone];
   const [flow, setFlow] = useState<Flow>(null);
   const [notice, setNotice] = useState<string | null>(null);

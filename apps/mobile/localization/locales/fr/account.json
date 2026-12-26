@@ -152,7 +152,8 @@
       "light": "Clair",
       "lightDescription": "Fond clair avec texte foncé",
       "dark": "Sombre",
-      "darkDescription": "Fond sombre avec texte clair"
+      "darkDescription": "Fond sombre avec texte clair",
+      "saveError": "Impossible d’enregistrer votre préférence d’apparence. Veuillez réessayer."
     }
   },
   "loginMethods": {

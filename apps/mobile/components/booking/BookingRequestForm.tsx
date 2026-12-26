@@ -1,4 +1,5 @@
-import { View, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Appearance } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import { useRef, useState } from 'react';
 import { ServiceItem } from '@/types/provider';
 import { CreateBookingInput } from '@/types/booking';
@@ -45,7 +46,7 @@ export function BookingRequestForm({
   submitDisabled = false,
   initialValues,
 }: Props) {
-  const colorScheme = Appearance.getColorScheme();
+  const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   const { t, i18n } = useTranslation(['booking', 'common']);
