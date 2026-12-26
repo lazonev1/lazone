@@ -73,7 +73,7 @@ export default function ProviderListItem({ id, name, description, avatar, rating
         accessibilityLabel={t(hasLoadError ? 'account:saved.retry' : saved ? 'account:saved.remove' : 'account:saved.save')}
         accessibilityState={{ selected: saved, busy: pending, disabled: pending }}
       >
-        <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={24} color={saved ? (colorScheme === 'dark' ? '#9BCBFF' : '#0A58A5') : theme.text} accessible={false} />
+        <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={24} color={saved ? (colorScheme === 'dark' ? '#9BCBFF' : '#0A58A5') : theme.text} style={pending ? { opacity: 0.5 } : undefined} accessible={false} />
       </TouchableOpacity>
     </View>
   );

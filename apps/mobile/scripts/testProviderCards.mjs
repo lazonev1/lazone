@@ -99,6 +99,7 @@ for (const state of ['loading', 'pending']) {
   loading = state === 'loading'; pending = state === 'pending'; tree = render();
   assert.equal(bookmark().props.disabled, true);
   assert.equal(bookmark().props.accessibilityState.disabled, true);
+  assert.equal(elements(bookmark()).find(node => node.type === 'Icon').props.style.opacity, 0.5, 'pending save must also look disabled');
   bookmark().props.onPress(); assert.equal(toggled, 1);
 }
 console.log('Provider cards passed: readable text/star contrast, EN/FR decimal ratings and names, unrated/invalid states, wrapping titles, independent 48-unit save target, auth/retry/loading/pending guards and profile navigation.');
