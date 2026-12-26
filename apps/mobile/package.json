@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "test:search-controls": "node scripts/testSearchControls.mjs",
+    "test:provider-cards": "node scripts/testProviderCards.mjs",
+    "test:category-cards": "node scripts/testCategoryCards.mjs",
     "test:account-actions": "node scripts/testAccountActions.mjs",
     "start": "expo start",
     "android": "expo run:android",
@@ -29,7 +31,7 @@
     "test:payments:emulator": "node scripts/withFedapayTestSecrets.mjs pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-payments --only auth,firestore,functions \"node backend/main/src/functions/scripts/test-payments-flow.js\"",
     "test:boundaries": "node scripts/testFeatureBoundaries.mjs",
     "test:verification": "node backend/main/src/functions/scripts/test-verification-logic.js",
-    "test:verification:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-verification --only auth,firestore,functions,storage \"node scripts/testVerificationFlow.mjs && node backend/main/src/functions/scripts/test-verification-schedule.js\" && pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-verification-fee --only auth,firestore,functions,storage \"VERIFICATION_TEST_FEE=5000 node scripts/testVerificationFlow.mjs\"",
+    "test:verification:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-verification --only auth,firestore,functions,storage \"node scripts/testVerificationFlow.mjs && node backend/main/src/functions/scripts/test-verification-schedule.js && node backend/main/src/functions/scripts/test-verification-reviews.js\" && pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-verification-fee --only auth,firestore,functions,storage \"VERIFICATION_TEST_FEE=5000 node scripts/testVerificationFlow.mjs\"",
     "test:rules": "node scripts/testFirestoreRules.mjs && node scripts/testVerificationRules.mjs && node scripts/testPaymentRules.mjs && node scripts/testWebSignInRules.mjs && node backend/main/src/functions/scripts/test-provider-service-migration.js && node backend/main/src/functions/scripts/test-review-integrity-migration.js",
     "test:rules:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-rules --only firestore,auth \"pnpm test:rules\"",
     "test:access:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-access --only firestore,auth \"node scripts/testAccountAccess.mjs && node backend/main/src/functions/scripts/test-legacy-phone-audit.js\"",

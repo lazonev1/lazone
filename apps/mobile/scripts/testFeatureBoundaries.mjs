@@ -42,7 +42,7 @@ const rules = [
 
 const webRules = [
   {
-    files: ['Verification.tsx', 'verification.ts'],
+    files: ['Verification.tsx', 'verification.ts', 'Review.tsx', 'review.ts'],
     forbidden: [
       [/from\s+['"]\.\/(Payment|PaymentConfirmation|payments)['"]/, 'imports payments'],
       [/['"](payments|fedapayEvents)['"]/, 'names a payment collection'],
@@ -52,7 +52,7 @@ const webRules = [
   {
     files: ['Payment.tsx', 'PaymentConfirmation.tsx', 'payments.ts'],
     forbidden: [
-      [/from\s+['"]\.\/(Verification|verification)['"]/, 'imports verification'],
+      [/from\s+['"]\.\/(Verification|verification|Review|review)['"]/, 'imports verification'],
       [/['"](verificationApplications|verificationEvents)['"]/, 'names a verification collection'],
     ],
   },

@@ -48,7 +48,14 @@ try {
   await denied('owner cannot change verificationEvents', () => updateDoc(doc(owner.db, 'verificationEvents', eventId), { uid: otherId }));
   await denied('owner cannot delete verificationEvents', () => deleteDoc(doc(owner.db, 'verificationEvents', eventId)));
 
-  console.log('Verification rules passed: owner-only reads of applications, no client writes, server-only audit log.');
+  // The reviewer's side and the badge record: server-only.
+  for (const name of ['verificationReviews', 'verificationReviewers', 'verifiedProviders']) {
+    await seed(`${name}/${ownerId}`, { note: str('private') });
+    await denied(`owner cannot read ${name}`, () => getDoc(doc(owner.db, name, ownerId)));
+    await denied(`owner cannot write ${name}`, () => setDoc(doc(owner.db, name, ownerId), { reviewerUid: ownerId }));
+  }
+
+  console.log('Verification rules passed: owner-only reads of applications, no client writes, server-only audit log, reviews and badge records.');
 } finally {
   await Promise.all([owner, other, guest].map(client => deleteApp(client.app)));
 }

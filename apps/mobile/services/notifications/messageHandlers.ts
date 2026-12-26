@@ -49,8 +49,21 @@ function isBookingStatusNotification(
   return remoteMessage.data?.type === 'booking_status';
 }
 
+// Sent when a verification application changes (functions/verification/notifications.js).
+function isVerificationNotification(
+  remoteMessage: RemoteMessage
+): boolean {
+  return remoteMessage.data?.type === 'verification_status';
+}
+
 export function registerForegroundMessageHandler(getCurrentPath: () => string | null) {
   return onMessage(messaging, async (remoteMessage: RemoteMessage) => {
+    if (isVerificationNotification(remoteMessage)) {
+      // The server sends the text in the language of the application.
+      const { title, body } = remoteMessage.notification ?? {};
+      if (title) DeviceEventEmitter.emit(SHOW_NOTIFICATION_BANNER, { title, message: body ?? '', verification: true });
+      return;
+    }
     if (!isNewMessageNotification(remoteMessage) && !isBookingStatusNotification(remoteMessage)) return;
 
     if (isBookingStatusNotification(remoteMessage)) {
@@ -86,7 +99,8 @@ export function registerNotificationOpenHandlers(router: ImperativeRouter) {
     messaging,
     (remoteMessage: RemoteMessage | null) => {
       if (!remoteMessage) return;
-      if (isBookingStatusNotification(remoteMessage)) handleBookingStatusNavigation(router, remoteMessage);
+      if (isVerificationNotification(remoteMessage)) router.push('/verification');
+      else if (isBookingStatusNotification(remoteMessage)) handleBookingStatusNavigation(router, remoteMessage);
       else if (isNewMessageNotification(remoteMessage)) handleNewMessageNavigation(router, remoteMessage);
     }
   );
@@ -94,7 +108,8 @@ export function registerNotificationOpenHandlers(router: ImperativeRouter) {
   getInitialNotification(messaging)
     .then((remoteMessage: RemoteMessage | null) => {
       if (!remoteMessage) return;
-      if (isBookingStatusNotification(remoteMessage)) handleBookingStatusNavigation(router, remoteMessage);
+      if (isVerificationNotification(remoteMessage)) router.push('/verification');
+      else if (isBookingStatusNotification(remoteMessage)) handleBookingStatusNavigation(router, remoteMessage);
       else if (isNewMessageNotification(remoteMessage)) handleNewMessageNavigation(router, remoteMessage);
     })
     .catch((error: any) => {

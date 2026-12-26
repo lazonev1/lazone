@@ -1,4 +1,9 @@
 {
+  "card": {
+    "rating": "{{rating}} out of 5",
+    "noReviews": "No reviews yet",
+    "ratingUnavailable": "Rating unavailable"
+  },
   "registration": {
     "ownerOnly": "Only the account owner can edit this provider profile.",
     "loadFailed": "We couldn't load your provider profile. Retry before editing; your saved profile has not been replaced.",
@@ -116,6 +121,7 @@
     "count_one": "{{count}} review",
     "count_other": "{{count}} reviews",
     "starsLabel_one": "{{count}} star",
+    "ratingUnavailable": "Rating unavailable",
     "starsLabel_other": "{{count}} stars",
     "filters": {
       "recent": "Most Recent",
@@ -202,7 +208,7 @@
       "qualifications": "Your qualifications for each service category.",
       "call": "A phone call with you at a time you choose."
     },
-    "review": "We review your application within 48 hours of payment. If everything checks out, your profile shows the Verified by LaZone badge.",
+    "review": "We review your application after payment, and the web page shows you by when. If everything checks out, your profile shows the Verified by LaZone badge.",
     "paid": "Verification is an optional paid service. The fee pays for the review, whatever the outcome, and isn’t refunded. You apply and pay on the LaZone web page.",
     "continue": "Continue on the web",
     "unavailable": "Verification isn’t available yet."
