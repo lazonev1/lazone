@@ -419,6 +419,8 @@
       "no_change_marked": "Marquez au moins un contrôle « À compléter »."
     },
     "spanDays": "{{days}} j {{hours}} h",
-    "spanHours": "{{hours}} h {{minutes}} min"
+    "spanHours": "{{hours}} h {{minutes}} min",
+    "openedDocument": "Ouvert",
+    "reopenDocument": "Rouvrir"
   }
 }

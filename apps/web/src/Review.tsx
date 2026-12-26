@@ -268,7 +268,7 @@ function Details({ id, onBack }: { id: string; onBack: () => void }) {
       )}
 
       {review.status !== 'awaiting_fee' && review.applicableChecks.map(check => (
-        <CheckPanel key={`${check}-${review.status}`} check={check} review={review} editable={editable} busy={busy} run={run} />
+        <CheckPanel key={`${check}-${review.status}`} check={check} review={review} editable={editable} busy={busy} run={run} onOpened={() => void refresh()} />
       ))}
       {editable && <Decision review={review} busy={busy} run={run} />}
 
@@ -341,7 +341,9 @@ function TextAction({ title, hint, label, button, busy, onSubmit, danger, blocke
   );
 }
 
-function DocumentView({ applicationId, item, enabled }: { applicationId: string; item: ReviewDocument; enabled: boolean }) {
+function DocumentView({ applicationId, item, enabled, onOpened }: {
+  applicationId: string; item: ReviewDocument; enabled: boolean; onOpened: () => void;
+}) {
   const { t } = useI18n();
   const format = useFormat();
   const [image, setImage] = useState<string | null>(null);
@@ -365,6 +367,7 @@ function DocumentView({ applicationId, item, enabled }: { applicationId: string;
       } else {
         setImage(url);
       }
+      onOpened(); // logged by the server: shows here and in the history
     } catch (caught) {
       tab?.close();
       setError(failureReason(caught));
@@ -376,6 +379,7 @@ function DocumentView({ applicationId, item, enabled }: { applicationId: string;
   return (
     <div className="document">
       <p><strong>{label}</strong> <span className="muted">{pdf ? 'PDF' : t('verification.documents.photo')}, {format.size(item.size)}</span></p>
+      {enabled && item.opened && <p className="ok">{t('review.openedDocument')}</p>}
       {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
       {enabled && (image
         ? (
@@ -385,12 +389,18 @@ function DocumentView({ applicationId, item, enabled }: { applicationId: string;
             <button type="button" className="link" onClick={() => setImage(null)}>{t('review.hideDocument')}</button>
           </>
         )
-        : <button type="button" className="secondary" disabled={busy} onClick={() => void open()}>{t('review.openDocument')}</button>)}
+        : (
+          <button type="button" className={item.opened ? 'secondary' : 'accent'} disabled={busy} onClick={() => void open()}>
+            {t(item.opened ? 'review.reopenDocument' : 'review.openDocument')}
+          </button>
+        ))}
     </div>
   );
 }
 
-function CheckPanel({ check, review, editable, busy, run }: { check: Check; review: Review; editable: boolean; busy: boolean; run: Run }) {
+function CheckPanel({ check, review, editable, busy, run, onOpened }: {
+  check: Check; review: Review; editable: boolean; busy: boolean; run: Run; onOpened: () => void;
+}) {
   const { t } = useI18n();
   const saved = review.checks[check];
   const [note, setNote] = useState(saved?.note ?? '');
@@ -401,7 +411,7 @@ function CheckPanel({ check, review, editable, busy, run }: { check: Check; revi
       <legend>{t(`review.subjects.${check}` as MessageKey)}{saved && ` · ${t(`review.results.${saved.result}` as MessageKey)}`}</legend>
       <p className="hint">{t(`review.guides.${check}` as MessageKey)}</p>
       {review.documents.filter(item => CHECK_DOCUMENTS[check].includes(item.kind)).map(item => (
-        <DocumentView key={item.id} applicationId={review.id} item={item} enabled={editable} />
+        <DocumentView key={item.id} applicationId={review.id} item={item} enabled={editable} onOpened={onOpened} />
       ))}
       {check === 'call' && review.unansweredCalls > 0 && (
         <p className="notice">{t(review.unansweredCalls >= 2 ? 'review.call.askNewTime' : 'review.call.unanswered', { count: String(review.unansweredCalls) })}</p>

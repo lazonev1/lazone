@@ -21,7 +21,7 @@ export type HistoryEntry = {
   action: string; at: number; actor: 'system' | 'provider' | 'reviewer'; name: string;
   note: string | null; subject: string | null; result: CheckResult | null;
 };
-export type ReviewDocument = { id: string; kind: DocumentKind; contentType: string; size: number };
+export type ReviewDocument = { id: string; kind: DocumentKind; contentType: string; size: number; opened: boolean };
 export type Review = {
   id: string; status: ApplicationStatus;
   provider: {

@@ -268,6 +268,9 @@ try {
   const link = await reviewer.documentUrl({ applicationId, documentId: front.id });
   const file = await fetch(link.url);
   assert.deepEqual(new Uint8Array(await file.arrayBuffer()), PNG, 'the link opens the document');
+  const openedFor = async c => (await c.review({ applicationId })).documents.filter(item => item.opened).map(item => item.id);
+  assert.deepEqual(await openedFor(reviewer), [front.id], 'only the opened document is marked');
+  assert.deepEqual(await openedFor(colleague), [front.id], 'for every reviewer');
   await fails('unknown document', reviewer.documentUrl({ applicationId, documentId: newId() }), 'not-found', 'document_not_found');
 
   // Checklist: only checks that apply; anything but a pass needs a note.
@@ -306,6 +309,7 @@ try {
   await provider.save({ callSlots: [Date.now() + DAY, Date.now() + 1.5 * DAY] });
   await provider.submit();
   review = await reviewer.review({ applicationId });
+  assert.ok(!review.documents.find(item => item.id === front.id).opened, 'overwritten since it was opened');
   assert.deepEqual(Object.keys(review.checks), ['selfie'], 'identity and the call are redone');
   await act(reviewer, 'record_check', { check: 'identity', result: 'changes' });
   await fails('a third change request', act(reviewer, 'request_changes', { message: 'Again' }), 'failed-precondition', 'change_limit');

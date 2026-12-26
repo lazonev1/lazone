@@ -322,7 +322,12 @@ async function getReview(db, auth, uid, input) {
       dob: millis(user.dob),
     },
     category: application.category || null,
-    documents: (application.documents || []).map(({ id, kind, contentType, size }) => ({ id, kind, contentType, size })),
+    // `opened`: by any reviewer (the history says who), and not overwritten since.
+    documents: (application.documents || []).map(({ id, kind, contentType, size, generation }) => ({
+      id, kind, contentType, size,
+      opened: events.some(({ action, details }) => action === 'document_viewed'
+        && details.documentId === id && (details.generation || null) === (generation || null)),
+    })),
     callSlots: (application.callSlots || []).map(millis),
     fee: application.fee ? { source: application.fee.source, amountXof: application.fee.amountXof } : null,
     feeDueXof: application.feeDueXof || null,
@@ -368,7 +373,7 @@ async function documentUrl(db, bucket, uid, input, now = new Date()) {
     document = (application.documents || []).find(item => item.id === input.documentId);
     if (!document) throw new VerificationError('not-found', 'document_not_found');
     ownerUid = application.uid;
-    return { event: { action: 'document_viewed', details: { documentId: document.id, kind: document.kind } } };
+    return { event: { action: 'document_viewed', details: { documentId: document.id, kind: document.kind, generation: document.generation || null } } };
   });
   const file = bucket.file(documentPath(ownerUid, applicationId, document.id));
   // The Storage emulator can't sign URLs; it only ever holds test files.

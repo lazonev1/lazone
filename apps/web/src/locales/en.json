@@ -419,6 +419,8 @@
       "no_change_marked": "Mark at least one check “Needs changes”."
     },
     "spanDays": "{{days}} d {{hours}} h",
-    "spanHours": "{{hours}} h {{minutes}} min"
+    "spanHours": "{{hours}} h {{minutes}} min",
+    "openedDocument": "Opened",
+    "reopenDocument": "Open again"
   }
 }
