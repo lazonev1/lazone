@@ -17,8 +17,22 @@ let language = 'en';
 let reduced = true;
 let headerHeight = 64;
 let contentHeight = 2000;
+let footerHeight = 72;
 let stateIndex = 0;
 let effect;
+let effects = [];
+let keyboardHandler;
+let keyboardRemoved = 0;
+let keyboardVisible = true;
+let focusedInput = null;
+const revealed = [];
+const frames = new Map();
+let nextFrame = 0;
+const flushFrames = () => {
+  const queued = [...frames.values()];
+  frames.clear();
+  queued.forEach(callback => callback());
+};
 let listener;
 let removed = 0;
 let closed = 0;
@@ -28,20 +42,31 @@ const resources = Object.fromEntries(['en', 'fr'].map(locale => [locale,
   JSON.parse(readFileSync(new URL(`../localization/locales/${locale}/common.json`, import.meta.url), 'utf8')).sheet,
 ]));
 const exports = {};
-runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
+runInNewContext(`(function(require, exports) { ${compiled}\n})`, {
+  requestAnimationFrame: callback => { const id = ++nextFrame; frames.set(id, callback); return id; },
+  cancelAnimationFrame: id => frames.delete(id),
+})(name => {
   if (name === 'react') return {
     useRef: value => ({ current: value }), useState: () => [
       [reduced, value => { reduced = value; }],
       [headerHeight, value => { headerHeight = value; }],
       [contentHeight, value => { contentHeight = value; }],
+      [footerHeight, value => { footerHeight = value; }],
     ][stateIndex++],
-    useEffect: callback => { effect = callback; },
+    useEffect: callback => { effect = callback; effects.push(callback); },
+    useCallback: callback => callback,
   };
   if (name === 'react-native') return {
     ...Object.fromEntries(['KeyboardAvoidingView', 'Modal', 'Pressable', 'ScrollView', 'Text', 'View'].map(key => [key, key])),
     Platform: platform, StyleSheet: { create: styles => styles, absoluteFillObject: { position: 'absolute' } },
     useWindowDimensions: () => ({ height }), useColorScheme: () => scheme,
     findNodeHandle: target => target,
+    TextInput: { State: { currentlyFocusedInput: () => focusedInput } },
+    Keyboard: { isVisible: () => keyboardVisible, addListener: (name, callback) => {
+      assert.equal(name, 'keyboardDidShow');
+      keyboardHandler = callback;
+      return { remove: () => { keyboardRemoved++; } };
+    } },
     AccessibilityInfo: {
       addEventListener: (event, callback) => { assert.equal(event, 'reduceMotionChanged'); listener = callback; return { remove: () => { removed++; } }; },
       isReduceMotionEnabled: async () => false,
@@ -59,7 +84,7 @@ function elements(tree) {
   return [tree, ...[tree.props?.children].flat(Infinity).flatMap(elements)];
 }
 const find = (tree, type) => elements(tree).find(node => node.type === type);
-const render = props => { stateIndex = 0; return exports.BottomPopup(props); };
+const render = props => { stateIndex = 0; effects = []; return exports.BottomPopup(props); };
 let selected = false;
 const children = Array.from({ length: 100 }, (_, index) => ({ type: 'Button', props: { title: `Row ${index}`, onPress: () => { selected = true; } } }));
 for (language of ['en', 'fr']) {
@@ -80,6 +105,7 @@ for (language of ['en', 'fr']) {
     assert.equal(body.props.children.length, 100);
     assert.equal(body.props.keyboardShouldPersistTaps, 'handled');
     assert.equal(body.props.keyboardDismissMode, 'on-drag');
+    assert.equal(body.props.automaticallyAdjustKeyboardInsets, false, 'KeyboardAvoidingView is the only keyboard inset owner');
     body.props.children[99].props.onPress(); assert.ok(selected);
     elements(tree).find(node => node.props.onLayout).props.onLayout({ nativeEvent: { layout: { height: 96 } } });
     body.props.onContentSizeChange(300, 100);
@@ -106,5 +132,60 @@ for (language of ['en', 'fr']) {
     assert.equal(elements(tree).find(node => node.props.accessibilityViewIsModal).props.style[1].maxHeight, 840);
   }
 }
+const action = { type: 'Button', props: { title: 'Save', onPress: () => { selected = true; } } };
+headerHeight = 64; contentHeight = 2000; footerHeight = 72; height = 600;
+let withFooter = render({ visible: true, onClose: () => {}, title: 'Editor', children, footer: action });
+let footer = elements(withFooter).find(node => node.props.testID === 'account-sheet-footer');
+assert.ok(footer);
+assert.ok(!elements(find(withFooter, 'ScrollView')).includes(footer), 'Save/Cancel must not scroll out of the sheet body');
+assert.equal(footer.props.style.flexShrink, 0, 'keyboard resizing must preserve footer actions');
+footer.props.onLayout({ nativeEvent: { layout: { height: 80 } } });
+contentHeight = 100;
+withFooter = render({ visible: true, onClose: () => {}, title: 'Editor', children, footer: action });
+assert.equal(elements(withFooter).find(node => node.props.accessibilityViewIsModal).props.style[1].height, 278);
+const keyboardCleanup = effects[0]();
+const scroller = find(withFooter, 'ScrollView');
+scroller.props.ref.current = {
+  getNativeScrollRef: () => ({ measureInWindow: callback => callback(0, 100, 300, 200) }),
+  scrollTo: value => revealed.push(value),
+};
+scroller.props.onScroll({ nativeEvent: { contentOffset: { y: 100 } } });
+focusedInput = { measureInWindow: callback => callback(0, 280, 200, 48) };
+keyboardHandler();
+flushFrames();
+assert.equal(revealed.length, 1);
+assert.equal(revealed[0].y, 144, 'focused fields must clear the actual scrolling viewport, not just the keyboard');
+focusedInput = { measureInWindow: callback => callback(0, 150, 200, 48) };
+keyboardHandler(); flushFrames();
+assert.equal(revealed.length, 1, 'already-visible fields must not jump');
+focusedInput = { measureInWindow: callback => callback(0, 60, 200, 48) };
+keyboardHandler(); flushFrames();
+assert.equal(revealed.at(-1).y, 44, 'focus above the viewport must scroll upward');
+keyboardVisible = false;
+scroller.props.onLayout();
+assert.equal(frames.size, 0, 'keyboard dismissal must not snap the user back to an old input');
+keyboardVisible = true;
+scroller.props.onLayout();
+assert.equal(frames.size, 1, 'a viewport resize must recheck input visibility');
+keyboardCleanup();
+assert.equal(frames.size, 0, 'closing a sheet must cancel queued focus work');
+assert.equal(keyboardRemoved, 1);
+assert.match(editor, /footer=\{/, 'account editing must supply fixed footer actions');
+assert.match(editor, /dismissible=\{!saving\}/, 'a pending save must not dismiss and later close a newer editing session');
+const blockedStart = closed;
+const blocked = render({ visible: true, dismissible: false, onClose: () => { closed++; }, title: 'Saving', children });
+const blockedClose = elements(blocked).find(node => node.props.accessibilityRole === 'button');
+assert.equal(blockedClose.props.disabled, true);
+assert.equal(blockedClose.props.accessibilityState.disabled, true);
+blockedClose.props.onPress();
+blocked.props.onRequestClose();
+elements(blocked).find(node => node.props.accessibilityViewIsModal).props.onAccessibilityEscape();
+elements(blocked).find(node => node.type === 'Pressable' && node.props.accessible === false).props.onPress();
+assert.equal(closed, blockedStart, 'pending-save dismissal must be guarded on every exit path');
+const accountInfo = readFileSync(new URL('../app/account/info.tsx', import.meta.url), 'utf8');
+assert.ok(accountInfo.indexOf('<EditInfoPopup') > accountInfo.indexOf('</ScrollView>'), 'the modal must not be nested in a parent ScrollView that consumes the first keyboard-open tap');
+assert.match(accountInfo, /editPopupVisible &&/, 'each editor session must mount with fresh profile data');
+const preferences = readFileSync(new URL('../app/account/subscreens/preferences.tsx', import.meta.url), 'utf8');
+assert.equal((preferences.match(/footer=\{/g) || []).length, 2, 'both preference sheets must keep Save outside their scrolling body');
 assert.equal(removed, 4);
-console.log('BottomPopup checks passed: 100 children/last action, bounded responsive viewport, safe area, keyboard behavior, fixed accessible close, back/backdrop/escape, heading focus, reduced motion, and EN/FR.');
+console.log('BottomPopup checks passed: 100 children/last action, bounded responsive viewport, safe area, one keyboard inset owner, fixed close/footer actions, measured compact sizing, back/backdrop/escape, heading focus, reduced motion, and EN/FR.');

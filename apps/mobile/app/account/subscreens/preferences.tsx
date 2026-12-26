@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Text } from 'react-native';
-import { Stack, useRouter, useNavigation } from 'expo-router';
-import { Appearance } from 'react-native';
+import { Appearance, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, View, Text } from 'react-native';
+import { useRouter, useNavigation } from 'expo-router';
 import { Colors } from '@/constants/Colors';
 import { MenuSection } from '@/components/ui/MenuSection';
 import { MenuItem } from '@/types/user';
@@ -91,6 +90,22 @@ export default function PreferencesScreen() {
         visible={languagePopupVisible}
         onClose={() => setLanguagePopupVisible(false)}
         title={t('account:preferences.language.label')}
+        footer={
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.saveButton}
+            onPress={async () => {
+              try {
+                await setAppLanguage(selectedLanguage);
+                setLanguagePopupVisible(false);
+              } catch (error) {
+                console.error('Failed to save language preference:', error);
+              }
+            }}
+          >
+            <ThemedText style={styles.saveButtonText}>{t('common:actions.save')}</ThemedText>
+          </TouchableOpacity>
+        }
       >
         <View style={styles.languageContainer}>
           <ThemedText style={styles.languageDescription}>
@@ -141,19 +156,6 @@ export default function PreferencesScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={async () => {
-              try {
-                await setAppLanguage(selectedLanguage);
-                setLanguagePopupVisible(false);
-              } catch (error) {
-                console.error('Failed to save language preference:', error);
-              }
-            }}
-          >
-            <ThemedText style={styles.saveButtonText}>{t('common:actions.save')}</ThemedText>
-          </TouchableOpacity>
         </View>
       </BottomPopup>
 
@@ -162,6 +164,22 @@ export default function PreferencesScreen() {
         visible={appearancePopupVisible}
         onClose={() => setAppearancePopupVisible(false)}
         title={t('account:preferences.appearance.label')}
+        footer={
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.saveButton}
+            onPress={async () => {
+              try {
+                await AsyncStorage.setItem('userAppearance', selectedAppearance);
+                setAppearancePopupVisible(false);
+              } catch (error) {
+                console.error('Failed to save appearance preference:', error);
+              }
+            }}
+          >
+            <ThemedText style={styles.saveButtonText}>{t('common:actions.save')}</ThemedText>
+          </TouchableOpacity>
+        }
       >
         <View style={styles.appearanceContainer}>
           <ThemedText style={styles.appearanceDescription}>
@@ -178,7 +196,7 @@ export default function PreferencesScreen() {
                 <View style={styles.themeIconContainer}>
                   <Ionicons name="phone-portrait-outline" size={24} color={theme.text} />
                 </View>
-                <View>
+                <View style={styles.optionText}>
                   <ThemedText type="defaultSemiBold">{t('account:preferences.appearance.system')}</ThemedText>
                   <ThemedText style={styles.appearanceDescription}>
                     {t('account:preferences.appearance.systemDescription')}
@@ -204,7 +222,7 @@ export default function PreferencesScreen() {
                 <View style={[styles.themeIconContainer, styles.lightIconContainer]}>
                   <Ionicons name="sunny" size={24} color="#e1a100" />
                 </View>
-                <View>
+                <View style={styles.optionText}>
                   <ThemedText type="defaultSemiBold">{t('account:preferences.appearance.light')}</ThemedText>
                   <ThemedText style={styles.appearanceDescription}>
                     {t('account:preferences.appearance.lightDescription')}
@@ -230,7 +248,7 @@ export default function PreferencesScreen() {
                 <View style={[styles.themeIconContainer, styles.darkIconContainer]}>
                   <Ionicons name="moon" size={22} color="#FFFFFF" />
                 </View>
-                <View>
+                <View style={styles.optionText}>
                   <ThemedText type="defaultSemiBold">{t('account:preferences.appearance.dark')}</ThemedText>
                   <ThemedText style={styles.appearanceDescription}>
                     {t('account:preferences.appearance.darkDescription')}
@@ -246,20 +264,6 @@ export default function PreferencesScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={async () => {
-              try {
-                await AsyncStorage.setItem('userAppearance', selectedAppearance);
-                // Apply the changes here before dismissing the popup
-                setAppearancePopupVisible(false);
-              } catch (error) {
-                console.error('Failed to save appearance preference:', error);
-              }
-            }}
-          >
-            <ThemedText style={styles.saveButtonText}>{t('common:actions.save')}</ThemedText>
-          </TouchableOpacity>
         </View>
       </BottomPopup>
     </SafeAreaView>
@@ -316,11 +320,11 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
       marginBottom: 30,
     },
     saveButton: {
+      minHeight: 48,
       backgroundColor: '#0A58A5',
       padding: 14,
       borderRadius: 8,
       alignItems: 'center',
-      marginTop: 20,
     },
     saveButtonText: {
       color: '#fff',
@@ -347,7 +351,10 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
     optionLeft: {
       flexDirection: 'row',
       alignItems: 'center',
+      flex: 1,
+      marginRight: 12,
     },
+    optionText: { flex: 1 },
     flagText: {
       fontSize: 24,
       marginRight: 16,
