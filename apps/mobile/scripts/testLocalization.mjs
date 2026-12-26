@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { createRequire } from 'node:module';
 import { createInstance } from 'i18next';
 import ts from 'typescript';
 
@@ -75,7 +76,7 @@ assert.equal(instance.t('explore:search.found', { count: 1 }), 'Found 1 result')
 // Compile the real pure helper and adapter, without native localization modules.
 function load(relativePath, dependencies = {}) {
   const compiled = ts.transpileModule(readFileSync(new URL(relativePath, import.meta.url), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const exports = {};
   runInNewContext(`(function(require, exports) { ${compiled}\n})`, { Date })(name => {
@@ -85,6 +86,36 @@ function load(relativePath, dependencies = {}) {
   return exports;
 }
 const dates = load('../utils/dateFormatting.ts');
+const { ConversationItem } = load('../components/messages/ConversationItem.tsx', {
+  'react/jsx-runtime': createRequire(import.meta.url)('react/jsx-runtime'),
+  'react-native': { View: 'View', Pressable: 'Pressable', Appearance: { getColorScheme: () => 'light' }, StyleSheet: { create: styles => styles } },
+  '../ThemedText': { ThemedText: 'Text' },
+  '@/constants/Colors': { Colors: { light: { background: '#fff' } } },
+  'expo-image': { Image: 'Image' },
+  'react-i18next': { useTranslation: () => ({ t: (key, options) => instance.t(`messages:${key}`, options) }) },
+});
+function nodes(tree) {
+  if (!tree || typeof tree !== 'object') return [];
+  if (Array.isArray(tree)) return tree.flatMap(nodes);
+  return [tree, ...nodes(tree.props?.children)];
+}
+for (const language of ['en', 'fr']) {
+  await instance.changeLanguage(language);
+  const base = { sender: 'A long participant name', time: 'Aug 20', avatar: { uri: 'fixture' }, onPress: () => {} };
+  for (const [text, typing, fromOther, expected] of [
+    ['', false, true, instance.t('messages:list.previewUnavailable')],
+    [' ', false, false, instance.t('messages:list.previewUnavailable')],
+    ['', true, true, instance.t('messages:list.typing')],
+    ['Hello', false, false, instance.t('messages:list.fromYou', { text: 'Hello' })],
+    ['Hello', false, true, 'Hello'],
+  ]) {
+    const tree = ConversationItem({ ...base, text, isTyping: typing, isFromOther: fromOther });
+    assert.equal(tree.props.accessibilityRole, 'button');
+    assert.ok(nodes(tree).some(node => node.props?.children === expected));
+    assert.equal(nodes(tree).find(node => node.props?.children === base.sender).props.style.flex, 1);
+  }
+}
+await instance.changeLanguage('en');
 const adapter = load('../backend/main/src/utils/utils.ts', {
   '@/utils/dateFormatting': dates, '@/localization': { default: instance },
 });
