@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+
+const source = readFileSync(new URL('../utils/authReturn.ts', import.meta.url), 'utf8');
+const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+const exports = {};
+new Function('exports', compiled)(exports);
+const { parseAuthReturn, authReturnDestination } = exports;
+for (const invalid of ['https://example.test', '/account/info', '../secret', 'booking/new', ['provider']]) assert.equal(parseAuthReturn(invalid, 'uid'), undefined);
+for (const invalid of ['../id', 'a/b', 'a?b', '', ['uid'], undefined, 'x'.repeat(129)]) assert.equal(parseAuthReturn('booking', invalid), undefined);
+assert.deepEqual(authReturnDestination(parseAuthReturn('booking', 'provider_123'), 'requester'), { pathname: '/booking/new', params: { providerId: 'provider_123' } });
+assert.equal(authReturnDestination(parseAuthReturn('booking', 'same'), 'same'), '/(tabs)');
+assert.deepEqual(authReturnDestination(parseAuthReturn('provider', 'uid')), { pathname: '/provider/[id]', params: { id: 'uid' } });
+assert.deepEqual(authReturnDestination(parseAuthReturn('reviews', 'uid')), { pathname: '/provider/reviews', params: { id: 'uid' } });
+for (const tab of ['account', 'booked', 'messages']) assert.equal(authReturnDestination(parseAuthReturn(tab, 'ignored')), `/(tabs)/${tab}`);
+assert.equal(authReturnDestination(undefined), '/(tabs)');
+const root = readFileSync(new URL('../app/_layout.tsx', import.meta.url), 'utf8');
+assert.match(root, /profileLoading \|\| \(!userProfile && !profileMissing && !profileError\)/);
+assert.match(root, /pathname: '\/\(auth\)\/complete-profile', params: intent \?\? \{\}/);
+assert.match(root, /authReturnDestination\(intent, user\?\.uid\)/);
+const provider = readFileSync(new URL('../app/provider/[id].tsx', import.meta.url), 'utf8');
+assert.match(provider, /requireAuth\(currentUserId, undefined, \{ returnTo: 'booking', returnId: providerId \}\)/);
+assert.ok((provider.match(/returnTo: 'provider'/g) ?? []).length >= 2);
+console.log('Auth return checks passed: strict destination/ID allowlist, same-account booking rejection, public provider/review/tab destinations, profile readiness and preserved booking intent.');

@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
+import { parseAuthReturn } from '@/utils/authReturn';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { Button } from '@lazone/ui';
@@ -12,6 +13,7 @@ interface LoginPromptProps {
 
 export function LoginPrompt({ title, message }: LoginPromptProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { t } = useTranslation('common');
   const colorScheme = useColorScheme() ?? 'light';
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
@@ -22,7 +24,7 @@ export function LoginPrompt({ title, message }: LoginPromptProps) {
       <Text style={[styles.message, { color: theme.icon }]}>{message}</Text>
       <Button
         label={t('auth.goToLogin')}
-        onPress={() => router.push('/(auth)/login')}
+        onPress={() => router.push({ pathname: '/(auth)/login', params: parseAuthReturn(pathname.slice(1), undefined) ?? {} })}
         style={styles.button}
       />
     </View>

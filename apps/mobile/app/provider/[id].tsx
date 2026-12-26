@@ -82,7 +82,7 @@ export default function ProviderProfileScreen() {
   const currentUserId = user?.uid;
 
   const handleBookmarkPress = async () => {
-    if (!requireAuth(currentUserId, t('profile.signInToSave'))) return;
+    if (!requireAuth(currentUserId, t('profile.signInToSave'), { returnTo: 'provider', returnId: providerId })) return;
     if (hasLoadError) { await refreshBookmarkIds(); return; }
     toggleBookmark(providerId);
   };
@@ -201,7 +201,7 @@ export default function ProviderProfileScreen() {
             label={isMessaging ? t('profile.opening') : t('profile.message')}
             disabled={isMessaging}
             onPress={async () => {
-              if (!requireAuth(currentUserId, t('profile.signInToMessage'))) return;
+              if (!requireAuth(currentUserId, t('profile.signInToMessage'), { returnTo: 'provider', returnId: providerId })) return;
 
               setIsMessaging(true);
               try {
@@ -332,7 +332,7 @@ export default function ProviderProfileScreen() {
               showToast(t('reviews.toasts.reviewUpdated'), 'success');
             }}
             onMarkHelpful={async (reviewId) => {
-              if (!requireAuth(currentUserId, t('reviews.signInToVote'))) return;
+              if (!requireAuth(currentUserId, t('reviews.signInToVote'), { returnTo: 'provider', returnId: providerId })) return;
               try {
                 await markHelpful(reviewId);
               } catch {
@@ -358,6 +358,7 @@ export default function ProviderProfileScreen() {
             disabled={!hasBookableServices}
             onPress={() => {
               if (!hasBookableServices) return;
+              if (!requireAuth(currentUserId, undefined, { returnTo: 'booking', returnId: providerId })) return;
               router.push(`/booking/new?providerId=${provider.id}`);
             }}
             variant="primary"

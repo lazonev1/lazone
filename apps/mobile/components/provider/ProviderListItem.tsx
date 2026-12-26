@@ -25,7 +25,7 @@ export default function ProviderListItem({ id, name, description, avatar, rating
   const styles = createStyles(theme, colorScheme);
 
   const handleBookmarkPress = () => {
-    if (!requireAuth(user?.uid, i18n.t('provider:profile.signInToSave'))) return;
+    if (!requireAuth(user?.uid, i18n.t('provider:profile.signInToSave'), { returnTo: 'provider', returnId: id })) return;
     if (hasLoadError) { void refreshBookmarkIds(); return; }
     toggleBookmark(id);
   };

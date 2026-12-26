@@ -26,6 +26,7 @@ type ReviewsComponentProps = {
   expandedByDefault?: boolean; // Whether to show all reviews by default
   maxReviewsCollapsed?: number; // How many reviews to show when collapsed
   currentUserId?: string; // Current user ID to check if they voted and prevent self-voting
+  authReturnTo?: 'provider' | 'reviews';
 };
 
 export default function ReviewsComponent({
@@ -43,7 +44,8 @@ export default function ReviewsComponent({
   onUpdateReview,
   expandedByDefault = false,
   maxReviewsCollapsed = 2,
-  currentUserId
+  currentUserId,
+  authReturnTo = 'provider'
 }: ReviewsComponentProps) {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
@@ -403,7 +405,7 @@ export default function ReviewsComponent({
                     onPress={() => {
                       // Do not allow authors or the reviewed provider to vote.
                       if (currentUserId === review.userId || currentUserId === review.providerId) return;
-                      if (!requireAuth(currentUserId, t('reviews.signInToVote'))) return;
+                      if (!requireAuth(currentUserId, t('reviews.signInToVote'), { returnTo: authReturnTo, returnId: review.providerId })) return;
                       onMarkHelpful && onMarkHelpful(review.id);
                     }}
                     disabled={!onMarkHelpful || currentUserId === review.userId || currentUserId === review.providerId || review.isHelpfulPending}

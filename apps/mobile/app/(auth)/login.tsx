@@ -169,6 +169,7 @@ export default function LoginScreen() {
                 <Ionicons name="mail-outline" size={20} color="#fff" />
                 <ThemedText style={styles.primaryButtonText}>{t('entry.continueWithEmail')}</ThemedText>
               </TouchableOpacity>
+              <LinkButton label={t('common:actions.back')} color="#fcbd02" onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')} />
             </View>
           )}
 

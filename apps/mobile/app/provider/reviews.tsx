@@ -39,6 +39,7 @@ export default function ProviderReviewsScreen() {
           showStats={true}
           showFilters={true}
           currentUserId={currentUserId}
+          authReturnTo="reviews"
           onRespondToReview={async (reviewId, responseText) => {
             await respondToReview(reviewId, responseText);
             showToast(t('reviews.toasts.responseSubmitted'), 'success');
@@ -48,7 +49,7 @@ export default function ProviderReviewsScreen() {
             showToast(t('reviews.toasts.reviewUpdated'), 'success');
           }}
           onMarkHelpful={async (reviewId) => {
-            if (!requireAuth(currentUserId, t('reviews.signInToVote'))) return;
+            if (!requireAuth(currentUserId, t('reviews.signInToVote'), { returnTo: 'reviews', returnId: providerId })) return;
             try { await markHelpful(reviewId); } catch { showToast(t('reviews.toasts.voteFailed'), 'error'); }
           }}
           onDeleteReview={async (reviewId) => {

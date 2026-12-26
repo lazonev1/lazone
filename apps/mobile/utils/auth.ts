@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import i18n from '@/localization';
+import { parseAuthReturn, type AuthReturn } from './authReturn';
 
 /**
  * Checks if a user is authenticated before performing an action.
@@ -15,7 +16,8 @@ import i18n from '@/localization';
  */
 export function requireAuth(
   userId: string | undefined | null,
-  message?: string
+  message?: string,
+  destination?: AuthReturn
 ): boolean {
   if (userId) return true;
 
@@ -24,7 +26,7 @@ export function requireAuth(
     message ?? i18n.t('common:auth.signInRequiredMessage'),
     [
       { text: i18n.t('common:actions.cancel'), style: 'cancel' },
-      { text: i18n.t('common:auth.signIn'), onPress: () => router.push('/(auth)/login') },
+      { text: i18n.t('common:auth.signIn'), onPress: () => router.push({ pathname: '/(auth)/login', params: parseAuthReturn(destination?.returnTo, destination?.returnId) ?? {} }) },
     ]
   );
   return false;
