@@ -37,6 +37,7 @@ function RootLayoutNav() {
     message: string;
     conversationId?: string;
     bookingId?: string;
+    verification?: boolean;
     avatar?: string;
   }>({
     visible: false,
@@ -52,6 +53,7 @@ function RootLayoutNav() {
         message: data.message,
         conversationId: data.conversationId,
         bookingId: data.bookingId,
+        verification: data.verification,
         avatar: data.avatar,
       });
     });
@@ -136,6 +138,8 @@ function RootLayoutNav() {
           setBannerConfig((prev) => ({ ...prev, visible: false }));
           if (bannerConfig.bookingId) {
             router.push({ pathname: '/booking/[id]', params: { id: bannerConfig.bookingId } });
+          } else if (bannerConfig.verification) {
+            router.push('/verification');
           } else if (bannerConfig.conversationId) {
             router.push({
               pathname: '/messages/[id]',

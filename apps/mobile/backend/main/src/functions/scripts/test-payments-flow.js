@@ -7,6 +7,8 @@
 // reconciliation, a late receipt link, a crash between approval and fulfilment, a payment arriving
 // on a draft or after the application closed, expiry, and concurrent starts.
 const assert = require('node:assert/strict');
+// Read by verification when this script settles a fee itself, outside the emulated functions.
+process.env.VERIFICATION_REVIEW_HOURS = '48';
 const { createHmac } = require('node:crypto');
 const http = require('node:http');
 const { deleteApp, initializeApp } = require('firebase-admin/app');
