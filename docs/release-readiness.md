@@ -565,6 +565,16 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U03 · P1 · Prove keyboard, scrolling, and responsive layouts
 
+  **Draft provider-section slice:** `fix/provider-section-navigation` fixes the
+  reproduced Reviews → About jump to the cover by replacing screen-coordinate
+  offsets and duplicate overlays with content-layout anchors and one measured
+  native sticky bar. Actual iOS visitor/owner repeated navigation and preserved
+  prefilled Edit Profile/Back pass without writes. Regression tests cover
+  offsets, dynamic layouts, provider switches, reduced motion, localized named
+  targets and exact sticky-child placement. TypeScript/new-file lint and existing
+  checks pass; Android/native large-text/speech remain open. No deployment or
+  build. See [before/after and evidence](provider-section-navigation.md).
+
 - [ ] **Problem:** Checklist focus scrolls to the end rather than reliably to the focused row; fixed keyboard offsets exist. Registration and bottom sheets lack a proven long-form keyboard/scroll contract. SelectList maps options without a scrolling container despite a maximum-height modal; long lists can become unreachable. Sticky profile sections and nested touch targets need device verification.
 
   **Sources:** [booking form][booking-form], [service form][services-form], [chat screen][chat-ui], [select control][select-ui], [bottom sheet][bottom-popup], [provider profile][provider-ui].
