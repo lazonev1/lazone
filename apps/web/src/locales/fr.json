@@ -1,0 +1,226 @@
+{
+  "language": {
+    "switch": "English",
+    "switchLabel": "Switch to English"
+  },
+  "loading": "Chargement…",
+  "handoff": {
+    "signingIn": "Connexion avec votre compte de l'application…",
+    "failed": "La connexion automatique n'a pas fonctionné. Connectez-vous ci-dessous."
+  },
+  "signIn": {
+    "title": "Connectez-vous à LaZone",
+    "subtitle": "Utilisez le même compte que dans l'application LaZone.",
+    "methods": "Mode de connexion",
+    "withPhone": "Téléphone",
+    "withEmail": "E-mail",
+    "phoneLabel": "Numéro de téléphone",
+    "phoneHint": "Sans indicatif, nous ajoutons +229 (Bénin).",
+    "sendCode": "Recevoir un code par SMS",
+    "codeLabel": "Code reçu par SMS",
+    "codeSentTo": "Nous avons envoyé un code au {{phone}}.",
+    "verifyCode": "Se connecter",
+    "changeNumber": "Utiliser un autre numéro",
+    "emailLabel": "Adresse e-mail",
+    "passwordLabel": "Mot de passe",
+    "submit": "Se connecter"
+  },
+  "errors": {
+    "invalidCredentials": "E-mail ou mot de passe incorrect.",
+    "tooManyRequests": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "invalidPhone": "Ce numéro de téléphone n'est pas valide.",
+    "invalidCode": "Ce code n'est pas le bon. Vérifiez le SMS et réessayez.",
+    "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
+    "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+    "generic": "Une erreur est survenue. Réessayez.",
+    "noAccount": "Aucun compte LaZone n'utilise ce numéro. Créez d'abord votre compte dans l'application LaZone.",
+    "retry": "Réessayer"
+  },
+  "account": {
+    "incomplete": "Terminez la création de votre compte dans l'application LaZone, puis revenez ici.",
+    "notProvider": "La vérification est réservée aux prestataires. Créez d'abord votre activité dans l'application LaZone."
+  },
+  "home": {
+    "greeting": "Bonjour {{name}}",
+    "signedInAs": "Connecté en tant que {{account}}",
+    "signOut": "Se déconnecter"
+  },
+  "verification": {
+    "intro": {
+      "title": "Faites-vous vérifier par LaZone",
+      "lead": "L'équipe LaZone vérifie votre identité et s'entretient avec vous par téléphone. Les prestataires vérifiés reçoivent le badge « Vérifié par LaZone ».",
+      "needTitle": "Il vous faudra",
+      "needIdentity": "Votre carte d'identité (recto et verso) ou votre passeport",
+      "needSelfie": "Une photo de vous tenant ce document",
+      "needCall": "Deux ou trois créneaux où nous pouvons vous appeler",
+      "optionalTitle": "Facultatif",
+      "optionalBusiness": "Votre attestation IFU ou extrait RCCM, si votre activité est enregistrée",
+      "optionalQualifications": "Diplômes, certificats professionnels, licences ou preuves d'expérience pour votre métier",
+      "privacy": "Vos documents restent privés : seuls les vérificateurs LaZone les voient. Un brouillon non modifié pendant 30 jours est supprimé avec ses documents.",
+      "start": "Commencer ma demande",
+      "startNew": "Commencer une nouvelle demande"
+    },
+    "draft": {
+      "title": "Votre demande",
+      "expiry": "Enregistrée au fur et à mesure. Un brouillon non modifié pendant 30 jours est supprimé avec ses documents.",
+      "warned": "Ce brouillon sera supprimé avec ses documents le {{date}} si vous ne le modifiez pas."
+    },
+    "save": {
+      "saving": "Enregistrement…",
+      "savedAt": "Enregistré à {{time}}",
+      "savedOn": "Enregistré le {{date}}",
+      "failed": "Vos dernières modifications ne sont pas enregistrées."
+    },
+    "documents": {
+      "identityTitle": "Pièce d'identité",
+      "identityHint": "Photos ou PDF, 10 Mo au maximum. Tous les détails doivent être lisibles.",
+      "choiceIdCard": "Carte d'identité",
+      "choicePassport": "Passeport",
+      "idFront": "Carte d'identité, recto",
+      "idBack": "Carte d'identité, verso",
+      "passport": "Page photo du passeport",
+      "selfie": "Photo de vous tenant le document",
+      "selfieHint": "Votre visage et le document doivent être bien visibles.",
+      "businessTitle": "Enregistrement de l'activité (facultatif)",
+      "businessHint": "Si votre activité est enregistrée, ajoutez votre attestation IFU ou votre extrait RCCM.",
+      "ifu": "Attestation IFU",
+      "rccm": "Extrait RCCM",
+      "qualificationsTitle": "Qualifications (facultatif)",
+      "qualificationsHint": "Diplômes, certificats professionnels comme un CAP, licences ou preuves d'expérience. Jusqu'à 5 fichiers.",
+      "qualification": "Justificatif de qualification",
+      "addQualification": "Autre justificatif de qualification",
+      "upload": "Choisir un fichier",
+      "addFile": "Ajouter un fichier",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "cancel": "Annuler",
+      "uploading": "Envoi en cours… {{percent}} %",
+      "uploaded": "Reçu : {{type}}, {{size}}",
+      "photo": "photo"
+    },
+    "call": {
+      "title": "Créneaux d'appel",
+      "hint": "Choisissez deux ou trois créneaux dans les 30 prochains jours, à l'heure du Bénin (UTC+1), où nous pouvons vous appeler au numéro de votre profil LaZone.",
+      "slot": "Créneau {{number}}"
+    },
+    "consent": {
+      "title": "Votre accord",
+      "label": "J'accepte que LaZone vérifie ces documents, m'appelle et conserve les documents jusqu'à 90 jours après sa décision."
+    },
+    "submit": {
+      "missingTitle": "Il manque encore, avant l'envoi :",
+      "missing": {
+        "identity": "Une carte d'identité (recto et verso) ou un passeport",
+        "selfie": "La photo de vous tenant le document",
+        "call_slots": "Au moins deux créneaux d'appel, dans une heure ou plus",
+        "consent": "Votre accord"
+      },
+      "hint": "Une fois envoyée, votre demande ne peut plus être modifiée, sauf si le vérificateur vous le demande.",
+      "button": "Envoyer ma demande"
+    },
+    "fee": {
+      "title": "Demande envoyée : frais à régler",
+      "amount": "Frais de vérification : {{amount}} FCFA",
+      "soon": "Votre demande est enregistrée et attend le règlement des frais.",
+      "closesOn": "Si les frais ne sont pas réglés d'ici le {{date}}, la demande est clôturée et ses documents sont supprimés.",
+      "edit": "Modifier ma demande"
+    },
+    "status": {
+      "in_review": "Votre demande est en cours d'examen",
+      "reviewBy": "Un vérificateur LaZone l'examinera d'ici le {{date}} et vous appellera sur l'un de vos créneaux.",
+      "changes_requested": "Le vérificateur a besoin d'un complément",
+      "approved": "Vous êtes vérifié par LaZone",
+      "rejected": "Votre demande n'a pas été acceptée",
+      "closed": "Votre demande est clôturée",
+      "revoked": "Votre vérification a été retirée",
+      "draft": "Votre demande",
+      "awaiting_fee": "Frais à régler"
+    },
+    "closed": {
+      "unpaid": "Votre dernière demande a été clôturée car les frais n'ont pas été réglés à temps. Ses documents ont été supprimés.",
+      "other": "Votre dernière demande est clôturée."
+    },
+    "errors": {
+      "not_provider": "La vérification est réservée aux prestataires. Créez d'abord votre activité dans l'application LaZone.",
+      "already_submitted": "Cette demande est déjà envoyée et ne peut plus être modifiée.",
+      "document_not_uploaded": "Un fichier n'a pas fini d'être envoyé. Envoyez-le à nouveau.",
+      "document_invalid": "Ce fichier n'est pas utilisable. Envoyez une photo (JPEG, PNG, WebP) ou un PDF de 10 Mo au maximum.",
+      "too_many_documents": "Il y a déjà assez de fichiers de ce type. Retirez-en un d'abord.",
+      "call_slots_invalid": "Choisissez des créneaux différents, dans une heure au moins et dans les 30 jours.",
+      "incomplete": "Il manque encore un élément. Vérifiez la liste ci-dessus.",
+      "changed_concurrently": "Votre demande a changé entre-temps. Réessayez.",
+      "file_type": "Envoyez une photo (JPEG, PNG, WebP) ou un PDF.",
+      "file_size": "Ce fichier est trop lourd : 10 Mo au maximum.",
+      "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+      "generic": "Une erreur est survenue. Réessayez."
+    }
+  },
+  "payment": {
+    "title": "Payer les frais de vérification",
+    "lead": "Choisissez votre réseau Mobile Money et saisissez votre numéro. Vous validerez le paiement sur votre téléphone avec votre code secret.",
+    "carrier": "Réseau Mobile Money",
+    "carriers": {
+      "mtn": "MTN",
+      "moov": "Moov",
+      "celtiis": "Celtiis"
+    },
+    "phone": "Numéro Mobile Money",
+    "phoneHint": "10 chiffres, commençant par 01.",
+    "noRefund": "Je comprends que les frais de {{amount}} FCFA paient la vérification et ne sont pas remboursés, quel qu'en soit le résultat.",
+    "terms": "Lire les conditions de la vérification",
+    "pay": "Payer {{amount}} FCFA",
+    "waitingRequest": "Nous avons envoyé une demande de {{amount}} FCFA au {{phone}}. Validez-la sur votre téléphone avec votre code secret Mobile Money.",
+    "waiting": "En attente de confirmation… Cette page se met à jour toute seule.",
+    "resend": "Renvoyer la demande",
+    "resendIn": "Renvoyer dans {{seconds}} s",
+    "changeNumber": "Utiliser un autre numéro",
+    "declined": "Le dernier paiement a été refusé ou annulé : aucun montant n'a été prélevé. Vous pouvez réessayer.",
+    "expired": "La dernière demande de paiement a expiré : aucun montant n'a été prélevé. Vous pouvez recommencer.",
+    "received": "Paiement reçu. Votre demande passe en vérification.",
+    "historyTitle": "Vos paiements",
+    "purposes": {
+      "verification": "Frais de vérification"
+    },
+    "amount": "{{amount}} FCFA",
+    "receipt": "Confirmation",
+    "confirmation": {
+      "title": "Confirmation de paiement",
+      "back": "Retour",
+      "print": "Imprimer ou enregistrer en PDF",
+      "notFound": "Ce paiement est introuvable sur votre compte.",
+      "test": "Paiement de test : aucun argent réel n'a été prélevé.",
+      "number": "N° de paiement",
+      "transaction": "N° de transaction FedaPay",
+      "date": "Date",
+      "beninTime": "{{date}} (heure du Bénin)",
+      "method": "Moyen de paiement",
+      "paidBy": "Payé par",
+      "description": "Description",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire",
+      "amount": "Montant",
+      "total": "Montant payé",
+      "help": "Le paiement a été traité par FedaPay. Pour toute question, écrivez à LaZone en indiquant le n° de paiement :"
+    },
+    "errors": {
+      "phone_invalid": "Saisissez un numéro Mobile Money du Bénin : 10 chiffres commençant par 01.",
+      "carrier_invalid": "Choisissez votre réseau Mobile Money.",
+      "terms_not_accepted": "Cochez la case pour accepter que les frais ne soient pas remboursés.",
+      "request_too_soon": "Une demande vient d'être envoyée. Attendez quelques secondes avant d'en envoyer une autre.",
+      "too_many_requests": "Trop de demandes pour ce paiement. Réessayez dans une heure.",
+      "payment_unavailable": "Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.",
+      "payment_refused": "FedaPay n'a pas pu lancer ce paiement. Vérifiez le numéro et le réseau, puis réessayez.",
+      "nothing_due": "Il n'y a plus de frais à payer pour cette demande.",
+      "network": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+      "generic": "Une erreur s'est produite. Réessayez."
+    }
+  },
+  "terms": {
+    "title": "Conditions de la vérification",
+    "draft": "Cette page est en cours de rédaction.",
+    "toFill": "À compléter.",
+    "refunds": "Paiement et remboursement",
+    "reapplying": "Refaire une demande",
+    "revocation": "Retrait du badge"
+  }
+}

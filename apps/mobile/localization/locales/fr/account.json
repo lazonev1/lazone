@@ -2,17 +2,13 @@
   "title": "Compte",
   "menu": {
     "savedBusinesses": "Entreprises enregistrées",
-    "paymentMethods": "Moyens de paiement",
     "referFriend": "Parrainer un ami",
     "preferences": "Préférences",
     "notificationSettings": "Paramètres de notification",
     "help": "Aide et assistance",
     "terms": "Conditions et politiques",
     "settings": "Paramètres",
-    "support": "Assistance",
-    "managePayment": "Gérer les informations de paiement",
-    "addPaymentMethod": "Ajouter un moyen de paiement",
-    "securityInfo": "Informations de sécurité"
+    "support": "Assistance"
   },
   "tab": {
     "loginTitle": "Bon retour !",
@@ -23,7 +19,7 @@
     "businessVisibility": "Visibilité de l'entreprise",
     "businessVisible": "Votre entreprise est visible pour les clients",
     "businessHidden": "Votre entreprise est masquée pour les clients",
-    "becomeProviderHint": "Proposez vos services et commencez à gagner de l'argent"
+    "becomeProviderHint": "Proposez vos services sur LaZone"
   },
   "info": {
     "title": "Informations du compte",
@@ -61,7 +57,9 @@
       "emailPlaceholder": "Saisissez votre adresse e-mail",
       "phone": "Téléphone",
       "phonePlaceholder": "Saisissez votre numéro de téléphone"
-    }
+    },
+    "signInMethods": "Modes de connexion",
+    "notConfirmed": "non confirmé"
   },
   "notifications": {
     "title": "Notifications",
@@ -81,10 +79,6 @@
       "title": "Rappels de rendez-vous",
       "description": "Rappels avant vos rendez-vous prévus"
     },
-    "payments": {
-      "title": "Confirmations de paiement",
-      "description": "Recevez des mises à jour sur le statut des paiements"
-    },
     "promotions": {
       "title": "Offres et promotions",
       "description": "Actualités sur les remises et offres spéciales"
@@ -94,21 +88,22 @@
       "description": "Mises à jour importantes de la plateforme LaZone"
     }
   },
-  "wallet": {
-    "title": "Portefeuille",
-    "securityTitle": "Informations de sécurité",
-    "encryption": "Chiffrement de bout en bout",
-    "encryptionText": "Nous utilisons les algorithmes de chiffrement les plus récents pour stocker vos informations en toute sécurité.",
-    "secureTransactions": "Transactions sécurisées",
-    "secureTransactionsText": "Toutes les transactions sont traitées via des canaux sécurisés selon les normes de sécurité du secteur.",
-    "default": "Par défaut",
-    "setAsDefault": "Définir par défaut"
-  },
   "saved": {
     "title": "Prestataires enregistrés",
     "loading": "Chargement des prestataires enregistrés...",
     "emptyTitle": "Vous n'avez pas encore enregistré de prestataires.",
     "emptySubtitle": "Parcourez les prestataires et appuyez sur l'icône de signet pour les enregistrer ici.",
+    "loadFailed": "Impossible de charger vos prestataires enregistrés.",
+    "partialFailure": "Certains prestataires enregistrés n’ont pas pu être actualisés.",
+    "retry": "Réessayer",
+    "save": "Enregistrer le prestataire",
+    "remove": "Retirer des prestataires enregistrés",
+    "changeFailed": "Impossible de mettre à jour vos prestataires enregistrés. Veuillez réessayer.",
+    "unavailable": "Prestataire qui n’est plus disponible",
+    "unavailableHint": "Vous pouvez retirer ce prestataire de votre liste.",
+    "profileFailed": "Impossible de charger le prestataire",
+    "profileFailedHint": "Ce prestataire est toujours enregistré. Essayez d’actualiser la liste.",
+    "stale": "Dernières informations chargées",
     "reviewCount_one": "({{count}} avis)",
     "reviewCount_other": "({{count}} avis)"
   },
@@ -159,5 +154,48 @@
       "dark": "Sombre",
       "darkDescription": "Fond sombre avec texte clair"
     }
+  },
+  "loginMethods": {
+    "title": "Modes de connexion",
+    "description": "Chaque mode vous connecte à ce même compte, avec les mêmes réservations, messages et activité.",
+    "phoneTitle": "Numéro de téléphone",
+    "emailTitle": "E-mail et mot de passe",
+    "verified": "Vérifié",
+    "notConfirmed": "Non confirmé",
+    "none": "Non ajouté",
+    "addPhone": "Ajouter un numéro",
+    "changePhone": "Changer de numéro",
+    "addEmail": "Ajouter un e-mail et un mot de passe",
+    "remove": "Supprimer",
+    "onlyMethod": "C'est votre seul mode de connexion : il ne peut pas être supprimé.",
+    "resendConfirmation": "Renvoyer l'e-mail de confirmation",
+    "refreshConfirmation": "J'ai confirmé mon e-mail",
+    "confirmationSent": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le, puis touchez « J'ai confirmé mon e-mail ».",
+    "confirmationFailed": "Impossible d'envoyer l'e-mail de confirmation. Veuillez réessayer plus tard.",
+    "removePhoneTitle": "Supprimer la connexion par téléphone ?",
+    "removePhoneMessage": "Vous ne pourrez plus vous connecter avec le {{phone}}. Votre compte, vos réservations et vos messages restent inchangés.",
+    "removeEmailTitle": "Supprimer la connexion par e-mail ?",
+    "removeEmailMessage": "Vous ne pourrez plus vous connecter avec {{email}}. Votre compte, vos réservations et vos messages restent inchangés.",
+    "phoneAdded": "Numéro ajouté. Vous pouvez maintenant l'utiliser pour vous connecter.",
+    "phoneChanged": "Numéro mis à jour. Connectez-vous désormais avec le nouveau numéro.",
+    "emailAdded": "E-mail ajouté. Nous avons envoyé un lien de confirmation à {{email}}.",
+    "removed": "Mode de connexion supprimé.",
+    "addPhoneTitle": "Ajouter un numéro de téléphone",
+    "changePhoneTitle": "Saisissez votre nouveau numéro",
+    "addPhoneSubmit": "Vérifier et ajouter",
+    "changePhoneSubmit": "Vérifier le nouveau numéro",
+    "addEmailTitle": "Ajouter la connexion par e-mail",
+    "emailLabel": "Adresse e-mail",
+    "passwordLabel": "Mot de passe",
+    "confirmPasswordLabel": "Confirmer le mot de passe",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "addEmailSubmit": "Ajouter l'e-mail",
+    "adding": "Ajout…",
+    "reauthTitle": "Confirmez votre identité",
+    "reauthPhone": "Nous enverrons un code à votre numéro actuel.",
+    "reauthPassword": "Saisissez le mot de passe de {{email}}.",
+    "reauthSubmit": "Confirmer",
+    "confirming": "Confirmation…",
+    "cancel": "Annuler"
   }
 }

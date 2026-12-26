@@ -17,7 +17,6 @@ export interface Booking {
   status: BookingStatus;
   notes?: string;
   price: number; // Price at the time of booking
-  paymentId?: DocumentReference; // Ref to Payment document
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

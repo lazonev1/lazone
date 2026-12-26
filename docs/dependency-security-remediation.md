@@ -1,5 +1,15 @@
 # Dependency security remediation
 
+## Audit refresh — December 4, 2026 (PR #103)
+
+New upstream advisories made the previously recorded audit baseline stale. The PR security gate correctly failed with **2 critical, 12 high, 18 moderate, 3 low** findings; this was not a booking-policy test failure. The historical evidence below is not today's vulnerability count.
+
+Narrow overrides and the frozen lockfile now resolve `cross-spawn` 7.1.1, `minimatch` 11.0.10, `websocket-driver` 0.8.3, and `ws` 7.5.14/8.23.0. Final `pnpm audit:prod`: **0 critical, 0 high, 16 moderate, 3 low**. The gate and empty high-advisory allowlist are unchanged. Remaining glob/minimatch, node-forge, XML-parser and minifier findings still require tracked triage; this is not a zero-vulnerability or public-release security sign-off.
+
+`websocket-driver` crosses a 0.x minor line: its [upstream changelog](https://github.com/faye/websocket-driver-node/blob/main/CHANGELOG.md) disables obsolete draft protocols by default in 0.8 while preserving the RFC 6455 path used by Firebase. A new CI compatibility test resolves packages through their actual Firebase/Expo/React Native consumers, checks patched versions, validates spawn argument preservation and glob matching, and exchanges Unicode text, binary data, ping/pong and a normal close between Firebase's Faye client and both ws release lines. This test passes under Node 22. It is not a native Windows exploit test or an exhaustive WebSocket fuzzer.
+
+Verification: frozen-lockfile install, exact production-audit gate, dependency compatibility, booking lifecycle, selectors, search, booking sync, TypeScript, zero-error mobile lint, and the full authenticated Firestore/migration suite pass. No native module versions, deployed rules/data, or cloud Functions source changed. The native booking journey recorded in the policy guide predates this dependency-only refresh; the compatibility/regression checks above are the post-refresh evidence.
+
 Date: **2026-10-22**
 Work item: **S09**
 Branch: **`fix/dependency-security`**
@@ -51,8 +61,9 @@ After reconciling this branch with current `develop` and the 2026-11-06 registry
 | Advisory | Path and reachability | Decision | Owner / expiry |
 | --- | --- | --- | --- |
 | `GHSA-3g3m-2fjr-6pw4` / `GHSA-g3hv-75wg-m249` (`glob` / `minimatch`) | Expo fingerprinting and Google Firestore package-maintenance paths; app users do not supply these glob patterns. Available fixes require incompatible major versions. | Track upstream Expo/Google releases; do not pass user-controlled patterns to fingerprint or cleanup tooling. | Engineering / 2026-11-17 |
+| `GHSA-rwwr-mcmf-whxp` / CVE-2026-124078 (`plist` < 5.0.1, high) | `expo` → `@expo/cli` / `@expo/config-plugins` → `xcode` 4.0.0 → `simple-plist` 1.3.1 → `plist` 3.1.0: build tooling that edits the project's own iOS files; not shipped in the app, and users can't supply plists to it. The flaw is in the binary parser `parseBinary`, which `plist` 3.1.0 doesn't contain (it only parses and builds XML; `simple-plist` reads binary plists with `bplist-parser`). The fix, `plist` 5.0.1, is an ESM-only major release that `simple-plist` loads with `require`, so a workspace override would break the compatible-release-line rule. No release of `xcode`, `simple-plist` or `@expo/config-plugins` depends on it yet. | Accepted in `scripts/auditProduction.mjs` (2026-12-22, started failing CI on 2026-12-21). Remove the acceptance once Expo's dependency chain resolves `plist` ≥ 5.0.1. | Engineering / 2027-03-31 |
 
-The allowlist mechanism lives in `scripts/auditProduction.mjs` and is currently empty. Critical findings always fail. High findings fail unless their exact advisory ID has a non-expired acceptance, so newly reported advisories cannot silently inherit an exception.
+The allowlist mechanism lives in `scripts/auditProduction.mjs` and holds one acceptance, `GHSA-rwwr-mcmf-whxp` until 2027-03-31. Critical findings always fail. High findings fail unless their exact advisory ID has a non-expired acceptance, so newly reported advisories cannot silently inherit an exception.
 
 ## Verification evidence
 

@@ -418,10 +418,14 @@ service cloud.firestore {
         }
         // Booking transactions need to distinguish a removed service from a
         // network failure without exposing any existing unpublished service.
-        allow get: if isPublishedProviderService()
+        allow get: if isOwner(providerId) || isPublishedProviderService()
           || (isAuthenticated()
             && !exists(/databases/$(database)/documents/providers/$(providerId)/services/$(serviceId)));
-        allow list: if isPublishedProviderService();
+        // Owners must read their complete catalogue, including drafts, before
+        // synchronizing edits. A list query cannot prove per-document membership
+        // in the parent's embedded services array. Never grant this owner path
+        // to another account; public access retains the published-data checks.
+        allow list: if isOwner(providerId) || isPublishedProviderService();
         allow create, update: if isOwner(providerId)
           && isValidProviderService(serviceId, request.resource.data)
           && getAfter(/databases/$(database)/documents/providers/$(providerId)).data.serviceIds[serviceId] == true;
@@ -734,6 +738,44 @@ service cloud.firestore {
       allow read: if isOwner(resource.data.referrerId);
       allow create: if isAuthenticated() && request.resource.data.referrerId == request.auth.uid;
       allow update, delete: if false;
+    }
+
+    // Provider verification (docs/provider-verification.md). Only Cloud Functions
+    // write these collections; the users.verified result is already server-only.
+    // Independent of payments: none of these rules refer to payment collections.
+
+    // A provider reads their own applications (queries must filter on uid).
+    match /verificationApplications/{applicationId} {
+      allow read: if isOwner(resource.data.uid);
+      allow write: if false;
+    }
+
+    // Audit log: server-only.
+    match /verificationEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Payments (docs/provider-verification.md#payment). Only Cloud Functions write.
+
+    // Ledger, keyed by FedaPay merchant_reference. Holds the Mobile Money number,
+    // so only its owner reads it (queries must filter on uid).
+    match /payments/{merchantReference} {
+      allow read: if isOwner(resource.data.uid);
+      allow write: if false;
+    }
+
+    // FedaPay webhook deliveries already handled: server-only.
+    match /fedapayEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Web sign-in handoff (docs/verification-foundation.md), shared by every web
+    // page. Server-only: sign-in codes are bearer secrets and must never be readable.
+    match /webSignInCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /webSignInLimits/{userId} {
+      allow read, write: if false;
     }
   }
 }

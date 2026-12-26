@@ -36,12 +36,6 @@ export const getProfileMenuItems = (): Record<string, MenuItem[]> => ({
             icon: 'bookmark-outline',
         },
         {
-            id: 'wallet',
-            label: i18n.t('account:menu.paymentMethods'),
-            route: '/account/subscreens/wallet',
-            icon: 'wallet-outline',
-        },
-        {
             id: 'referral',
             label: i18n.t('account:menu.referFriend'),
             route: '/account/subscreens/refer',
@@ -82,25 +76,3 @@ export const getProfileMenuItems = (): Record<string, MenuItem[]> => ({
     ],
 });
 
-export const getWalletSettingsItems = (): Record<string, MenuItem[]> => ({
-    settings: [
-        {
-            id: 'manage-payment',
-            label: i18n.t('account:menu.managePayment'),
-            route: '/manager-payment',
-            icon: 'card-outline',
-        },
-        {
-            id: 'add-payment-method',
-            label: i18n.t('account:menu.addPaymentMethod'),
-            route: '/add-payment',
-            icon: 'add-circle-outline',
-        },
-        {
-            id: 'security',
-            label: i18n.t('account:menu.securityInfo'),
-            route: '/security',
-            icon: 'lock-closed-outline',
-        },
-    ],
-});

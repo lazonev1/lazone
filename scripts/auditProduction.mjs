@@ -1,6 +1,12 @@
 import { spawnSync } from 'node:child_process';
 
-const acceptedHighAdvisories = new Map();
+// Exact advisory IDs accepted until a review date (inclusive, UTC); each one is
+// recorded in docs/dependency-security-remediation.md with its reasoning.
+const acceptedHighAdvisories = new Map([
+  // plist < 5.0.1: the flaw is in parseBinary, which plist 3.1.0 (via Expo's
+  // xcode -> simple-plist) doesn't contain. No compatible fixed release yet.
+  ['GHSA-rwwr-mcmf-whxp', '2027-03-31'],
+]);
 
 const audit = spawnSync('pnpm', ['audit', '--prod', '--json'], {
   encoding: 'utf8',

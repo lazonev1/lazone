@@ -2,28 +2,24 @@
   "title": "Account",
   "menu": {
     "savedBusinesses": "Saved Businesses",
-    "paymentMethods": "Payment Methods",
     "referFriend": "Refer a Friend",
     "preferences": "Preferences",
     "notificationSettings": "Notification Settings",
     "help": "Help & Support",
     "terms": "Terms and Policies",
     "settings": "Settings",
-    "support": "Support",
-    "managePayment": "Manage Payment Info",
-    "addPaymentMethod": "Add Payment Method",
-    "securityInfo": "Security Info"
+    "support": "Support"
   },
   "tab": {
     "loginTitle": "Welcome Back!",
     "loginMessage": "Log in to view and manage your account.",
     "profileLoadFailed": "We could not load your profile. Check your connection and try again.",
     "refreshProfile": "Try to Refresh Profile",
-    "logout": "Logout",
+    "logout": "Log out",
     "businessVisibility": "Business Visibility",
     "businessVisible": "Your business is visible to clients",
     "businessHidden": "Your business is hidden from clients",
-    "becomeProviderHint": "Offer your services and start earning"
+    "becomeProviderHint": "Offer your services on LaZone"
   },
   "info": {
     "title": "Account Info",
@@ -38,9 +34,9 @@
     "accountManagement": "Account Management",
     "deactivate": "Deactivate and deletion",
     "changePassword": "Change Password",
-    "logoutTitle": "Logout",
-    "logoutMessage": "Are you sure you want to logout?",
-    "logout": "Logout",
+    "logoutTitle": "Log out",
+    "logoutMessage": "Are you sure you want to log out?",
+    "logout": "Log out",
     "signingOut": "Signing out...",
     "logoutFailedTitle": "Could not sign out",
     "logoutFailedMessage": "You are still signed in. Check your connection and try again.",
@@ -61,7 +57,9 @@
       "emailPlaceholder": "Enter your email address",
       "phone": "Phone",
       "phonePlaceholder": "Enter your phone number"
-    }
+    },
+    "signInMethods": "Sign-in methods",
+    "notConfirmed": "not confirmed"
   },
   "notifications": {
     "title": "Notifications",
@@ -81,10 +79,6 @@
       "title": "Appointment Reminders",
       "description": "Reminders before your scheduled appointments"
     },
-    "payments": {
-      "title": "Payment Confirmations",
-      "description": "Receive updates on payment status"
-    },
     "promotions": {
       "title": "Offers & Promotions",
       "description": "News about discounts and special offers"
@@ -94,21 +88,22 @@
       "description": "Important updates about LaZone platform"
     }
   },
-  "wallet": {
-    "title": "Wallet",
-    "securityTitle": "Security Information",
-    "encryption": "End-to-End Encryption",
-    "encryptionText": "We use the latest encryption algorithms to securely store your information.",
-    "secureTransactions": "Secure Transactions",
-    "secureTransactionsText": "All transactions are processed through secure channels using industry-standard security algorithms.",
-    "default": "Default",
-    "setAsDefault": "Set as Default"
-  },
   "saved": {
     "title": "Saved Providers",
     "loading": "Loading saved providers...",
     "emptyTitle": "You haven't saved any providers yet.",
     "emptySubtitle": "Browse providers and tap the bookmark icon to save them here.",
+    "loadFailed": "Couldn’t load your saved providers.",
+    "partialFailure": "Some saved providers couldn’t be refreshed.",
+    "retry": "Try again",
+    "save": "Save provider",
+    "remove": "Remove saved provider",
+    "changeFailed": "Couldn’t update your saved providers. Please try again.",
+    "unavailable": "Provider no longer available",
+    "unavailableHint": "You can remove this provider from your saved list.",
+    "profileFailed": "Provider couldn’t be loaded",
+    "profileFailedHint": "This provider is still saved. Try refreshing the list.",
+    "stale": "Last loaded details",
     "reviewCount_one": "({{count}} review)",
     "reviewCount_other": "({{count}} reviews)"
   },
@@ -159,5 +154,48 @@
       "dark": "Dark",
       "darkDescription": "Dark background with light text"
     }
+  },
+  "loginMethods": {
+    "title": "Sign-in methods",
+    "description": "Each method signs in to this same account, with the same bookings, messages, and business.",
+    "phoneTitle": "Phone number",
+    "emailTitle": "Email and password",
+    "verified": "Verified",
+    "notConfirmed": "Not confirmed",
+    "none": "Not added",
+    "addPhone": "Add phone number",
+    "changePhone": "Change number",
+    "addEmail": "Add email and password",
+    "remove": "Remove",
+    "onlyMethod": "This is your only sign-in method, so it can't be removed.",
+    "resendConfirmation": "Resend confirmation email",
+    "refreshConfirmation": "I've confirmed my email",
+    "confirmationSent": "We sent a confirmation link to {{email}}. Open it, then tap “I've confirmed my email”.",
+    "confirmationFailed": "We couldn't send the confirmation email. Please try again later.",
+    "removePhoneTitle": "Remove phone sign-in?",
+    "removePhoneMessage": "You won't be able to sign in with {{phone}} anymore. Your account, bookings, and messages stay the same.",
+    "removeEmailTitle": "Remove email sign-in?",
+    "removeEmailMessage": "You won't be able to sign in with {{email}} anymore. Your account, bookings, and messages stay the same.",
+    "phoneAdded": "Phone number added. You can now sign in with it.",
+    "phoneChanged": "Phone number updated. Sign in with the new number from now on.",
+    "emailAdded": "Email added. We sent a confirmation link to {{email}}.",
+    "removed": "Sign-in method removed.",
+    "addPhoneTitle": "Add a phone number",
+    "changePhoneTitle": "Enter your new phone number",
+    "addPhoneSubmit": "Verify and add",
+    "changePhoneSubmit": "Verify new number",
+    "addEmailTitle": "Add email sign-in",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "confirmPasswordLabel": "Confirm password",
+    "passwordMismatch": "The passwords don't match.",
+    "addEmailSubmit": "Add email",
+    "adding": "Adding…",
+    "reauthTitle": "Confirm it's you",
+    "reauthPhone": "We'll send a code to your current number.",
+    "reauthPassword": "Enter the password for {{email}}.",
+    "reauthSubmit": "Confirm",
+    "confirming": "Confirming…",
+    "cancel": "Cancel"
   }
 }

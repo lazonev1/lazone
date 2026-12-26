@@ -20,6 +20,7 @@ import {
   NotificationTopicKey,
   TOPIC_KEYS,
   TOPIC_NAME_MAP,
+  RETIRED_TOPIC_NAMES,
 } from './topics';
 
 let tokenRefreshUnsubscribe: (() => void) | null = null;
@@ -84,14 +85,15 @@ async function saveUserNotificationSettings(
 }
 
 async function subscribeToConfiguredTopics(settings: NotificationSettings): Promise<void> {
-  await Promise.all(
-    TOPIC_KEYS.map((key) => {
+  await Promise.all([
+    ...TOPIC_KEYS.map((key) => {
       if (settings[key]) {
         return subscribeToTopic(messaging, TOPIC_NAME_MAP[key]);
       }
       return unsubscribeFromTopic(messaging, TOPIC_NAME_MAP[key]);
-    })
-  );
+    }),
+    ...RETIRED_TOPIC_NAMES.map((topic) => unsubscribeFromTopic(messaging, topic)),
+  ]);
 }
 
 function setupTokenRefreshListener(userId: string) {

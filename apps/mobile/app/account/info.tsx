@@ -9,12 +9,12 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { router, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { formatPhoneNumber } from '@/utils/phone';
 
 export default function AccountInfoScreen() {
-	const { user, userProfile, logout } = useAuth();
+	const { user, userProfile, identities } = useAuth();
 	const { t } = useTranslation(['account', 'common']);
 	const [editPopupVisible, setEditPopupVisible] = useState(false);
-	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const navigation = useNavigation();
 
 	const colorScheme = Appearance.getColorScheme();
@@ -24,8 +24,12 @@ export default function AccountInfoScreen() {
 	const firstName = userProfile?.firstName ?? '';
 	const lastName = userProfile?.lastName ?? '';
 	const fullName = [firstName, lastName].filter(Boolean).join(' ');
-	const email = user?.email ?? '';
-	const phone = userProfile?.phoneNumber ?? '';
+	// Sign-in identities come from Firebase Authentication, never the profile.
+	const email = identities?.email
+		? `${identities.email}${identities.emailVerified ? '' : ` (${t('info.notConfirmed')})`}`
+		: '';
+	const phone = formatPhoneNumber(identities?.phoneNumber);
+	const hasPassword = identities?.methods.includes('password') ?? false;
 	const avatar = userProfile?.avatar ?? null;
 
 	useEffect(() => {
@@ -34,31 +38,7 @@ export default function AccountInfoScreen() {
 
 	if (!user) { return null; }
 
-	const editData = { firstName, lastName, email, phone };
-	const handleLogout = () => {
-		Alert.alert(
-			t('info.logoutTitle'),
-			t('info.logoutMessage'),
-			[
-				{ text: t('common:actions.cancel'), style: 'cancel' },
-				{
-					text: t('info.logout'),
-					style: 'destructive',
-					onPress: async () => {
-						setIsLoggingOut(true);
-						try {
-							await logout();
-							router.replace('/(tabs)');
-						} catch {
-							Alert.alert(t('info.logoutFailedTitle'), t('info.logoutFailedMessage'));
-						} finally {
-							setIsLoggingOut(false);
-						}
-					},
-				},
-			]
-		);
-	};
+	const editData = { firstName, lastName };
 
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
@@ -85,9 +65,10 @@ export default function AccountInfoScreen() {
 			<ThemedView style={styles.managementSection}>
 				<Pressable
 					style={styles.row}
-					onPress={() => Alert.alert('TODO', 'Handle deactivate')}
+					accessibilityRole="button"
+					onPress={() => router.push('/account/login-methods')}
 				>
-					<ThemedText>{t('info.deactivate')}</ThemedText>
+					<ThemedText>{t('info.signInMethods')}</ThemedText>
 					<ThemedText style={styles.arrow}>›</ThemedText>
 				</Pressable>
 
@@ -95,21 +76,27 @@ export default function AccountInfoScreen() {
 
 				<Pressable
 					style={styles.row}
-					onPress={() => Alert.alert('TODO', 'Handle change password')}
+					onPress={() => Alert.alert('TODO', 'Handle deactivate')}
 				>
-					<ThemedText>{t('info.changePassword')}</ThemedText>
+					<ThemedText>{t('info.deactivate')}</ThemedText>
 					<ThemedText style={styles.arrow}>›</ThemedText>
 				</Pressable>
-			</ThemedView>
 
-			<Pressable
-				style={[styles.logout, isLoggingOut && styles.disabled]}
-				onPress={handleLogout}
-				disabled={isLoggingOut}
-				accessibilityState={{ disabled: isLoggingOut, busy: isLoggingOut }}
-			>
-				<ThemedText style={styles.logoutText}>⎋ {isLoggingOut ? t('info.signingOut') : t('info.logout')}</ThemedText>
-			</Pressable>
+				{/* Phone-only accounts have no password to change. */}
+				{hasPassword && (
+					<>
+						<View style={styles.divider} />
+
+						<Pressable
+							style={styles.row}
+							onPress={() => Alert.alert('TODO', 'Handle change password')}
+						>
+							<ThemedText>{t('info.changePassword')}</ThemedText>
+							<ThemedText style={styles.arrow}>›</ThemedText>
+						</Pressable>
+					</>
+				)}
+			</ThemedView>
 
 			<EditInfoPopup
 				visible={editPopupVisible}
@@ -191,19 +178,6 @@ function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof
 		},
 		arrow: {
 			fontSize: 20,
-		},
-		logout: {
-			marginTop: 32,
-			marginBottom: 16,
-			alignItems: 'center',
-			padding: 16,
-		},
-		logoutText: {
-			fontSize: 16,
-			color: '#FF3B30',
-		},
-		disabled: {
-			opacity: 0.5,
 		},
 		center: {
 			flex: 1,

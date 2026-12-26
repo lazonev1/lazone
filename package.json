@@ -5,6 +5,7 @@
   "description": "Monorepo for LaZone project",
   "scripts": {
     "audit:prod": "node scripts/auditProduction.mjs",
+    "test:dependency-security": "node scripts/testDependencySecurity.mjs",
     "dev:mobile": "pnpm --filter ./apps/mobile start",
     "eas:login": "node scripts/runEas.mjs login",
     "prebuild:mobile": "pnpm --filter ./apps/mobile exec expo prebuild --clean",

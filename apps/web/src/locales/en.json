@@ -1,0 +1,226 @@
+{
+  "language": {
+    "switch": "Français",
+    "switchLabel": "Passer en français"
+  },
+  "loading": "Loading…",
+  "handoff": {
+    "signingIn": "Signing in with your app account…",
+    "failed": "We couldn't sign you in automatically. Sign in below."
+  },
+  "signIn": {
+    "title": "Sign in to LaZone",
+    "subtitle": "Use the same account as in the LaZone app.",
+    "methods": "Sign-in method",
+    "withPhone": "Phone",
+    "withEmail": "Email",
+    "phoneLabel": "Phone number",
+    "phoneHint": "Without a country code, we add +229 (Benin).",
+    "sendCode": "Get a code by SMS",
+    "codeLabel": "Code from the SMS",
+    "codeSentTo": "We sent a code to {{phone}}.",
+    "verifyCode": "Sign in",
+    "changeNumber": "Use another number",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "submit": "Sign in"
+  },
+  "errors": {
+    "invalidCredentials": "Wrong email or password.",
+    "tooManyRequests": "Too many attempts. Try again in a few minutes.",
+    "invalidPhone": "This phone number isn't valid.",
+    "invalidCode": "That code isn't right. Check the SMS and try again.",
+    "codeExpired": "This code has expired. Ask for a new one.",
+    "network": "No connection. Check your network and try again.",
+    "generic": "Something went wrong. Try again.",
+    "noAccount": "No LaZone account uses this number. Create your account in the LaZone app first.",
+    "retry": "Try again"
+  },
+  "account": {
+    "incomplete": "Finish creating your account in the LaZone app, then come back here.",
+    "notProvider": "Verification is for providers. Set up your business in the LaZone app first."
+  },
+  "home": {
+    "greeting": "Hello {{name}}",
+    "signedInAs": "Signed in as {{account}}",
+    "signOut": "Sign out"
+  },
+  "verification": {
+    "intro": {
+      "title": "Get verified by LaZone",
+      "lead": "LaZone staff check who you are and talk to you on the phone. Providers who pass get the “Verified by LaZone” badge.",
+      "needTitle": "You'll need",
+      "needIdentity": "Your national ID card (front and back) or your passport",
+      "needSelfie": "A photo of you holding that document",
+      "needCall": "Two or three times when we can call you",
+      "optionalTitle": "Optional",
+      "optionalBusiness": "Your IFU certificate or RCCM extract, if your business is registered",
+      "optionalQualifications": "Diplomas, trade certificates, licences or proof of experience for your work",
+      "privacy": "Your documents stay private: only LaZone reviewers see them. Drafts you don't change for 30 days are deleted with their documents.",
+      "start": "Start my application",
+      "startNew": "Start a new application"
+    },
+    "draft": {
+      "title": "Your application",
+      "expiry": "Saved as you go. A draft you don't change for 30 days is deleted with its documents.",
+      "warned": "This draft will be deleted with its documents on {{date}} unless you change it."
+    },
+    "save": {
+      "saving": "Saving…",
+      "savedAt": "Saved at {{time}}",
+      "savedOn": "Saved on {{date}}",
+      "failed": "Your latest changes aren't saved."
+    },
+    "documents": {
+      "identityTitle": "Identity document",
+      "identityHint": "Photos or PDFs, 10 MB at most. Every detail must be readable.",
+      "choiceIdCard": "ID card",
+      "choicePassport": "Passport",
+      "idFront": "ID card, front",
+      "idBack": "ID card, back",
+      "passport": "Passport photo page",
+      "selfie": "Photo of you holding the document",
+      "selfieHint": "Your face and the document must both be clearly visible.",
+      "businessTitle": "Business registration (optional)",
+      "businessHint": "If your business is registered, add your IFU certificate or RCCM extract.",
+      "ifu": "IFU certificate",
+      "rccm": "RCCM extract",
+      "qualificationsTitle": "Qualifications (optional)",
+      "qualificationsHint": "Diplomas, trade certificates such as a CAP, licences or proof of experience. Up to 5 files.",
+      "qualification": "Qualification document",
+      "addQualification": "Another qualification document",
+      "upload": "Choose a file",
+      "addFile": "Add a file",
+      "replace": "Replace",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "uploading": "Uploading… {{percent}} %",
+      "uploaded": "Received: {{type}}, {{size}}",
+      "photo": "photo"
+    },
+    "call": {
+      "title": "Call times",
+      "hint": "Choose two or three times in the next 30 days, in Benin time (UTC+1), when we can call you at the number on your LaZone profile.",
+      "slot": "Time {{number}}"
+    },
+    "consent": {
+      "title": "Your agreement",
+      "label": "I agree that LaZone checks these documents, calls me, and keeps the documents until 90 days after its decision."
+    },
+    "submit": {
+      "missingTitle": "Still needed before you can submit:",
+      "missing": {
+        "identity": "An ID card (both sides) or a passport",
+        "selfie": "The photo of you holding the document",
+        "call_slots": "At least two call times, an hour or more from now",
+        "consent": "Your agreement"
+      },
+      "hint": "Once submitted, you can't change your application unless the reviewer asks you to.",
+      "button": "Submit my application"
+    },
+    "fee": {
+      "title": "Application submitted: fee due",
+      "amount": "Verification fee: {{amount}} FCFA",
+      "soon": "Your application is saved and waits for its fee to be settled.",
+      "closesOn": "If the fee isn't paid by {{date}}, the application closes and its documents are deleted.",
+      "edit": "Edit my application"
+    },
+    "status": {
+      "in_review": "Your application is under review",
+      "reviewBy": "A LaZone reviewer will check it by {{date}}, and call you at one of the times you chose.",
+      "changes_requested": "The reviewer needs something from you",
+      "approved": "You're verified by LaZone",
+      "rejected": "Your application wasn't approved",
+      "closed": "Your application is closed",
+      "revoked": "Your verification was withdrawn",
+      "draft": "Your application",
+      "awaiting_fee": "Fee due"
+    },
+    "closed": {
+      "unpaid": "Your last application closed because the fee wasn't paid in time. Its documents were deleted.",
+      "other": "Your last application is closed."
+    },
+    "errors": {
+      "not_provider": "Verification is for providers. Set up your business in the LaZone app first.",
+      "already_submitted": "This application is already submitted and can't be changed.",
+      "document_not_uploaded": "A file didn't finish uploading. Upload it again.",
+      "document_invalid": "This file can't be used. Send a photo (JPEG, PNG, WebP) or a PDF of 10 MB at most.",
+      "too_many_documents": "There are already enough files of this kind. Remove one first.",
+      "call_slots_invalid": "Choose different times, at least an hour from now and within 30 days.",
+      "incomplete": "Something is still missing. Check the list above.",
+      "changed_concurrently": "Your application changed in the meantime. Try again.",
+      "file_type": "Send a photo (JPEG, PNG, WebP) or a PDF.",
+      "file_size": "This file is too large: 10 MB at most.",
+      "network": "No connection. Check your network and try again.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "payment": {
+    "title": "Pay the verification fee",
+    "lead": "Choose your Mobile Money network and enter your number. You'll approve the payment on your phone with your PIN.",
+    "carrier": "Mobile Money network",
+    "carriers": {
+      "mtn": "MTN",
+      "moov": "Moov",
+      "celtiis": "Celtiis"
+    },
+    "phone": "Mobile Money number",
+    "phoneHint": "10 digits, starting with 01.",
+    "noRefund": "I understand that the {{amount}} FCFA fee pays for the check and isn't refunded, whatever the outcome.",
+    "terms": "Read the verification terms",
+    "pay": "Pay {{amount}} FCFA",
+    "waitingRequest": "We sent a request for {{amount}} FCFA to {{phone}}. Approve it on your phone with your Mobile Money PIN.",
+    "waiting": "Waiting for confirmation… This page updates by itself.",
+    "resend": "Send the request again",
+    "resendIn": "Send again in {{seconds}} s",
+    "changeNumber": "Use another number",
+    "declined": "The last payment was declined or canceled, so no money was taken. You can try again.",
+    "expired": "The last payment request expired, so no money was taken. You can start again.",
+    "received": "Payment received. Your application is going to review.",
+    "historyTitle": "Your payments",
+    "purposes": {
+      "verification": "Verification fee"
+    },
+    "amount": "{{amount}} FCFA",
+    "receipt": "Confirmation",
+    "confirmation": {
+      "title": "Payment confirmation",
+      "back": "Back",
+      "print": "Print or save as PDF",
+      "notFound": "This payment isn't on your account.",
+      "test": "Test payment: no real money was taken.",
+      "number": "Payment no.",
+      "transaction": "FedaPay transaction no.",
+      "date": "Date",
+      "beninTime": "{{date}} (Benin time)",
+      "method": "Payment method",
+      "paidBy": "Paid by",
+      "description": "Description",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "amount": "Amount",
+      "total": "Amount paid",
+      "help": "The payment was processed by FedaPay. For any question, write to LaZone with the payment number:"
+    },
+    "errors": {
+      "phone_invalid": "Enter a Benin Mobile Money number: 10 digits starting with 01.",
+      "carrier_invalid": "Choose your Mobile Money network.",
+      "terms_not_accepted": "Tick the box to accept that the fee isn't refunded.",
+      "request_too_soon": "A request was just sent. Wait a few seconds before sending another.",
+      "too_many_requests": "Too many requests for this payment. Try again in an hour.",
+      "payment_unavailable": "Payment is unavailable right now. Try again in a few minutes.",
+      "payment_refused": "FedaPay couldn't start this payment. Check the number and network, then try again.",
+      "nothing_due": "There's no fee left to pay on this application.",
+      "network": "No connection. Check your network and try again.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "terms": {
+    "title": "Verification terms",
+    "draft": "This page is still being written.",
+    "toFill": "To be filled in.",
+    "refunds": "Payment and refunds",
+    "reapplying": "Applying again",
+    "revocation": "Losing the badge"
+  }
+}

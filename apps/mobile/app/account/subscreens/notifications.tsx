@@ -26,7 +26,6 @@ export default function NotificationsScreen() {
     messages: true,
     bookings: true,
     reminders: true,
-    payments: true,
     promotions: true,
     updates: true,
   });
@@ -59,7 +58,6 @@ export default function NotificationsScreen() {
         next.messages = nextEnabled;
         next.bookings = nextEnabled;
         next.reminders = nextEnabled;
-        next.payments = nextEnabled;
         next.promotions = nextEnabled;
         next.updates = nextEnabled;
       } else {
@@ -161,16 +159,6 @@ export default function NotificationsScreen() {
             description={t('notifications.reminders.description')}
             isEnabled={settings.reminders}
             onToggle={() => toggle('reminders')}
-            colorScheme={colorScheme}
-            styles={styles}
-          />
-          <View style={styles.divider} />
-          <NotificationRow
-            icon="wallet-outline"
-            title={t('notifications.payments.title')}
-            description={t('notifications.payments.description')}
-            isEnabled={settings.payments}
-            onToggle={() => toggle('payments')}
             colorScheme={colorScheme}
             styles={styles}
           />

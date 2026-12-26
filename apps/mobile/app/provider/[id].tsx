@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 
 export default function ProviderProfileScreen() {
   const { t } = useTranslation('provider');
+  const { t: accountText } = useTranslation('account');
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
@@ -72,7 +73,7 @@ export default function ProviderProfileScreen() {
     scrollY.setValue(scrollPosition);
   };
 
-  const { isBookmarked, toggleBookmark, isLoading } = useBookmarks();
+  const { isBookmarked, isBookmarkPending, toggleBookmark, isLoading, hasLoadError, refreshBookmarkIds } = useBookmarks();
   const providerId = id.toString();
   const { toast, showToast, hideToast } = useToast();
 
@@ -82,6 +83,7 @@ export default function ProviderProfileScreen() {
 
   const handleBookmarkPress = async () => {
     if (!requireAuth(currentUserId, t('profile.signInToSave'))) return;
+    if (hasLoadError) { await refreshBookmarkIds(); return; }
     toggleBookmark(providerId);
   };
 
@@ -91,6 +93,8 @@ export default function ProviderProfileScreen() {
     reviews: reviewItems,
     stats: reviewStats,
     isLoading: reviewsLoading,
+    hasLoadError: reviewsLoadError,
+    refreshReviews,
     respondToReview,
     updateReview,
     deleteReview,
@@ -170,7 +174,10 @@ export default function ProviderProfileScreen() {
               <TouchableOpacity 
                 onPress={handleBookmarkPress}
                 style={styles.bookmarkButton}
-                disabled={isLoading}
+                disabled={isLoading || isBookmarkPending(providerId)}
+                accessibilityRole="button"
+                accessibilityLabel={accountText(hasLoadError ? 'saved.retry' : isBookmarked(providerId) ? 'saved.remove' : 'saved.save')}
+                accessibilityState={{ selected: isBookmarked(providerId), busy: isLoading || isBookmarkPending(providerId) }}
               >
                 <Ionicons 
                   name={isBookmarked(providerId) ? "bookmark" : "bookmark-outline"} 
@@ -181,7 +188,11 @@ export default function ProviderProfileScreen() {
               </TouchableOpacity>
             </View>
             <ThemedText>{provider.profession}</ThemedText>
-            <ThemedText style={styles.rating}>{t('profile.ratingSummary', { rating: provider.rating, count: provider.reviews })}</ThemedText>
+            {reviewStats.totalReviews > 0 && (
+              <ThemedText style={styles.rating}>{t('profile.ratingSummary', {
+                rating: reviewStats.averageRating, count: reviewStats.totalReviews,
+              })}</ThemedText>
+            )}
           </View>
         </ThemedView>
 
@@ -216,13 +227,6 @@ export default function ProviderProfileScreen() {
                 setIsMessaging(false);
               }
             }}
-            variant="primary"
-            size="small"
-            style={styles.actionButton}
-          />
-          <Button
-            label={t('profile.follow')}
-            onPress={() => {}}
             variant="primary"
             size="small"
             style={styles.actionButton}
@@ -301,7 +305,7 @@ export default function ProviderProfileScreen() {
             <ThemedText type="subtitle">{t('profile.reviews')}</ThemedText>
             <View style={styles.reviewActions}>
               <TouchableOpacity
-                onPress={() => router.push(`/provider/reviews?id=${providerId}`)}
+                onPress={() => router.push({ pathname: '/provider/reviews', params: { id: providerId } })}
                 style={styles.viewAllButton}
               >
                 <ThemedText style={styles.viewAllText}>{t('profile.viewAll')}</ThemedText>
@@ -310,9 +314,12 @@ export default function ProviderProfileScreen() {
             </View>
           </View>
           <ReviewsComponent
+            key={JSON.stringify([providerId, currentUserId])}
             reviews={reviewItems}
             stats={reviewStats}
             isLoading={reviewsLoading}
+            hasLoadError={reviewsLoadError}
+            onRetry={refreshReviews}
             showStats={false}
             showFilters={false}
             allowResponding={currentUserId === providerId}
