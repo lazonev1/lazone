@@ -1,6 +1,6 @@
-import { ScrollView, StyleSheet, Image, View, Text, TouchableOpacity, Animated, Appearance, SafeAreaView, Pressable, ActivityIndicator } from 'react-native';
+import { ScrollView, StyleSheet, Image, View, TouchableOpacity, Appearance, SafeAreaView, Pressable, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
@@ -16,6 +16,8 @@ import Toast from '@/components/ui/Toast';
 import { useToast } from '@/hooks/useToast';
 import * as messageRepository from '@/repositories/messageRepository';
 import { useTranslation } from 'react-i18next';
+import { useProviderSections } from '@/hooks/useProviderSections';
+import { ProviderSectionTabs } from '@/components/provider/ProviderSectionTabs';
 
 export default function ProviderProfileScreen() {
   const { t } = useTranslation('provider');
@@ -23,41 +25,17 @@ export default function ProviderProfileScreen() {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
+  const providerId = Array.isArray(id) ? id[0] ?? '' : id ?? '';
 
   // Fetch real provider data from Firebase
-  const { provider, isLoading: providerLoading, error: providerError } = useProvider(id as string);
-
-  const scrollRef = useRef<ScrollView>(null);
-  const aboutRef = useRef<View>(null);
-  const portfolioRef = useRef<View>(null);
-  const testimonialRef = useRef<View>(null);
-  const scrollY = useRef(new Animated.Value(0)).current;
-
-  const scrollTo = (ref: React.RefObject<View | null>) => {
-    if (ref.current && scrollRef.current) {
-      ref.current.measure((x: number, y: number, width: number, height: number, pageX: number, pageY: number) => {
-        scrollRef.current?.scrollTo({ y: pageY - 100, animated: true });
-      });
-    }
-  };
+  const { provider, isLoading: providerLoading, error: providerError } = useProvider(providerId);
+  const { scrollRef, onTabsLayout, onSectionLayout, scrollToSection } = useProviderSections(providerId);
 
 
   const [portfolioExpanded, setPortfolioExpanded] = useState(false);
   const [servicesExpanded, setServicesExpanded] = useState(false);
   const [testimonialsExpanded] = useState(false);
   const [isMessaging, setIsMessaging] = useState(false);
-  const [mainTabsPosition, setMainTabsPosition] = useState(0);
-
-  const stickyHeaderOpacity = scrollY.interpolate({
-    inputRange: [mainTabsPosition - 1, mainTabsPosition],
-    outputRange: [0, 1],
-    extrapolate: 'clamp'
-  });
-
-  const onMainTabsLayout = (event: any) => {
-    const layout = event.nativeEvent.layout;
-    setMainTabsPosition(layout.y);
-  };
 
   const navigation = useNavigation();
   useEffect(() => {
@@ -68,13 +46,7 @@ export default function ProviderProfileScreen() {
 
   const styles = createStyles(theme, colorScheme);
 
-  const handleScroll = (event: any) => {
-    const scrollPosition = event.nativeEvent.contentOffset.y;
-    scrollY.setValue(scrollPosition);
-  };
-
   const { isBookmarked, isBookmarkPending, toggleBookmark, isLoading, hasLoadError, refreshBookmarkIds } = useBookmarks();
-  const providerId = id.toString();
   const { toast, showToast, hideToast } = useToast();
 
   // Get current user for review submission
@@ -140,23 +112,12 @@ export default function ProviderProfileScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Animated.View style={[styles.tabsRowSticky, { opacity: stickyHeaderOpacity }]}> 
-        <TouchableOpacity onPress={() => scrollTo(aboutRef)} style={styles.tab}>
-          <Text style={styles.tabText}>{t('profile.about')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => scrollTo(portfolioRef)} style={styles.tab}>
-          <Text style={styles.tabText}>{t('profile.portfolio')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => scrollTo(testimonialRef)} style={styles.tab}>
-          <Text style={styles.tabText}>{t('profile.reviews')}</Text>
-        </TouchableOpacity>
-      </Animated.View>
-
       <ScrollView
         style={styles.container}
+        contentContainerStyle={styles.content}
         ref={scrollRef}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
+        // The one native sticky bar is the fifth direct scroll child.
+        stickyHeaderIndices={[4]}
       >
         <Image
           source={typeof provider.cover === 'string' ? { uri: provider.cover } : provider.cover}
@@ -235,24 +196,14 @@ export default function ProviderProfileScreen() {
 
         <View style={styles.spacer} />
 
-        <View style={styles.tabsRow} onLayout={onMainTabsLayout}>
-          <TouchableOpacity onPress={() => scrollTo(aboutRef)} style={styles.tab}>
-            <Text style={styles.tabText}>{t('profile.about')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => scrollTo(portfolioRef)} style={styles.tab}>
-            <Text style={styles.tabText}>{t('profile.portfolio')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => scrollTo(testimonialRef)} style={styles.tab}>
-            <Text style={styles.tabText}>{t('profile.reviews')}</Text>
-          </TouchableOpacity>
-        </View>
+        <ProviderSectionTabs onSelect={scrollToSection} onLayout={onTabsLayout} />
 
-        <View style={styles.section} ref={aboutRef}>
+        <View style={styles.section} onLayout={event => onSectionLayout('about', event)}>
           <ThemedText type="subtitle">{t('profile.about')}</ThemedText>
           <ThemedText>{provider.bio}</ThemedText>
         </View>
 
-        <View style={styles.section} ref={portfolioRef}>
+        <View style={styles.section} onLayout={event => onSectionLayout('portfolio', event)}>
           <ThemedText type="subtitle">{t('profile.portfolio')}</ThemedText>
           {provider.portfolio && provider.portfolio.length > 0 ? (
             <>
@@ -300,7 +251,7 @@ export default function ProviderProfileScreen() {
           )}
         </View>
 
-        <View style={styles.section} ref={testimonialRef}>
+        <View style={styles.section} onLayout={event => onSectionLayout('reviews', event)}>
           <View style={styles.sectionHeader}>
             <ThemedText type="subtitle">{t('profile.reviews')}</ThemedText>
             <View style={styles.reviewActions}>
@@ -383,9 +334,8 @@ export default function ProviderProfileScreen() {
 
 function createStyles(theme: any, colorScheme: any) {
   return StyleSheet.create({
-    container: { flex: 1, 
-      backgroundColor: theme.background,
-     padding:16},
+    container: { flex: 1, backgroundColor: theme.background },
+    content: { padding: 16 },
     cover: { width: '100%', height: 180 },
     profileHeader: {
       flexDirection: 'row',
@@ -412,34 +362,6 @@ function createStyles(theme: any, colorScheme: any) {
       marginHorizontal: 8,
     },
     buttonText: { color: '#fff', fontWeight: 'bold', textAlign: 'center' },
-    tabsRowSticky: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      zIndex: 1,
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-      borderBottomWidth: 1,
-      borderColor: theme.icon,
-      paddingVertical: 10,
-      backgroundColor: theme.background,
-    },
-    tabsRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-      borderTopWidth: 1,
-      borderBottomWidth: 1,
-      borderColor: theme.icon,
-      paddingVertical: 10,
-      backgroundColor: theme.background,
-    },
-    tab: { paddingHorizontal: 16 },
-    tabText: {
-      color: theme.tint,
-      fontWeight: '600',
-      fontSize: 14,
-    },
     section: { padding: 20 },
     card: { marginRight: 12 },
     image: { width: 140, height: 100, borderRadius: 12 },
