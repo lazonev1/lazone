@@ -555,7 +555,7 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Draft review-card slice:** `fix/review-card-layout` separates the reviewer
   identity/date from the rating and author actions, with wrapping names,
-  higher-contrast stars, localized rating accessibility labels and 48-unit
+  original gold stars, localized rating accessibility labels and 48-unit
   edit/delete targets. Actual iPhone 15 owner preview confirms the reported
   overlapping name/stars are separated. Review regression, localization,
   TypeScript and focused lint pass. Android/large-text/screen-reader runtime

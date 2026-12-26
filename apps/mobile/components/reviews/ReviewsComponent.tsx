@@ -108,7 +108,7 @@ export default function ReviewsComponent({
             key={star}
             name={star <= rating ? "star" : "star-outline"}
             size={size}
-            color={colorScheme === 'dark' ? '#F5C66D' : '#906000'}
+            color="#FFD700"
             accessible={false}
           />
         ))}

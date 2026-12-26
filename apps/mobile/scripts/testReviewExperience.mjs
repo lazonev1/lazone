@@ -83,6 +83,7 @@ const details = all(identity).find(node => node.props?.style?.minWidth === 0);
 assert.equal(details.props.style.flex, 1);
 assert.equal(ratingRow.props.style.flexWrap, 'wrap');
 assert.ok(all(ratingRow).some(node => node.props?.accessibilityLabel === 'reviews.starsLabel'));
+assert.ok(all(ratingRow).filter(node => node.type === 'Ionicons' && ['star', 'star-outline'].includes(node.props.name)).every(node => node.props.color === '#FFD700'), 'preserve the original rating star color');
 for (const label of ['reviews.deleteTitle', 'reviews.editReview']) {
   const action = control(all(ratingRow), label);
   assert.ok(action.props.style.minWidth >= 48 && action.props.style.minHeight >= 48);
