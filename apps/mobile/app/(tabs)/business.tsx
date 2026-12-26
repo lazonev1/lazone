@@ -386,7 +386,7 @@ export default function BusinessScreen() {
             label={t('business.quickActions.portfolio')}
             onPress={() => router.push({
               pathname: '/provider/registration',
-              params: { editMode: 'true', providerId: user?.uid ?? '' },
+              params: { editMode: 'true', providerId: user?.uid ?? '', section: 'portfolio' },
             })}
             theme={theme}
             colorScheme={colorScheme}
@@ -396,7 +396,7 @@ export default function BusinessScreen() {
             label={t('business.quickActions.servicesPricing')}
             onPress={() => router.push({
               pathname: '/provider/registration',
-              params: { editMode: 'true', providerId: user?.uid ?? '' },
+              params: { editMode: 'true', providerId: user?.uid ?? '', section: 'services' },
             })}
             theme={theme}
             colorScheme={colorScheme}

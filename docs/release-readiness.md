@@ -391,6 +391,13 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### P05 · P1 · Unify provider profile and dashboard truth
 
+  **Draft management shortcuts:** `fix/provider-management-shortcuts` opens the
+  prefilled service editor directly from Services & Pricing and scrolls to the
+  measured Portfolio section from Portfolio. Incomplete business information
+  falls back to the first step; existing ownership and submission validation
+  remain. Actual iOS entry and Back tested without saving; existing provider
+  recovery/business tests and TypeScript pass. Storage/persistence unchanged.
+
   **PR #119 integration recheck:** Updated the branch with develop while retaining both profile-action and dashboard progress records. TypeScript, profile-action, Account-action, dashboard and EN/FR checks pass; focused lint has zero errors and five pre-existing warnings. The production audit reports zero critical/high findings (16 moderate, 3 low remain). Actual iOS browsing confirms the visitor Message button remains, owner Message/Follow stay removed, the newer dashboard labels remain, and owner Edit opens prefilled; exited without saving. No messages sent, deployments or native rebuilds.
 
   **Native owner verification — 2026-11-28 (PR #119):** Signed into a disposable provider in the iPhone 15 app against local Auth/Firestore emulators. Business → Public profile opened the correct owner preview without Message/Follow. Edit profile still navigated to the provider editor with stored business name, city, description, and coordinates prefilled; returned without saving. Together with the earlier guest-profile no-Follow/Message-sign-in-prompt check, this clears the changed visitor/owner action paths for this slice. No live records changed; temporary emulator adapters were removed. This is not a fresh end-to-end messaging-delivery or media-upload sign-off, and does not close the remaining P05 requirements.

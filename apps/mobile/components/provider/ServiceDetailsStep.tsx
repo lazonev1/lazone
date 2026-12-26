@@ -1,5 +1,5 @@
 import { View, StyleSheet, ScrollView, Appearance, TouchableOpacity, Alert } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
 import { Button } from '@lazone/ui';
 import { TextBox } from '@/components/ui/TextBox';
@@ -19,13 +19,22 @@ interface Props {
   onBack: () => void;  // Add back handler prop
   onDraftChange?: (data: Partial<ProviderRegistration>) => void;
   isEditMode?: boolean;
+  initialSection?: 'services' | 'portfolio';
 }
 
-export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChange, isEditMode = false }: Props) {
+export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChange, isEditMode = false, initialSection }: Props) {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const styles = createStyles(theme, colorScheme);
   const { t } = useTranslation('provider');
+  const scrollRef = useRef<ScrollView>(null);
+  const portfolioY = useRef<number | null>(null);
+  const didPosition = useRef(false);
+  const positionPortfolio = () => {
+    if (initialSection !== 'portfolio' || didPosition.current || portfolioY.current === null || !scrollRef.current) return;
+    didPosition.current = true;
+    scrollRef.current.scrollTo({ y: portfolioY.current, animated: false });
+  };
 
   const [services, setServices] = useState<ServiceItem[]>(() => initialData?.services?.length ? initialData.services : [{
     id: generateServiceId(),
@@ -147,7 +156,7 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView ref={scrollRef} style={styles.container} keyboardShouldPersistTaps="handled" onContentSizeChange={positionPortfolio}>
       <View style={styles.section}>    
         <ThemedText type="subtitle" style={styles.sectionTitle}>{t('registration.services.title')}</ThemedText>
         
@@ -196,7 +205,7 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
           </TouchableOpacity>
       </View>
 
-      <View style={styles.section}>
+      <View style={styles.section} onLayout={event => { portfolioY.current = event.nativeEvent.layout.y; positionPortfolio(); }}>
         <ThemedText type="subtitle" style={styles.sectionTitle}>{t('registration.portfolio.title')}</ThemedText>
         <ThemedText style={styles.sectionDescription}>
           {t('registration.portfolio.subtitle')}

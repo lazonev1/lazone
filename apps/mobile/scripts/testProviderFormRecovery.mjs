@@ -125,6 +125,7 @@ const { default: Route } = load('../app/provider/registration.tsx', {
   '@/hooks/useProvider': { useProvider: () => providerState },
   '@/contexts/auth': { useAuth: () => auth },
   '@/components/auth/LoginPrompt': { LoginPrompt: 'LoginPrompt' },
+  '@/utils/validation': { validateBusinessInfo: data => ({ isValid: Boolean(data.businessName && data.serviceCategory && data.description && data.location?.city && data.location?.country) }) },
 });
 const Form = Route().type;
 tree = routeHarness.render(Form);
@@ -167,4 +168,30 @@ tree = routeHarness.render(Form);
 assert.equal(find(tree, 'BusinessInfoStep'), undefined, 'failed edit load must not expose an empty new form');
 find(tree, 'Button').props.onPress();
 assert.equal(retries, 1);
+const shortcutHarness = harness();
+const { default: ShortcutRoute } = load('../app/provider/registration.tsx', {
+  ...shared, react: shortcutHarness.react,
+  '@/components/provider/BusinessInfoStep': { default: 'BusinessInfoStep' },
+  '@/components/provider/ServiceDetailsStep': { default: 'ServiceDetailsStep' },
+  'expo-router': { Stack: { Screen: 'StackScreen' }, useRouter: () => ({ push() {}, back() {} }), useLocalSearchParams: () => params },
+  '@/hooks/useProvider': { useProvider: () => providerState },
+  '@/contexts/auth': { useAuth: () => auth },
+  '@/components/auth/LoginPrompt': { LoginPrompt: 'LoginPrompt' },
+  '@/utils/validation': { validateBusinessInfo: data => ({ isValid: Boolean(data.businessName && data.serviceCategory && data.description && data.location?.city && data.location?.country) }) },
+});
+params = { editMode: 'true', providerId: 'owner', section: 'portfolio' };
+providerState = { ...providerState, provider: { name: 'Owner', businessName: 'Business', categoryName: 'tech', bio: 'Description', locationDetails: { city: 'Ouaga', country: 'BF' }, services: draft.services, portfolio: draft.portfolio } };
+const ShortcutForm = ShortcutRoute().type;
+shortcutHarness.render(ShortcutForm);
+tree = shortcutHarness.render(ShortcutForm);
+assert.equal(find(tree, 'ServiceDetailsStep').props.initialSection, 'portfolio');
+assert.equal(find(tree, 'ServiceDetailsStep').props.initialData.services[0].name, draft.services[0].name);
+assert.equal(find(tree, 'BusinessInfoStep'), undefined);
+const scroll = find(stepHarness.render(Step, { ...stepProps, initialSection: 'portfolio' }), 'ScrollView');
+const offsets = [];
+scroll.props.ref.current = { scrollTo: value => offsets.push(value.y) };
+const portfolioSection = all(scroll).find(node => node.props?.onLayout && all(node).some(child => child.type === 'PortfolioImagePicker'));
+portfolioSection.props.onLayout({ nativeEvent: { layout: { y: 600 } } });
+scroll.props.onContentSizeChange();
+assert.deepEqual(offsets, [600], 'shortcut scrolls to measured portfolio once');
 console.log('Provider form recovery tests passed: draft publication/restoration, stable IDs, Back/forward, failed save, duplicate submit, stale session, owner guard, signed-out access, and failed-load Retry.');
