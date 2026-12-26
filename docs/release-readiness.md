@@ -541,7 +541,18 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U01 · P1 · Establish a coherent, accessible design system
 
-  **Draft category-card slice:** `fix/service-category-icons` replaces platform
+  **Draft provider-card slice:** `fix/provider-card-legibility` improves rating
+  and secondary-text contrast, distinguishes unrated/invalid records, formats
+  decimals for EN/FR, and separates profile opening from a 48-unit save target.
+  Automated component/contrast/bookmark/profile/localization checks, TypeScript
+  and focused lint pass. Subsequent actual iPhone 15/iOS 17.5 testing passed
+  readable ratings, independent Save/pending/remove with original bookmark state
+  restored, correct profile navigation and Back. Two temporary bookmark writes
+  used the shared development account; no provider/booking/message data changed.
+  Android/large-text/native dark-mode/speech checks remain open. No deployment
+  or build changes. See [scope and limits](provider-card-legibility.md).
+
+  **Merged category-card slice (PR #131):** `fix/service-category-icons` replaces platform
   emojis with consistent bundled outline icons, soft blue light/dark tiles,
   lighter borders, wrapping localized labels and explicit named button targets.
   Category IDs, routes and registration/filter options remain unchanged. Actual
