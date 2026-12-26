@@ -49,7 +49,15 @@ export const useProvider = (providerId?: string): UseProviderResult => {
   }>();
   const detailRequest = useRef(0);
   const invalidateDetail = useCallback(() => { detailRequest.current++; }, []);
-  const [providers, setProviders] = useState<ProviderViewModel[]>([]);
+  const [list, setList] = useState<{
+    account: string | undefined;
+    scope: string;
+    providers: ProviderViewModel[];
+    loading: boolean;
+    error: Error | null;
+  }>();
+  const listRequest = useRef(0);
+  const invalidateList = useCallback(() => { listRequest.current++; }, []);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -83,60 +91,54 @@ export const useProvider = (providerId?: string): UseProviderResult => {
     return invalidateDetail;
   }, [providerId, refetch, invalidateDetail]);
 
+  useEffect(() => invalidateList, [currentUserId, invalidateList]);
+
+  const fetchList = useCallback(async (scope: string, load: () => Promise<ProviderViewModel[]>) => {
+    const request = ++listRequest.current;
+    setList(previous => ({
+      account: currentUserId, scope, loading: true, error: null,
+      providers: previous && previous.account === currentUserId && previous.scope === scope ? previous.providers : [],
+    }));
+    try {
+      const providers = await load();
+      if (request === listRequest.current) {
+        setList({ account: currentUserId, scope, providers, loading: false, error: null });
+      }
+    } catch (err) {
+      if (request === listRequest.current) {
+        setList(previous => ({
+          account: currentUserId, scope, loading: false,
+          providers: previous && previous.account === currentUserId && previous.scope === scope ? previous.providers : [],
+          error: err instanceof Error ? err : new Error('Provider list load failed'),
+        }));
+      }
+    }
+  }, [currentUserId]);
+
   /**
    * Fetches all providers with details
    * @param userLocation - Optional user location for distance calculation
    */
-  const fetchAllProviders = useCallback(async (userLocation?: Coordinates | null) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const data = await getAllProvidersWithDetails(userLocation, currentUserId);
-      setProviders(data);
-    } catch (err: any) {
-      setError(err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [currentUserId]);
+  const fetchAllProviders = useCallback((userLocation?: Coordinates | null) =>
+    fetchList('all', () => getAllProvidersWithDetails(userLocation, currentUserId)),
+  [currentUserId, fetchList]);
 
   /**
    * Fetches providers by category
    * @param category - The category to filter by
    * @param userLocation - Optional user location for distance calculation
    */
-  const fetchProvidersByCategory = useCallback(async (category: string, userLocation?: Coordinates | null) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const data = await getProvidersByCategory(category, userLocation, currentUserId);
-      setProviders(data);
-    } catch (err: any) {
-      setError(err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [currentUserId]);
+  const fetchProvidersByCategory = useCallback((category: string, userLocation?: Coordinates | null) =>
+    fetchList(JSON.stringify(['category', category]), () => getProvidersByCategory(category, userLocation, currentUserId)),
+  [currentUserId, fetchList]);
 
   /**
    * Searches providers with filters
    * @param params - Search parameters including query, filters, and user location
    */
-  const searchProviders = useCallback(async (params: SearchProvidersParams) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const data = await repoSearchProviders({ ...params, excludeId: currentUserId });
-      setProviders(data);
-    } catch (err: any) {
-      setError(err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [currentUserId]);
+  const searchProviders = useCallback((params: SearchProvidersParams) =>
+    fetchList(JSON.stringify(['search', params]), () => repoSearchProviders({ ...params, excludeId: currentUserId })),
+  [currentUserId, fetchList]);
 
   /**
    * Creates or updates a provider profile
@@ -161,7 +163,6 @@ export const useProvider = (providerId?: string): UseProviderResult => {
           registrationData
         );
 
-        // If we were tracking this provider, refetch it
         // A successful durable save is not a failure merely because a
         // subsequent read fails. The preview route loads the saved profile.
 
@@ -177,11 +178,12 @@ export const useProvider = (providerId?: string): UseProviderResult => {
   );
 
   const currentDetail = detail?.identity === detailIdentity ? detail : undefined;
+  const currentList = list && list.account === currentUserId ? list : undefined;
   return {
     provider: currentDetail?.provider ?? null,
-    providers,
-    isLoading: providerId ? (currentDetail?.loading ?? true) : isLoading,
-    error: providerId ? (currentDetail?.error ?? null) : error,
+    providers: currentList?.providers ?? [],
+    isLoading: providerId ? (currentDetail?.loading ?? true) : (currentList?.loading ?? (list ? true : isLoading)),
+    error: providerId ? (currentDetail?.error ?? null) : (currentList?.error ?? (list ? null : error)),
     fetchAllProviders,
     fetchProvidersByCategory,
     searchProviders,

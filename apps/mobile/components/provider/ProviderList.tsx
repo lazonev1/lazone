@@ -7,11 +7,13 @@ import { ProviderViewModel } from '@/types/provider';
 import { Colors } from '@/constants/Colors';
 import { useTranslation } from 'react-i18next';
 import { getStartingPrice } from '@/utils/providerSearch';
+import { Button } from '@lazone/ui';
 
 interface ProviderListProps {
   providers: ProviderViewModel[];
   isLoading: boolean;
   error: Error | null;
+  onRetry?: () => void;
   onEndReached?: () => void;
   hasMore?: boolean;
   ListHeaderComponent?: React.ComponentType<any> | React.ReactElement | null;
@@ -29,6 +31,7 @@ export function ProviderList({
   providers,
   isLoading,
   error,
+  onRetry,
   onEndReached,
   hasMore = false,
   ListHeaderComponent,
@@ -37,7 +40,7 @@ export function ProviderList({
   showSearchMetadata = false,
 }: ProviderListProps) {
   const router = useRouter();
-  const { t, i18n } = useTranslation('explore');
+  const { t, i18n } = useTranslation(['explore', 'common']);
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
@@ -62,7 +65,16 @@ export function ProviderList({
     </View>
   );
 
+  const renderLoadError = (hasCachedResults: boolean) => (
+    <View style={styles.centerContainer}>
+      <ThemedText accessibilityRole="alert" style={styles.errorText}>{t('list.loadFailed')}</ThemedText>
+      <ThemedText style={styles.errorSubtext}>{t(hasCachedResults ? 'list.stale' : 'list.tryAgain')}</ThemedText>
+      {onRetry && <Button label={t('common:actions.retry')} onPress={onRetry} variant="secondary" style={{ marginTop: 12 }} />}
+    </View>
+  );
+
   const ListFooterComponent = () => {
+    if (error) return null;
     if (!hasMore || providers.length === 0) return null;
 
     return (
@@ -83,12 +95,8 @@ export function ProviderList({
     }
 
     if (error) {
-      return (
-        <View style={styles.centerContainer}>
-          <ThemedText style={styles.errorText}>{t('list.loadFailed')}</ThemedText>
-          <ThemedText style={styles.errorSubtext}>{error.message}</ThemedText>
-        </View>
-      );
+      // Search owns its error/retry banner in its header.
+      return onRetry ? renderLoadError(false) : null;
     }
 
     return (
@@ -98,14 +106,21 @@ export function ProviderList({
     );
   };
 
+  const Header = ListHeaderComponent;
+  const header = error && onRetry && providers.length > 0
+    ? <>{React.isValidElement(Header) ? Header : typeof Header === 'function' ? <Header /> : null}{renderLoadError(true)}</>
+    : ListHeaderComponent;
+
   return (
     <FlatList
       data={providers}
       renderItem={renderProviderItem}
       keyExtractor={(item) => String(item.id)}
-      ListHeaderComponent={ListHeaderComponent}
+      ListHeaderComponent={header}
       ListFooterComponent={ListFooterComponent}
       ListEmptyComponent={ListEmptyComponent}
+      onRefresh={onRetry}
+      refreshing={Boolean(onRetry && isLoading && providers.length > 0)}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       contentContainerStyle={[styles.listContent, contentContainerStyle]}
@@ -131,6 +146,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 40,
+    paddingHorizontal: 20,
   },
   loadingText: {
     marginTop: 12,

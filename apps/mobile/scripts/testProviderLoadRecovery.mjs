@@ -10,12 +10,13 @@ let cursor = 0;
 let effects = [];
 let user = { uid: 'viewer-a' };
 const requests = [];
+const listRequests = [];
 const same = (a, b) => a && b && a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
 const react = {
   useState(initial) {
     const index = cursor++;
     if (!(index in slots)) slots[index] = initial;
-    return [slots[index], value => { slots[index] = value; }];
+    return [slots[index], value => { slots[index] = typeof value === 'function' ? value(slots[index]) : value; }];
   },
   useRef(initial) {
     const index = cursor++;
@@ -41,6 +42,8 @@ runInNewContext(code, { exports, require: name => ({
   '@/contexts/auth': { useAuth: () => ({ user }) },
   '@/repositories/providerRepository': {
     getProviderViewModel: id => new Promise((resolve, reject) => requests.push({ id, resolve, reject })),
+    getAllProvidersWithDetails: (_location, account) => new Promise((resolve, reject) => listRequests.push({ account, resolve, reject })),
+    getProvidersByCategory: (category, _location, account) => new Promise((resolve, reject) => listRequests.push({ account, category, resolve, reject })),
     createOrUpdateProviderProfile: async () => 'provider-b',
   },
 })[name] });
@@ -91,6 +94,34 @@ assert.equal(render('provider-b').error, null, 'superseded failure must not over
 assert.equal(await state.saveProviderProfile('viewer-b', 'provider-b', {}), 'provider-b');
 assert.equal(requests.length, 6, 'a successful save does not depend on another provider read');
 slots.forEach(slot => slot?.cleanup?.());
+slots.length = 0;
+user = undefined;
+const initialList = render().fetchAllProviders();
+listRequests[0].resolve([{ id: 'public' }]);
+await initialList;
+assert.equal(render().providers[0].id, 'public');
+const refresh = render().fetchAllProviders();
+listRequests[1].reject(new Error('offline'));
+await refresh;
+assert.equal(render().providers[0].id, 'public', 'same-account refresh failure retains previous results');
+assert.ok(render().error);
+const oldList = render().fetchAllProviders();
+user = { uid: 'viewer-c' };
+assert.equal(render().providers.length, 0, 'old account catalogue is not shown');
+const newList = render().fetchAllProviders();
+listRequests[3].resolve([{ id: 'new-public' }]);
+await newList;
+listRequests[2].resolve([{ id: 'wrong-account' }]);
+await oldList;
+assert.equal(render().providers[0].id, 'new-public');
+const outdatedCategory = render().fetchProvidersByCategory('technology');
+const currentCategory = render().fetchProvidersByCategory('home');
+listRequests[5].resolve([{ id: 'home-provider' }]);
+await currentCategory;
+listRequests[4].resolve([{ id: 'tech-provider' }]);
+await outdatedCategory;
+assert.equal(render().providers[0].id, 'home-provider', 'late category result cannot replace the current category');
+slots.forEach(slot => slot?.cleanup?.());
 
 // Exercise the real booking entry screen, including its actual Retry handler.
 const bookingSource = readFileSync(new URL('../app/booking/new.tsx', import.meta.url), 'utf8');
@@ -137,4 +168,30 @@ providerState = { provider: { id: 'provider-b', name: 'Business', services: [{ i
 assert.ok(screen().some(node => node.type === 'BookingRequestForm'), 'successful recovery exposes booking form');
 routeId = ['provider-a', 'provider-b'];
 assert.equal(screen().some(node => node.type === 'BookingRequestForm'), false, 'invalid link cannot open booking form');
-console.log('Provider load recovery checks passed: route/account races, missing versus failed, retry, superseded failure, and acknowledged save.');
+
+const listSource = readFileSync(new URL('../components/provider/ProviderList.tsx', import.meta.url), 'utf8');
+const listCode = ts.transpileModule(listSource, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+}).outputText;
+const listExports = {};
+runInNewContext(listCode, { exports: listExports, require: name => ({
+  ...dependencies,
+  'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+  'react-native': { ...dependencies['react-native'], FlatList: 'FlatList' },
+  react: { __esModule: true, default: { isValidElement: value => value && typeof value === 'object' } },
+  '@/components/provider/ProviderListItem': { __esModule: true, default: 'ProviderListItem' },
+  '@/utils/providerSearch': {},
+})[name] });
+const listProps = { providers: [], isLoading: false, error: new Error('private diagnostic'), onRetry: () => retries++ };
+const renderList = extra => listExports.ProviderList({ ...listProps, ...extra });
+const errorNodes = all(renderList({}).props.ListEmptyComponent());
+assert.ok(errorNodes.some(node => node.props.children === 'list.tryAgain'));
+assert.ok(!errorNodes.some(node => node.props.children === 'private diagnostic'));
+errorNodes.find(node => node.type === 'Button').props.onPress();
+assert.equal(retries, 2);
+const cached = renderList({ providers: [{ id: 'public' }] });
+assert.ok(all(cached.props.ListHeaderComponent).some(node => node.props.children === 'list.stale'));
+assert.equal(cached.props.data.length, 1);
+assert.equal(renderList({ onRetry: undefined }).props.ListEmptyComponent(), null, 'search owns its error banner');
+assert.equal(renderList({ error: null, providers: [{ id: 'public' }], isLoading: true }).props.refreshing, true);
+console.log('Provider load recovery checks passed: detail/list races, missing versus failed, retry, stale results, actual booking/list screens and acknowledged save.');

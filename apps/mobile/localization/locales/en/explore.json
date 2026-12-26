@@ -44,6 +44,8 @@
   "list": {
     "loading": "Loading providers...",
     "loadFailed": "Failed to load providers",
+    "tryAgain": "Check your connection and try again.",
+    "stale": "Showing previously loaded providers. Refresh to get the latest results.",
     "empty": "No providers found"
   },
   "categories": {

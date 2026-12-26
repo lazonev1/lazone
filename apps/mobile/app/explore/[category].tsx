@@ -76,6 +76,7 @@ export default function CategoryScreen() {
         providers={displayedProviders}
         isLoading={isLoading}
         error={error}
+        onRetry={() => void fetchProvidersByCategory(selectedCategory.id)}
         onEndReached={handleLoadMore}
         hasMore={displayedCount < sortedProviders.length}
         ListHeaderComponent={ListHeaderComponent}
