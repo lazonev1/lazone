@@ -545,9 +545,12 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   and secondary-text contrast, distinguishes unrated/invalid records, formats
   decimals for EN/FR, and separates profile opening from a 48-unit save target.
   Automated component/contrast/bookmark/profile/localization checks, TypeScript
-  and focused lint pass. Updated native visuals/taps are not signed off because
-  Simulator control lost its window; keep draft pending those checks. No data,
-  deployment or build changes. See [scope and limits](provider-card-legibility.md).
+  and focused lint pass. Subsequent actual iPhone 15/iOS 17.5 testing passed
+  readable ratings, independent Save/pending/remove with original bookmark state
+  restored, correct profile navigation and Back. Two temporary bookmark writes
+  used the shared development account; no provider/booking/message data changed.
+  Android/large-text/native dark-mode/speech checks remain open. No deployment
+  or build changes. See [scope and limits](provider-card-legibility.md).
 
 - [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. Appearance preference is saved but not applied; app configuration forces light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
 

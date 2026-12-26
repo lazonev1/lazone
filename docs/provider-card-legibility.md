@@ -25,11 +25,17 @@ locale decimal formatting, zero/invalid ratings, sibling targets, and
 guest/retry/loading/pending bookmark behavior. Existing saved-provider,
 profile-action and localization tests, TypeScript and focused lint pass.
 
-**Native follow-up required:** the original readability problem was observed in
-iOS, but the updated card has not been visually signed off. Simulator remained
-booted, while computer control repeatedly failed with `cgWindowNotFound`, even
-after reopening the window/resetting the connection. Do not treat component
-handler tests as real tap/scroll/screen-reader tests. Check name wrapping, profile
-navigation and independent save touch behavior on iOS/Android before merging.
+**Native iOS follow-up passed:** after reconnecting and restarting the local app,
+the actual iPhone 15/iOS 17.5 home list displayed readable numeric ratings and
+separate gold stars with wrapping names/descriptions. Saving Abdoul Maiga kept
+the home list open, showed pending/selected state, and finished successfully.
+Removing that temporary bookmark restored the original state. Tapping the
+profile area opened the correct profile; Back returned to the same home list.
+These two bookmark writes used the signed-in shared development account; no
+provider data, bookings or messages were changed.
+
+The earlier lost-window blocker is superseded for those iOS checks. Android,
+extreme text sizes, dark-mode native switching and screen-reader speech still
+need review; component tests do not constitute those native checks.
 
 No Firebase deployment, migration or EAS build is required. PR remains draft.
