@@ -557,8 +557,11 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   search field, independent named 48-unit Clear/Filters targets, truthful filter
   expansion state, clear/refocus behavior, reactive colors and no dead callback
   controls. Existing search behavior is preserved; EN/FR/component/search/
-  TypeScript/lint checks cover the slice. Native keyboard/touch/speech checks
-  remain blocked by lost Simulator control; keep draft, not U02 completion.
+  TypeScript/lint checks cover the slice. Subsequent actual iPhone 15/iOS 17.5
+  testing passed home/results Clear without navigation, focused caret, real
+  query submission, Filters/Hide with exposed expanded state, and query
+  preservation. No records were written. Native keyboard visibility retention,
+  Android/large-font/speech checks remain open; this is not U02 completion.
   See [scope and pending checks](accessible-search-controls.md).
 
 - [ ] **Problem:** Many icon-only actions, custom checklist/segmented controls, stars, banners, and modal controls lack explicit accessible roles/names/states. Chat buttons are 40×40; several remove/close targets are smaller. Toast-only errors and fixed type/layout can exclude users.

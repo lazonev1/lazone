@@ -18,9 +18,15 @@ filter expansion/callback, targets, custom message-search label and missing
 callback cases. Existing provider-search and localization tests, TypeScript and
 focused lint are required.
 
-Native iOS/Android keyboard, touch, large-font and screen-reader speech remain
-unverified. Simulator control is blocked by `cgWindowNotFound` despite the
-existing iPhone remaining booted and the server running; keep this PR draft.
-Do not treat mocked handlers as end-to-end device tests.
+Native iPhone 15/iOS 17.5 follow-up passed after restarting the local app:
+home search accepted a query; Clear emptied it without navigation and left the
+caret in the field; submitting `home` opened matching results; Filters/Hide
+opened and closed the real panel with the query preserved and the expanded
+accessibility state exposed. Clearing on results kept the route and updated
+from two matching providers to the full provider list. No records were written.
+
+The previous lost-window blocker is superseded for those checks. Keyboard
+visibility retention, native Android, large-font and screen-reader speech still
+need review; do not treat mocked handlers as those end-to-end device tests.
 
 No Firestore changes, deployment, migration or EAS build is required.
