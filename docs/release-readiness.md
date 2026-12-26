@@ -541,6 +541,14 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### U01 · P1 · Establish a coherent, accessible design system
 
+  **Draft provider-card slice:** `fix/provider-card-legibility` improves rating
+  and secondary-text contrast, distinguishes unrated/invalid records, formats
+  decimals for EN/FR, and separates profile opening from a 48-unit save target.
+  Automated component/contrast/bookmark/profile/localization checks, TypeScript
+  and focused lint pass. Updated native visuals/taps are not signed off because
+  Simulator control lost its window; keep draft pending those checks. No data,
+  deployment or build changes. See [scope and limits](provider-card-legibility.md).
+
 - [ ] **Problem:** Hardcoded colors/spacing/type and multiple button/input implementations drift. Appearance preference is saved but not applied; app configuration forces light while components sometimes read system appearance. White on the shared orange button is approximately **2.14:1** contrast; white on the green success button is approximately **2.70:1**, below normal-text AA contrast.
 
   **Sources:** [shared button][shared-button], [shared input][shared-input], [color tokens][colors], [theme hook][theme-hook], [preferences][preferences-ui], [booking status][booking-status].

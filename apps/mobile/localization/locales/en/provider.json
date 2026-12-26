@@ -1,4 +1,9 @@
 {
+  "card": {
+    "rating": "{{rating}} out of 5",
+    "noReviews": "No reviews yet",
+    "ratingUnavailable": "Rating unavailable"
+  },
   "registration": {
     "ownerOnly": "Only the account owner can edit this provider profile.",
     "loadFailed": "We couldn't load your provider profile. Retry before editing; your saved profile has not been replaced.",
