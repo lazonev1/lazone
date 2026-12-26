@@ -102,6 +102,7 @@ export default function HomeScreen() {
           providers={displayedProviders}
           isLoading={isLoading}
           error={error}
+          onRetry={() => void fetchAllProviders(userLocation)}
           onEndReached={handleLoadMore}
           hasMore={displayedCount < sortedProviders.length}
           ListHeaderComponent={ListHeaderComponent}

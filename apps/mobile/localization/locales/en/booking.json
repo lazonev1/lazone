@@ -5,6 +5,8 @@
     "title": "Book a Service",
     "bookProvider": "Book {{name}}",
     "loadingProvider": "Loading provider...",
+    "loadFailedTitle": "Provider details unavailable",
+    "loadFailedMessage": "We couldn’t load the provider’s services. Check your connection and try again.",
     "unavailableTitle": "Booking unavailable",
     "unavailableMessage": "This provider has not published a service yet. Please check back later or choose another provider.",
     "backToProvider": "Back to provider",

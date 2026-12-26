@@ -44,6 +44,8 @@
   "list": {
     "loading": "Chargement des prestataires...",
     "loadFailed": "Impossible de charger les prestataires",
+    "tryAgain": "Vérifiez votre connexion et réessayez.",
+    "stale": "Affichage des prestataires précédemment chargés. Actualisez pour obtenir les derniers résultats.",
     "empty": "Aucun prestataire trouvé"
   },
   "categories": {

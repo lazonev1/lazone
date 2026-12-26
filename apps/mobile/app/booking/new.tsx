@@ -20,8 +20,8 @@ export default function NewBookingScreen() {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  const providerId = params.providerId as string;
-  const { provider, isLoading: providerLoading } = useProvider(providerId);
+  const providerId = typeof params.providerId === 'string' && params.providerId.trim() && !params.providerId.includes('/') ? params.providerId : undefined;
+  const { provider, isLoading: providerLoading, error: providerError, refetch } = useProvider(providerId);
   const { user, userProfile } = useAuth();
   const { createBooking, createBookingRequestId } = useBookings(user?.uid);
   const { toast, showToast, hideToast } = useToast();
@@ -39,11 +39,16 @@ export default function NewBookingScreen() {
     );
   }
 
-  if (!provider) {
+  if (providerError || !provider || !providerId) {
     return (
-      <View style={[styles.container, styles.centered, { backgroundColor: theme.background }]}>
+      <View style={[styles.container, styles.centered, { backgroundColor: theme.background, padding: 24 }]}>
         <Stack.Screen options={{ title: t('new.title') }} />
-        <ThemedText>{t('providerNotFound')}</ThemedText>
+        <ThemedText accessibilityRole="alert" style={styles.unavailableTitle}>{t(providerError ? 'new.loadFailedTitle' : 'providerNotFound')}</ThemedText>
+        {providerError && <>
+          <ThemedText style={styles.unavailableText}>{t('new.loadFailedMessage')}</ThemedText>
+          <Button label={t('common:actions.retry')} onPress={() => void refetch()} variant="primary" />
+        </>}
+        <Button label={t('common:actions.back')} onPress={() => router.back()} variant={providerError ? 'secondary' : 'primary'} style={{ marginTop: 12 }} />
       </View>
     );
   }

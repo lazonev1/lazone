@@ -78,7 +78,8 @@
   },
   "profile": {
     "loading": "Loading provider details...",
-    "loadFailed": "Failed to load provider",
+    "loadFailed": "Couldn’t load this provider. Check your connection and try again.",
+    "retry": "Try again",
     "notFound": "Provider not found",
     "goBack": "Go Back",
     "about": "About",
@@ -105,6 +106,7 @@
     "loading": "Loading your provider profile…",
     "unavailableTitle": "Provider profile unavailable",
     "unavailableMessage": "Create your provider profile before viewing it.",
+    "loadFailed": "Couldn’t load your profile. Check your connection and try again.",
     "editProfile": "Edit Profile",
     "clientReviews": "Client Reviews",
     "permissionRequired": "Sorry, we need camera roll permissions to make this work!",

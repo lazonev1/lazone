@@ -15,6 +15,7 @@
     "test:storage": "node scripts/testStorageRules.mjs",
     "test:storage:emulator": "pnpm dlx firebase-tools@15.5.1 emulators:exec --project demo-storage-rules --only auth,storage,firestore \"pnpm test:storage\"",
     "test:provider-recovery": "node scripts/testProviderFormRecovery.mjs",
+    "test:provider-load-recovery": "node scripts/testProviderLoadRecovery.mjs",
     "test:buttons": "node scripts/testSharedButtons.mjs",
     "test:localization": "node scripts/testLocalization.mjs",
     "test:booking-lifecycle": "node scripts/testBookingLifecycle.mjs",
