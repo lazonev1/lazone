@@ -207,5 +207,17 @@
     "paid": "Verification is an optional paid service. The fee pays for the review, whatever the outcome, and isn’t refunded. You apply and pay on the LaZone web page.",
     "continue": "Continue on the web",
     "unavailable": "Verification isn’t available yet."
+  },
+  "badge": {
+    "name": "Verified by LaZone",
+    "hint": "Shows what LaZone checked.",
+    "approvedOn": "Approved on {{date}}. LaZone checked:",
+    "checks": {
+      "identity": "Identity: an ID document and a selfie",
+      "business": "Business registration",
+      "qualifications": "Qualifications for: {{categories}}",
+      "call": "A phone call with the provider"
+    },
+    "note": "These checks don’t guarantee the quality of the work."
   }
 }

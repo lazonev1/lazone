@@ -14,6 +14,7 @@ Providers can choose to pay a one-time fee for LaZone to check their identity, b
 | Fee | One-time, no refund. The fee pays for the review whatever the outcome, and this is stated before payment. |
 | Where people pay | LaZone web page, through FedaPay. Mobile Money with MTN (`mtn_open`), Moov (`moov`) and Celtiis (`sbin`). No in-app purchase. |
 | Who reviews | LaZone staff, at the latest 2 weeks (336 hours) after the application enters review (decided 2026-12-25). The window is one setting, `VERIFICATION_REVIEW_HOURS`. The clock pauses while we wait on the provider. |
+| Providers without the app | Not supported: the app is required, so there's no SMS or email (decided 2026-12-26). |
 | Regulated categories | None are supported on LaZone, so no licence is required (decided 2026-12-25). |
 | Paywall | None. Nothing in the app is locked, and verification is optional. |
 | Requester-to-provider payments | Out of scope. LaZone doesn't handle them as that'd cause a some legal headaches, which settles part of C01. |
@@ -38,7 +39,7 @@ This design relies on the real-world service exception. Apple guideline 3.1.3(e)
 The subscription design kept every price, button and link to payment out of the app. That rule applied because Premium unlocked app features, which must be sold through Apple's and Google's billing. Verification is a service done outside the app, so the app may show a **Get verified** button, say it's paid, and open the payment page.
 
 - **Sell the check.** The price page and app copy describe the review (documents, call, review time). Getting the badge depends on passing.
-- **Don't sell visibility.** Search ranks every verified provider higher as a trust signal, including any verified for free by an admin. No copy anywhere says "pay for visibility" or "boost".
+- **Don't sell visibility.** The badge doesn't change search ranking (decided 2026-12-26), so paying for a check never buys visibility, and no copy suggests it does.
 - **Explain it to reviewers.** The App Store and Play review notes describe the service, the human review and its time limit and the outcome rules, and include a test account.
 - **Hide nothing.** Store reviewers see the same button and pages as providers. If a store rejects it, we change the copy or the flow and resubmit.
 - **Accept the risk.** iOS rejection is still possible. Android is likely easier.
@@ -63,7 +64,7 @@ Identity and the phone call are always checked. Business registration and qualif
 5. **Submit.** The provider submits the application. If a fee applies, submitting is also the prompt to pay: a summary shows the fee in FCFA with the no-refund rule, which the provider accepts with a checkbox, and the page goes straight into payment. The application waits in `awaiting_fee` meanwhile.
 6. **Pay** (payments). Payments runs the whole payment step inside the submission: carrier and number, the Mobile Money request to the provider's phone, the waiting screen, and every processing error (declined, expired, network, a wrong number) with its retry. When FedaPay confirms, payments settles the fee through verification's entry point. Staff can also waive it.
 7. **Review.** Once the fee is settled, or right away when no fee applies, the application joins the queue and the review clock starts. The provider sees the status on the web page and in the app.
-8. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, SMS or email.
+8. **Outcome.** The provider is approved (the badge appears), asked for changes, or rejected with a reason. They're notified by push, so they need the app installed.
 
 ```mermaid
 sequenceDiagram
@@ -158,9 +159,9 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 - **Name:** "Verified by LaZone" (« Vérifié par LaZone »). It describes the checks without promising quality of work, which the checks can't prove (C04).
 - **Where it shows:** provider profile, search results, booking screens and chat headers.
 - **Tapping it** shows what was checked and the approval date: identity, business registration, qualifications for the listed categories, phone call. No documents or numbers are shown.
-- **Search:** verified providers get a ranking boost as a trust signal, the same for every verified provider.
+- **Search:** the badge shows in results but doesn't change their order (decided 2026-12-26).
 - **Category changes:** adding a category after approval doesn't extend the badge to it. The badge details list only the categories that were checked.
-- **Revocation:** the badge is removed for fraud or serious complaints. The provider is told why and can contact support.
+- **Revocation:** the badge is removed for fraud or serious complaints. The provider is told why and can contact support. They can't apply again from the page (built as the default; to confirm).
 - **Expiry:** licence and ID expiry aren't tracked for now (decided 2026-12-20). A document must be valid when reviewed; a badge doesn't lapse when a document later expires.
 
 ## Data model
@@ -243,7 +244,7 @@ Functions live in `apps/mobile/backend/main/src/functions`, next to the existing
 | --- | --- | --- |
 | `saveVerificationDraft` | Callable | Creates or updates the provider's draft: categories, document list, call times. |
 | `submitVerificationApplication` | Callable | Checks that all required documents exist in Storage, then moves the draft to `awaiting_fee`, or straight to `in_review` when no fee applies or after a change request. |
-| `reviewerAction` | Callable, reviewers only | Claim, record a check, waive the fee, request changes, approve, reject, revoke. Writes the audit log; approval also updates `users.verified` and `verifiedProviders`. Revoking comes with step 6. |
+| `reviewerAction` | Callable, reviewers only | Claim, record a check, waive the fee, request changes, approve, reject, revoke. Writes the audit log; approval also updates `users.verified` and `verifiedProviders`. Revoking deletes `verifiedProviders`. |
 | `getVerificationQueue`, `getVerificationReview` | Callable, reviewers only | The queue, and one application with its checklist and history. |
 | `getVerificationDocumentUrl` | Callable, reviewers only | Returns a 5-minute signed URL for one document and logs the access. |
 | `runVerificationSchedule` | Scheduled, hourly | Deadline alerts, warning and then closing unpaid submissions (7 business days in `awaiting_fee`), closing applications after 14 days without changes, deleting documents past retention. |
@@ -337,8 +338,8 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | 2 | Foundation: Blaze plan, secrets, FedaPay client (`fetch`), collections, Firestore and Storage rules, `apps/web` with sign-in, the sign-in handoff from the app, the app's `lazone://` URL scheme. | Rules tests pass; providers can sign in on the web, and opening it from the app signs them in. | Merged (PR #124). Deployed on `lazonev1-5da5a`, handoff confirmed on a device, 2026-12-19. Left: Firestore TTL policies. |
 | 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Merged (PRs #125, #126); see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
 | 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Merged (PR #127). Tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; sandbox payments settled their fee exactly once, including one retried after a decline, 2026-12-23. |
-| 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Built on `feature/verification-and-payment` and tested on the emulators; not deployed. See [verification-reviews.md](verification-reviews.md), including the defaults taken for open questions. |
-| 6 | Badge in the app, details sheet, search ranking, revocation. | Approval and revocation show up for another account in real time. | Not started. |
+| 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Merged (PR #149). Deployed; notifications, review results and change requests confirmed on the deployed version, 2026-12-26. See [verification-reviews.md](verification-reviews.md), including the defaults taken for open questions. |
+| 6 | Badge in the app, details sheet, revocation. No search boost. | Approval and revocation show up for another account in real time. | Built and tested on the emulators; not deployed. See [verification-badge.md](verification-badge.md). |
 | 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
 
 Step 2's runbook, deployment status and traps are in [verification-foundation.md](verification-foundation.md).
@@ -349,13 +350,11 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 | --- | --- | --- |
 | Is the review window calendar time (as built) or working hours? Weekend coverage. Do Benin public holidays count as business days (also for closing unpaid submissions)? | Operations | Step 5 |
 | Document retention after a decision (90 days proposed) and APDP obligations. Drafts: 30 days untouched (decided). | Product, legal | Step 5 |
-| SMS provider for notifying phone-only providers. | Product, engineering | Step 5 |
 | Web page address and domain. | Product | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. The page exists (`/terms`) with placeholder text. | Product, legal | Before real payments |
 | FedaPay: fees, limits, webhook IPs. Celtiis requests use mode `sbin` (payment-methods page); to confirm live. | Engineering, with FedaPay | As we go |
 | The number format FedaPay expects for live Mobile Money requests: we send the 10-digit local number (`01…`) with country `BJ`. | Engineering, with FedaPay | Step 7 |
-| Free verification by an admin: the App Store section relies on it to show the search boost isn't bought. The fee waiver now records it (`fee.source: waiver`). Who qualifies for one? | Product | Step 5 |
-| Search boost: "Don't sell visibility" sits next to a ranking boost for verified providers. Keep the boost and accept the store review risk, or make the badge display-only? | Product | Step 6 |
+| Free verification: the fee waiver records it (`fee.source: waiver`) with a reason. Who qualifies for one? | Product | Step 5 |
 | Missed calls: two unanswered calls create a change request, and a third change request means rejection. Should rescheduling a call count toward that limit? | Operations | Step 5 |
 
 ## FedaPay facts this design depends on

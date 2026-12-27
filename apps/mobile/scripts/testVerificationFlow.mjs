@@ -9,7 +9,7 @@ import { deleteApp, initializeApp } from 'firebase/app';
 import {
   connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signInWithEmailAndPassword,
 } from 'firebase/auth';
-import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, doc, getDoc, getFirestore, onSnapshot } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 import { connectStorageEmulator, getStorage, ref, uploadBytes } from 'firebase/storage';
 
@@ -48,6 +48,7 @@ function client(name) {
     reviewerAction: call('reviewerAction'),
     queue: call('getVerificationQueue'),
     review: call('getVerificationReview'),
+    verified: call('getVerifiedProviders'),
     documentUrl: call('getVerificationDocumentUrl'),
   };
 }
@@ -96,7 +97,7 @@ async function signUp(c, label) {
 
 async function makeProvider(c, label) {
   const uid = await signUp(c, label);
-  await seed(`users/${uid}`, { role: { stringValue: 'provider' } });
+  await seed(`users/${uid}`, { firstName: { stringValue: 'Ada' }, role: { stringValue: 'provider' } });
   await seed(`providers/${uid}`, { categoryName: { stringValue: 'beauty' } });
   return uid;
 }
@@ -134,7 +135,7 @@ try {
   const uid = await makeProvider(provider, 'provider');
   await signUp(other, 'requester');
   const reviewerUid = await makeReviewer(reviewer, 'reviewer');
-  await makeReviewer(colleague, 'colleague');
+  const colleagueUid = await makeReviewer(colleague, 'colleague');
 
   // Only signed-in providers can start an application.
   await fails('guest', guest.save({}), 'unauthenticated', 'unauthenticated');
@@ -314,7 +315,15 @@ try {
   await act(reviewer, 'record_check', { check: 'identity', result: 'changes' });
   await fails('a third change request', act(reviewer, 'request_changes', { message: 'Again' }), 'failed-precondition', 'change_limit');
 
-  // Approval needs every check, and marks the provider verified.
+  // Approval needs every check, and marks the provider verified. Someone not
+  // signed in watches the badge, as another person's app does.
+  const seen = [];
+  const stopWatching = onSnapshot(doc(guest.db, 'verifiedProviders', uid), snapshot => seen.push(snapshot.data() ?? null));
+  const sees = async (label, matches) => {
+    for (let tries = 0; tries < 100 && !(seen.length && matches(seen.at(-1))); tries += 1) await new Promise(done => setTimeout(done, 50));
+    assert.ok(seen.length && matches(seen.at(-1)), label);
+  };
+  await sees('no badge before approval', badge => badge === null);
   await act(reviewer, 'record_check', { check: 'identity', result: 'pass' });
   await fails('approving with an open check', act(reviewer, 'approve'), 'failed-precondition', 'checks_incomplete')
     .then(error => assert.deepEqual(error.details.checks, ['call']));
@@ -331,7 +340,29 @@ try {
     assert.ok(actions.includes(action), `history has ${action}`);
   }
 
-  console.log(`Verification flow passed (fee ${fee} FCFA): provider-only drafts, one open application, uploads and their checks, dropped files deleted, completeness, submission${fee ? ', fee wait, reopening, reviewer-only waiver' : ' straight to review'}, no edits once in review; review: claims, logged document links, checklist, two change requests, approval.`);
+  await sees('the badge appears for others, live', badge => badge?.checks.join() === 'identity,call' && badge.categories.join() === 'beauty');
+
+  // Revoking: a reviewer finds the provider, says why, and the badge goes.
+  await fails('a provider listing badges', provider.verified({}), 'permission-denied', 'not_reviewer');
+  const listed = (await reviewer.verified({})).items.find(item => item.id === applicationId);
+  assert.ok(listed.verifiedAt && listed.name && !listed.own);
+  assert.ok(!(await reviewer.verified({ before: listed.verifiedAt })).items.some(item => item.id === applicationId), 'the next page starts after it');
+  await fails('a provider revoking', provider.reviewerAction({ action: 'revoke', applicationId, message: 'x' }), 'permission-denied', 'not_reviewer');
+  await fails('revoking without a reason', act(colleague, 'revoke'), 'invalid-argument', 'message_required');
+  assert.equal((await act(colleague, 'revoke', { message: 'Forged document.' })).status, 'revoked');
+  await sees('the badge disappears for others, live', badge => badge === null);
+  stopWatching();
+  const after = (await getDoc(doc(provider.db, 'users', uid))).data();
+  assert.deepEqual([after.verified, after.verifiedAt, after.verifiedCategories], [false, undefined, undefined]);
+  application = (await getDoc(appRef)).data();
+  assert.equal(application.decision.message, 'Forged document.');
+  assert.ok(!JSON.stringify(application).includes(colleagueUid), 'the provider never sees who revoked');
+  assert.ok(!(await reviewer.verified({})).items.some(item => item.id === applicationId));
+  await fails('revoking twice', act(reviewer, 'revoke', { message: 'x' }), 'failed-precondition', 'not_approved');
+  await fails('applying again once revoked', provider.save({}), 'failed-precondition', 'reapply_blocked');
+  assert.equal((await reviewer.review({ applicationId })).history.at(-1).note, 'Forged document.');
+
+  console.log(`Verification flow passed (fee ${fee} FCFA): provider-only drafts, one open application, uploads and their checks, dropped files deleted, completeness, submission${fee ? ', fee wait, reopening, reviewer-only waiver' : ' straight to review'}, no edits once in review; review: claims, logged document links, checklist, two change requests, approval; the badge shown to others live, then revoked.`);
 } finally {
   await Promise.all([provider, other, guest, reviewer, colleague].map(c => deleteApp(c.app)));
 }

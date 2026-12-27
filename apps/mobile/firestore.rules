@@ -750,16 +750,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // The reviewer's side of an application, known reviewers, and the badge
-    // record (read by the app once the badge ships): server-only.
+    // The reviewer's side of an application, and known reviewers: server-only.
     match /verificationReviews/{applicationId} {
       allow read, write: if false;
     }
     match /verificationReviewers/{userId} {
       allow read, write: if false;
     }
+    // The badge, public like the profile it appears on: what was checked and
+    // when. Its absence means not verified. Never listed.
     match /verifiedProviders/{userId} {
-      allow read, write: if false;
+      allow get: if true;
+      allow list, write: if false;
     }
 
     // Audit log: server-only.

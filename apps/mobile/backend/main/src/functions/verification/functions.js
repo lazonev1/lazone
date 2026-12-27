@@ -11,7 +11,7 @@ const { getStorage } = require('firebase-admin/storage');
 const { saveDraft, submit } = require('./applications');
 const { REGION, VERIFICATION_FEE_XOF } = require('./config');
 const { alertReviewers, notifyProvider } = require('./notifications');
-const { documentUrl, getReview, listQueue, performAction } = require('./reviews');
+const { documentUrl, getReview, listQueue, listVerified, performAction } = require('./reviews');
 const { runVerificationSchedule } = require('./schedule');
 const { VerificationError } = require('./store');
 
@@ -71,6 +71,9 @@ const reviewerAction = onCall(CALLABLE, request => handle(async () => {
 const getVerificationQueue = onCall(CALLABLE, request => handle(() => (
   listQueue(getFirestore(), requireReviewer(request)))));
 
+const getVerifiedProviders = onCall(CALLABLE, request => handle(() => (
+  listVerified(getFirestore(), requireReviewer(request), request.data))));
+
 const getVerificationReview = onCall(CALLABLE, request => handle(() => (
   getReview(getFirestore(), getAuth(), requireReviewer(request), request.data))));
 
@@ -92,6 +95,7 @@ module.exports = {
   submitVerificationApplication,
   reviewerAction,
   getVerificationQueue,
+  getVerifiedProviders,
   getVerificationReview,
   getVerificationDocumentUrl,
   runVerificationSchedule: verificationSchedule,

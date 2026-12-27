@@ -77,9 +77,9 @@ async function assertProvider(transaction, db, uid) {
 }
 
 // A verified provider doesn't apply again. After a rejection, `reapplyAt` says
-// when they can; without one (fraud) they can't.
+// when they can; without one (fraud, or a revoked badge) they can't.
 async function assertCanApply(transaction, db, uid, now) {
-  const decided = await transaction.get(applications(db).where('uid', '==', uid).where('status', 'in', ['approved', 'rejected']));
+  const decided = await transaction.get(applications(db).where('uid', '==', uid).where('status', 'in', ['approved', 'rejected', 'revoked']));
   const past = decided.docs.map(snapshot => snapshot.data());
   if (past.some(application => application.status === 'approved')) {
     throw new VerificationError('failed-precondition', 'already_verified');

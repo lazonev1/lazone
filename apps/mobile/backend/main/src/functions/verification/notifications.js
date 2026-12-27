@@ -1,7 +1,6 @@
 // Push notifications for verification, best effort: a failure is logged and
 // never undoes the change it announces. The web page shows the same state.
-// Phone-only providers without the app installed aren't reached; SMS is an open
-// question in docs/provider-verification.md.
+// Push only: providers need the app (docs/provider-verification.md).
 const logger = require('firebase-functions/logger');
 const { VERIFICATION_REVIEWERS } = require('./collections');
 
@@ -17,6 +16,10 @@ const PROVIDER_MESSAGES = {
   rejected: {
     fr: ['Vérification : décision rendue', 'Votre demande n\'a pas été acceptée. Consultez le motif.'],
     en: ['Verification: decision made', 'Your application wasn\'t approved. See the reason.'],
+  },
+  revoked: {
+    fr: ['Votre vérification a été retirée', 'Votre profil n\'affiche plus le badge. Consultez le motif.'],
+    en: ['Your verification was withdrawn', 'Your profile no longer shows the badge. See the reason.'],
   },
   closed: {
     fr: ['Demande de vérification clôturée', 'Votre demande a été clôturée et ses documents supprimés.'],

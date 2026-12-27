@@ -262,7 +262,8 @@
     "sections": {
       "inReview": "To review",
       "changesRequested": "Waiting on the provider",
-      "awaitingFee": "Fee due"
+      "awaitingFee": "Fee due",
+      "verified": "Verified"
     },
     "phoneUnconfirmed": "not confirmed by SMS",
     "feeWaived": "Waived",
@@ -326,7 +327,7 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "closed": "Closed",
-      "revoked": "Revoked",
+      "revoked": "Withdrawn",
       "draft": "Draft"
     },
     "results": {
@@ -384,7 +385,8 @@
       "rejected": "Rejected",
       "deadline_missed": "Deadline missed",
       "documents_deleted": "Documents deleted",
-      "draft_deleted": "Draft deleted"
+      "draft_deleted": "Draft deleted",
+      "revoked": "Verification withdrawn"
     },
     "categories": {
       "beauty": "Beauty",
@@ -416,11 +418,23 @@
       "changed_concurrently": "The application changed in the meantime. Try again.",
       "network": "No connection. Check your network and try again.",
       "generic": "Something went wrong. Try again.",
-      "no_change_marked": "Mark at least one check “Needs changes”."
+      "no_change_marked": "Mark at least one check “Needs changes”.",
+      "not_approved": "This provider is no longer verified."
     },
     "spanDays": "{{days}} d {{hours}} h",
     "spanHours": "{{hours}} h {{minutes}} min",
     "openedDocument": "Opened",
-    "reopenDocument": "Open again"
+    "reopenDocument": "Open again",
+    "verified": {
+      "on": "Verified on {{date}}",
+      "show": "Show verified providers",
+      "more": "Show more"
+    },
+    "revoke": {
+      "title": "Withdraw the verification",
+      "hint": "For fraud or a serious complaint. The provider sees this message, loses the badge at once and can't apply again.",
+      "confirm": "Withdraw this verification? The badge disappears at once.",
+      "button": "Withdraw the verification"
+    }
   }
 }

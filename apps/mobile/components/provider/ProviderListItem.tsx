@@ -1,6 +1,7 @@
 import { View, StyleSheet, Image, Pressable, Appearance, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
+import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { Colors } from '@/constants/Colors';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useAuth } from '@/contexts/auth';
@@ -40,7 +41,10 @@ export default function ProviderListItem({ id, name, description, avatar, rating
 
       <View style={styles.info}>
         <View style={styles.header}>
-          <ThemedText type="defaultSemiBold" style={styles.name}>{name}</ThemedText>
+          <View style={styles.nameRow}>
+            <ThemedText type="defaultSemiBold" style={styles.name}>{name}</ThemedText>
+            <VerifiedBadge providerId={id} compact />
+          </View>
           <TouchableOpacity 
             onPress={(e) =>{
               e.stopPropagation(); // Prevent triggering onPress of Pressable
@@ -95,7 +99,9 @@ const createStyles = (
     alignItems: 'center',
     marginBottom: 4,
   },
+  nameRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: {
+    flexShrink: 1,
     fontSize: 16,
     color: theme.text,
   },

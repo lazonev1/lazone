@@ -7,7 +7,7 @@ fee waiver, change requests, decisions and history.
 
 **Done when:** a staff member can approve, reject and request changes end to end.
 
-**Status:** built and tested on the emulators. Not deployed.
+**Status:** deployed; notifications, review results and change requests confirmed, 2026-12-26.
 
 ## What changed
 
@@ -27,7 +27,7 @@ fee waiver, change requests, decisions and history.
   message; never notes, check results or who reviewed.
 - **The badge record is `verifiedProviders/{uid}`**, not a field on the public profile.
   Owners write `publicProfiles` and `providers`, and their rules reject unknown fields, so a
-  badge field there would block every later profile edit. Step 6 opens it for reading.
+  badge field there would block every later profile edit. Step 6 opened it for reading ([verification-badge.md](verification-badge.md)).
 - **`reviewDueAt` exists only while in review.** `reviewRemainingMs` holds the time left
   while the clock is stopped.
 
@@ -59,7 +59,6 @@ their deadline. A project's own `.env.<project>` can override it, like the fee.
 | Retention | 90 days, as the consent text says. |
 | Rescheduled calls | Count as a change request. |
 | Free verification | Any reviewer, with a reason. |
-| Phone-only providers | Push only; no SMS or email. |
 
 **Call times** must fall within the review window, counted from when they're chosen. In answer
 to a change request, the limit is the review time left, or 24 hours if less is left. Both are

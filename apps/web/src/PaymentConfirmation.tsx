@@ -3,11 +3,11 @@
 // reliably return (docs/verification-payments.md).
 import { useCallback, useEffect, useState } from 'react';
 import logo from './assets/lazone-logo.png';
+import { CONTACT_EMAIL } from './contact';
 import { useI18n, type MessageKey } from './i18n';
 import { localNumber, useFormat, usePayments } from './Payment';
 import type { Payment } from './payments';
 
-const CONTACT_EMAIL = 'lazonev22@gmail.com';
 const PARAMETER = 'receipt';
 const openReference = () => new URLSearchParams(window.location.search).get(PARAMETER);
 
