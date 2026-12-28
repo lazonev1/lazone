@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { ThemedText } from '@/components/ThemedText';
 import { useAuth } from '@/contexts/auth';
+import { useThemeColor } from '@/hooks/useThemeColor';
 import { useVerifiedProvider } from '@/hooks/useVerifiedProvider';
 import { verificationPageUrl } from '@/services/verification/webPage';
 
@@ -13,6 +14,7 @@ export default function GetVerifiedCard() {
   const { t } = useTranslation('provider');
   const router = useRouter();
   const { user } = useAuth();
+  const color = useThemeColor({}, 'verified');
   const verified = useVerifiedProvider(user?.uid);
   if (!verificationPageUrl() || verified) return null;
 
@@ -23,7 +25,7 @@ export default function GetVerifiedCard() {
       accessibilityHint={t('verification.entryHint')}
       onPress={() => router.push('/verification')}
     >
-      <Ionicons name="shield-checkmark-outline" size={28} color="#0A7C5A" />
+      <Ionicons name="shield-checkmark-outline" size={28} color={color} />
       <View style={styles.text}>
         <ThemedText type="defaultSemiBold">{t('verification.entryTitle')}</ThemedText>
         <ThemedText style={styles.subtitle}>{t('verification.entrySubtitle')}</ThemedText>

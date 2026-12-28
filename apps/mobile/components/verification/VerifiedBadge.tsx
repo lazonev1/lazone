@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { BottomPopup } from '@/components/account/BottomPopup';
 import { ThemedText } from '@/components/ThemedText';
+import { useThemeColor } from '@/hooks/useThemeColor';
 import { useVerifiedProvider } from '@/hooks/useVerifiedProvider';
 import { appDateLocale } from '@/utils/dateFormatting';
 
@@ -21,6 +22,7 @@ type Props = {
 export default function VerifiedBadge({ providerId, compact = false, style }: Props) {
   const { t, i18n } = useTranslation('provider');
   const badge = useVerifiedProvider(providerId);
+  const color = useThemeColor({}, 'verified');
   const [open, setOpen] = useState(false);
   if (!badge) return null;
 
@@ -38,15 +40,13 @@ export default function VerifiedBadge({ providerId, compact = false, style }: Pr
         accessibilityHint={t('badge.hint')}
         onPress={() => setOpen(true)}
       >
-        <Ionicons name="shield-checkmark" size={compact ? 18 : 16} color={GREEN} />
-        {!compact && <ThemedText style={styles.label} lightColor={GREEN} darkColor={GREEN}>{t('badge.name')}</ThemedText>}
+        <Ionicons name="shield-checkmark" size={compact ? 18 : 16} color={color} />
+        {!compact && <ThemedText style={[styles.label, { color }]}>{t('badge.name')}</ThemedText>}
       </Pressable>
       <BottomPopup visible={open} onClose={() => setOpen(false)} title={t('badge.verifiedOn', { date })}>{null}</BottomPopup>
     </>
   );
 }
-
-const GREEN = '#12A277';
 
 const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },
