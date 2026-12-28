@@ -131,6 +131,7 @@ export default function SearchResultsScreen() {
       value={filters.query}
       onChangeText={value => updateFilter('query', value)}
       showFilterButton
+      filtersExpanded={showFilters}
       onFilterPress={() => setShowFilters(value => !value)}
       filterButtonText={showFilters ? t('search.hide') : t('search.filters')}
     />

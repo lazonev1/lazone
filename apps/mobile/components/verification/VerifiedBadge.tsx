@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { BottomPopup } from '@/components/account/BottomPopup';
@@ -12,6 +12,7 @@ type Props = {
   providerId?: string;
   /** Only the icon, for a row or a header with little room. */
   compact?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
 
 const CHECKS = ['identity', 'business', 'qualifications', 'call'] as const;
@@ -20,7 +21,7 @@ const CHECKS = ['identity', 'business', 'qualifications', 'call'] as const;
  * "Verified by LaZone". Renders nothing for a provider without a badge.
  * Tapping it shows what was checked and when.
  */
-export default function VerifiedBadge({ providerId, compact = false }: Props) {
+export default function VerifiedBadge({ providerId, compact = false, style }: Props) {
   const { t, i18n } = useTranslation('provider');
   const badge = useVerifiedProvider(providerId);
   const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export default function VerifiedBadge({ providerId, compact = false }: Props) {
   return (
     <>
       <Pressable
-        style={styles.badge}
+        style={[styles.badge, style]}
         hitSlop={12}
         accessibilityRole="button"
         accessibilityLabel={t('badge.name')}

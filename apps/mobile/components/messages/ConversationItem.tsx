@@ -1,7 +1,7 @@
 import { Appearance, Pressable, StyleSheet, View } from "react-native";
 import { ThemedText } from "../ThemedText";
 import { Colors } from "@/constants/Colors";
-import { Image } from "expo-image";
+import { Image, type ImageProps } from "expo-image";
 import { useTranslation } from 'react-i18next';
 
 type ConversationItemProps = {
@@ -9,7 +9,7 @@ type ConversationItemProps = {
     text: string;
     time: string;
     unreadCount?: number;
-    avatar?: any;
+    avatar?: ImageProps['source'];
     profession?: string;
     isFromOther?: boolean;
     isTyping?: boolean;
@@ -39,12 +39,14 @@ export function ConversationItem({
                 // unreadCount > 0 && styles.unreadCard
             ]}
             onPress={onPress}
+            accessibilityRole="button"
         >
             <View style={styles.leftContainer}>
                 <Image
                     source={avatar ?? require('@/assets/images/avatar-placeholder.png')}
                     style={styles.avatar}
                     contentFit="cover"
+                    accessible={false}
                 />
                 <View style={styles.contentContainer}>
                     <View style={styles.header}>
@@ -70,7 +72,7 @@ export function ConversationItem({
                             numberOfLines={1}
                             ellipsizeMode="tail"
                         >
-                            {isTyping ? t('list.typing') : isFromOther ? text : t('list.fromYou', { text })}
+                            {isTyping ? t('list.typing') : !text.trim() ? t('list.previewUnavailable') : isFromOther ? text : t('list.fromYou', { text })}
                         </ThemedText>
                     </View>
                 </View>
@@ -87,7 +89,7 @@ export function ConversationItem({
     )
 }
 
-function createStyle(theme: { [key: string]: any }, colorScheme: string | null | undefined) {
+function createStyle(theme: typeof Colors.light, colorScheme: string | null | undefined) {
     return StyleSheet.create({
         card: {
             flexDirection: 'row',
@@ -116,6 +118,7 @@ function createStyle(theme: { [key: string]: any }, colorScheme: string | null |
         },
         contentContainer: {
             flex: 1,
+            minWidth: 0,
             justifyContent: 'center',
         },
         header: {
@@ -127,11 +130,14 @@ function createStyle(theme: { [key: string]: any }, colorScheme: string | null |
         senderName: {
             fontSize: 16,
             fontWeight: '600',
+            flex: 1,
+            minWidth: 0,
             marginRight: 8,
         },
         time: {
             fontSize: 12,
-            color: colorScheme === 'dark' ? '#8E8E93' : '#8E8E93',
+            color: colorScheme === 'dark' ? '#B9BCC0' : '#61707C',
+            flexShrink: 0,
         },
         messagePreview: {
             flexDirection: 'row',
@@ -152,9 +158,9 @@ function createStyle(theme: { [key: string]: any }, colorScheme: string | null |
             fontWeight: '500',
         },
         unreadBadge: {
-            backgroundColor: '#0A84FF',
+            backgroundColor: '#0A58A5',
             minWidth: 20,
-            height: 20,
+            minHeight: 20,
             borderRadius: 10,
             alignItems: 'center',
             justifyContent: 'center',

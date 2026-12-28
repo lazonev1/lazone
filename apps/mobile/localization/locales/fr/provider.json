@@ -1,4 +1,9 @@
 {
+  "card": {
+    "rating": "{{rating}} sur 5",
+    "noReviews": "Aucun avis pour le moment",
+    "ratingUnavailable": "Note indisponible"
+  },
   "registration": {
     "ownerOnly": "Seul le titulaire du compte peut modifier ce profil de prestataire.",
     "loadFailed": "Impossible de charger votre profil. Réessayez avant de le modifier ; votre profil enregistré n'a pas été remplacé.",
