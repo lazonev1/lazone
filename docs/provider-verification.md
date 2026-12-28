@@ -161,7 +161,7 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 - **Tapping it** shows what was checked and the approval date: identity, business registration, qualifications for the listed categories, phone call. No documents or numbers are shown.
 - **Search:** the badge shows in results but doesn't change their order (decided 2026-12-26).
 - **Category changes:** adding a category after approval doesn't extend the badge to it. The badge details list only the categories that were checked.
-- **Revocation:** the badge is removed for fraud or serious complaints. The provider is told why and can contact support. They can't apply again from the page (built as the default; to confirm).
+- **Revocation:** the badge is removed for fraud or serious complaints. The provider is told why and can contact support. They can apply again after 30 days, with a new fee (decided 2026-12-27).
 - **Expiry:** licence and ID expiry aren't tracked for now (decided 2026-12-20). A document must be valid when reviewed; a badge doesn't lapse when a document later expires.
 
 ## Data model

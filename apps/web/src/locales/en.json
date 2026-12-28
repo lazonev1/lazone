@@ -169,6 +169,9 @@
       "closesOn": "Reply by {{date}}. After that, the application closes without a refund and its documents are deleted.",
       "hint": "The review resumes as soon as you send your application back.",
       "button": "Send my application back"
+    },
+    "revoked": {
+      "contact": "Contact LaZone with any question."
     }
   },
   "payment": {
@@ -432,7 +435,7 @@
     },
     "revoke": {
       "title": "Withdraw the verification",
-      "hint": "For fraud or a serious complaint. The provider sees this message, loses the badge at once and can't apply again.",
+      "hint": "For fraud or a serious complaint. The provider sees this message and loses the badge at once. They can apply again after 30 days, with a new fee.",
       "confirm": "Withdraw this verification? The badge disappears at once.",
       "button": "Withdraw the verification"
     }

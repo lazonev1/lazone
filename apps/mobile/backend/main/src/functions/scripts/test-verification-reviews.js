@@ -133,6 +133,9 @@ async function run() {
     await schedule(at(90 * DAY));
     assert.equal(await good.files(), 0);
     assert.equal((await good.data()).status, 'revoked');
+    // They can apply again 30 days after losing the badge.
+    await assert.rejects(saveDraft(db, bucket, good.uid, {}, at(109 * DAY)), /reapply_too_soon/);
+    assert.equal((await saveDraft(db, bucket, good.uid, {}, at(110 * DAY))).status, 'draft');
 
     console.log('Verification reviews passed: clock stopped and resumed, alerts at 36 and 48 hours, unanswered requests closed, rejection, reapplying and fraud, 90-day retention, own application refused, badge record, revocation.');
   } finally {

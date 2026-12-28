@@ -169,6 +169,9 @@
       "closesOn": "Répondez d'ici le {{date}}. Passé ce délai, la demande est clôturée sans remboursement et ses documents sont supprimés.",
       "hint": "L'examen reprend dès que vous renvoyez votre demande.",
       "button": "Renvoyer ma demande"
+    },
+    "revoked": {
+      "contact": "Contactez LaZone pour toute question."
     }
   },
   "payment": {
@@ -432,7 +435,7 @@
     },
     "revoke": {
       "title": "Retirer la vérification",
-      "hint": "En cas de fraude ou de plainte grave. Le prestataire voit ce message, perd aussitôt le badge et ne peut pas refaire de demande.",
+      "hint": "En cas de fraude ou de plainte grave. Le prestataire voit ce message et perd aussitôt le badge. Il peut refaire une demande après 30 jours, avec de nouveaux frais.",
       "confirm": "Retirer cette vérification ? Le badge disparaît aussitôt.",
       "button": "Retirer la vérification"
     }

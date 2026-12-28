@@ -359,7 +359,7 @@ try {
   assert.ok(!JSON.stringify(application).includes(colleagueUid), 'the provider never sees who revoked');
   assert.ok(!(await reviewer.verified({})).items.some(item => item.id === applicationId));
   await fails('revoking twice', act(reviewer, 'revoke', { message: 'x' }), 'failed-precondition', 'not_approved');
-  await fails('applying again once revoked', provider.save({}), 'failed-precondition', 'reapply_blocked');
+  await fails('applying again just after', provider.save({}), 'failed-precondition', 'reapply_too_soon');
   assert.equal((await reviewer.review({ applicationId })).history.at(-1).note, 'Forged document.');
 
   console.log(`Verification flow passed (fee ${fee} FCFA): provider-only drafts, one open application, uploads and their checks, dropped files deleted, completeness, submission${fee ? ', fee wait, reopening, reviewer-only waiver' : ' straight to review'}, no edits once in review; review: claims, logged document links, checklist, two change requests, approval; the badge shown to others live, then revoked.`);

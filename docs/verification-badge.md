@@ -26,8 +26,8 @@ Verified providers show "Verified by LaZone" in the app. Reviewers can withdraw 
   were checked. Changing category later doesn't change it.
 - **Revoking** needs a message to the provider. Any reviewer can do it, without a claim, except
   on their own application. The history keeps who did it; the provider isn't told.
-- **After revoking**, the provider can't apply again. **To confirm:** this is a default, chosen
-  because a badge is only withdrawn for fraud or serious complaints.
+- **After revoking**, the provider can apply again after 30 days, with a new fee (decided
+  2026-12-27). Unlike a rejection, revoking has no fraud option that blocks it for good.
 - Documents are still deleted 90 days after the approval, revoked or not.
 
 ## Owner actions

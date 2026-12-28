@@ -226,8 +226,8 @@ const ACTIONS = {
   },
 
   // Withdraws a badge for fraud or a serious complaint. Any reviewer can: the
-  // review is over, so nobody holds the application. No `reapplyAt`, so the
-  // provider can't apply again and is told to contact LaZone.
+  // review is over, so nobody holds the application. The provider can apply
+  // again after the same wait as a rejection.
   revoke({ db, applicationId, uid, input, now }) {
     const message = parseText(input.message, MESSAGE_MAX, 'message_required', true);
     return change(db, applicationId, uid, now, { claimed: false, approved: true }, async ({ application, transaction }) => {
@@ -235,7 +235,7 @@ const ACTIONS = {
       const user = await transaction.get(userRef);
       const at = Timestamp.fromDate(now);
       return {
-        application: { status: 'revoked', decision: { result: 'revoked', at, message }, reapplyAt: null },
+        application: { status: 'revoked', decision: { result: 'revoked', at, message }, reapplyAt: Timestamp.fromMillis(now.getTime() + REAPPLY_AFTER_MS) },
         writes: () => {
           if (user.exists) {
             transaction.update(userRef, {

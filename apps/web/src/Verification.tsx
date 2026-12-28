@@ -75,7 +75,8 @@ function Intro({ previous }: { previous: Application | null }) {
         <div className="notice">
           <p><strong>{t('verification.status.revoked')}</strong></p>
           {previous.decisionMessage && <p>{previous.decisionMessage}</p>}
-          <p>{t('verification.errors.reapply_blocked')} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+          {previous.reapplyAt && <p>{t('verification.rejected.reapply', { date: format.date(previous.reapplyAt) })}</p>}
+          <p>{t('verification.revoked.contact')} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
         </div>
       )}
       <h2 id="verification-title">{t('verification.intro.title')}</h2>
