@@ -53,7 +53,7 @@ The subscription design kept every price, button and link to payment out of the 
 | Qualifications (optional) | For the provider's service category: diplomas, trade certificates (such as a CAP), professional licences or proof of experience. | The documents match the categories the provider offers. |
 | Phone call | Picks up at the profile's phone number at a time they chose. | The person answers questions about their identity and work. The reviewer writes notes; the call isn't recorded. |
 
-Identity and the phone call are always checked. Business registration and qualifications are checked only when the provider sends them, and the badge details list only the checks that were done (decided 2026-12-20). Every check that applies must pass for approval. A check that is only incomplete (blurry photo, missing page) leads to a request for changes, not a rejection.
+Identity and the phone call are always checked. Business registration and qualifications are checked only when the provider sends them (decided 2026-12-20). Every check that applies must pass for approval. A check that is only incomplete (blurry photo, missing page) leads to a request for changes, not a rejection.
 
 ## Provider journey
 
@@ -157,10 +157,10 @@ FedaPay has no saved payment methods or idempotency keys, and its webhooks can r
 ## The badge
 
 - **Name:** "Verified by LaZone" (« Vérifié par LaZone »). It describes the checks without promising quality of work, which the checks can't prove (C04).
-- **Where it shows:** provider profile, search results, booking screens and chat headers.
-- **Tapping it** shows what was checked and the approval date: identity, business registration, qualifications for the listed categories, phone call. No documents or numbers are shown.
+- **Where it shows:** wherever the person's profile appears (decided 2026-12-27): profile, search results, saved providers, booking screens, the Business tab, reviews, the conversation list, chat headers and their own account tab.
+- **Tapping it** shows "Verified by LaZone on" and the approval date, not what was checked (decided 2026-12-27).
 - **Search:** the badge shows in results but doesn't change their order (decided 2026-12-26).
-- **Category changes:** adding a category after approval doesn't extend the badge to it. The badge details list only the categories that were checked.
+- **Category changes:** a badge stays when the provider changes category, and doesn't say which one was checked. The record keeps it.
 - **Revocation:** the badge is removed for fraud or serious complaints. The provider is told why and can contact support. They can apply again after 30 days, with a new fee (decided 2026-12-27).
 - **Expiry:** licence and ID expiry aren't tracked for now (decided 2026-12-20). A document must be valid when reviewed; a badge doesn't lapse when a document later expires.
 
@@ -283,7 +283,7 @@ The Firebase Blaze plan is required.
 
 - **Get verified:** an entry on the provider's profile and business tab, with an explanation screen that opens the web page.
 - **Status:** the application's progress (under review, changes needed, verified, rejected), with a link to continue on the web.
-- **Badge:** shown wherever a provider appears, with the details sheet.
+- **Badge:** shown wherever a provider appears, with the approval date on tap.
 - **Remove:** the mock wallet, its Payment Methods menu entries, security popup, Payment Confirmations setting, `PaymentCard`, the `PaymentMethod` type and the unused `Booking.paymentId`. Remove subscription and premium surfaces too (C03).
 - Rename the business dashboard's "Earnings" to a label that doesn't imply payment.
 
@@ -339,7 +339,7 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Merged (PRs #125, #126); see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
 | 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Merged (PR #127). Tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; sandbox payments settled their fee exactly once, including one retried after a decline, 2026-12-23. |
 | 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Merged (PR #149). Deployed; notifications, review results and change requests confirmed on the deployed version, 2026-12-26. See [verification-reviews.md](verification-reviews.md), including the defaults taken for open questions. |
-| 6 | Badge in the app, details sheet, revocation. No search boost. | Approval and revocation show up for another account in real time. | Built and tested on the emulators; not deployed. See [verification-badge.md](verification-badge.md). |
+| 6 | Badge in the app with its approval date, revocation. No search boost. | Approval and revocation show up for another account in real time. | Built and tested on the emulators; not deployed. See [verification-badge.md](verification-badge.md). |
 | 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
 
 Step 2's runbook, deployment status and traps are in [verification-foundation.md](verification-foundation.md).

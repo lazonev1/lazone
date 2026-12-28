@@ -215,14 +215,7 @@
   },
   "badge": {
     "name": "Vérifié par LaZone",
-    "hint": "Affiche ce que LaZone a vérifié.",
-    "approvedOn": "Approuvé le {{date}}. LaZone a vérifié :",
-    "checks": {
-      "identity": "L’identité : une pièce d’identité et un selfie",
-      "business": "L’enregistrement de l’activité",
-      "qualifications": "Les qualifications pour : {{categories}}",
-      "call": "Un appel téléphonique avec le prestataire"
-    },
-    "note": "Ces vérifications ne garantissent pas la qualité du travail."
+    "hint": "Affiche la date de vérification par LaZone.",
+    "verifiedOn": "Vérifié par LaZone le {{date}}"
   }
 }

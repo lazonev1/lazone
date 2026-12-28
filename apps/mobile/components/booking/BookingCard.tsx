@@ -1,6 +1,6 @@
 import { StyleSheet, View, Appearance, TouchableOpacity } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
-import VerifiedBadge from '@/components/verification/VerifiedBadge';
+import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { BookingViewModel } from '@/types/booking';
 import { BookingStatus, getStatusColor } from './BookingStatus';
@@ -53,10 +53,7 @@ export function BookingCard({ booking, onPress }: Props) {
       >
         <View style={styles.content}>
           <View style={styles.details}>
-            <View style={styles.nameRow}>
-              <ThemedText type="defaultSemiBold" style={styles.name}>{booking.providerName}</ThemedText>
-              <VerifiedBadge providerId={booking.providerId} compact />
-            </View>
+            <ProfileName type="defaultSemiBold" userId={booking.providerId} name={booking.providerName} />
             <ThemedText>{booking.serviceName}</ThemedText>
             <ThemedText style={styles.datetime}>{formattedDateTime}</ThemedText>
             <BookingStatus status={booking.status} />
@@ -87,8 +84,6 @@ const styles = StyleSheet.create({
   details: {
     flex: 1,
   },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  name: { flexShrink: 1 },
   datetime: {
     fontSize: 13,
     opacity: 0.6,

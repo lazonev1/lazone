@@ -52,6 +52,7 @@ const { default: Reviews } = load('components/reviews/ReviewsComponent.tsx', {
     Alert: { alert: () => alerts++ },
   },
   '@/components/ThemedText': { ThemedText: 'ThemedText' },
+  '@/components/ProfileName': { __esModule: true, default: 'ProfileName' },
   '@/components/ThemedView': { ThemedView: 'ThemedView' },
   '@lazone/ui': { Button: 'Button' },
   '@expo/vector-icons': { Ionicons: 'Ionicons' },
@@ -66,7 +67,7 @@ const all = tree => tree && typeof tree === 'object'
 const render = extra => { index = 0; return all(Reviews({ ...props, ...extra })); };
 const control = (tree, text) => tree.find(node => node.props?.onPress &&
   (node.props.label === text || node.props.accessibilityLabel === text || all(node).some(child => child.props?.children === text)));
-const displayed = tree => tree.map(node => node.props?.children)
+const displayed = tree => tree.map(node => node.type === 'ProfileName' && node.props.name)
   .filter(value => reviews.some(review => review.clientName === value)).join(',');
 
 let tree = render();
@@ -77,7 +78,7 @@ const layoutTree = render({ reviews: [{ ...reviews[0], clientName: longName }], 
 const header = layoutTree.find(node => node.props?.style?.gap === 4 && node.props?.style?.marginBottom === 12);
 assert.ok(header);
 const [identity, ratingRow] = header.props.children;
-assert.ok(all(identity).some(node => node.props?.children === longName));
+assert.ok(all(identity).some(node => node.type === 'ProfileName' && node.props.name === longName));
 assert.ok(!all(identity).some(node => node.type === 'Ionicons' && node.props.name === 'star'));
 const details = all(identity).find(node => node.props?.style?.minWidth === 0);
 assert.equal(details.props.style.flex, 1);
@@ -173,6 +174,7 @@ const { default: BookingReview } = load('app/booking/review.tsx', {
     useRouter: () => ({ dismissTo: path => dismissed.push(path), back: () => backCalls++ }),
   },
   '@/components/ThemedText': { ThemedText: 'ThemedText' },
+  '@/components/ProfileName': { __esModule: true, default: 'ProfileName' },
   '@/components/ui/TextBox': { TextBox: 'TextBox' },
   '@lazone/ui': { Button: 'Button' },
   '@expo/vector-icons': { Ionicons: 'Ionicons' },

@@ -215,14 +215,7 @@
   },
   "badge": {
     "name": "Verified by LaZone",
-    "hint": "Shows what LaZone checked.",
-    "approvedOn": "Approved on {{date}}. LaZone checked:",
-    "checks": {
-      "identity": "Identity: an ID document and a selfie",
-      "business": "Business registration",
-      "qualifications": "Qualifications for: {{categories}}",
-      "call": "A phone call with the provider"
-    },
-    "note": "These checks don’t guarantee the quality of the work."
+    "hint": "Shows when LaZone verified this provider.",
+    "verifiedOn": "Verified by LaZone on {{date}}"
   }
 }

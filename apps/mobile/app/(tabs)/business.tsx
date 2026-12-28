@@ -12,6 +12,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { useAuth } from '@/contexts/auth';
@@ -244,7 +245,7 @@ export default function BusinessScreen() {
                     <Ionicons name="person" size={18} color="#fff" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <ThemedText type="defaultSemiBold">{req.requesterName}</ThemedText>
+                    <ProfileName type="defaultSemiBold" userId={req.requesterId} name={req.requesterName} />
                     <ThemedText style={styles.requestService}>{req.serviceName}</ThemedText>
                   </View>
                   <ThemedText style={styles.timeAgo}>{timeAgo(req.createdAt)}</ThemedText>
@@ -317,7 +318,7 @@ export default function BusinessScreen() {
             >
               <View style={styles.bookingRow}>
                 <View style={{ flex: 1 }}>
-                  <ThemedText type="defaultSemiBold">{booking.requesterName}</ThemedText>
+                  <ProfileName type="defaultSemiBold" userId={booking.requesterId} name={booking.requesterName} />
                   <ThemedText style={styles.bookingService}>{booking.serviceName}</ThemedText>
                   <View style={styles.bookingDateRow}>
                     <Ionicons name="calendar-outline" size={14} color={theme.icon} />
@@ -363,7 +364,7 @@ export default function BusinessScreen() {
                 <View style={styles.earningRow}>
                   <View style={{ flex: 1 }}>
                     <ThemedText type="defaultSemiBold">{booking.serviceName}</ThemedText>
-                    <ThemedText style={styles.earningClient}>{booking.requesterName}</ThemedText>
+                    <ProfileName style={styles.earningClient} userId={booking.requesterId} name={booking.requesterName} />
                   </View>
                   <View style={styles.earningRight}>
                     <ThemedText type="defaultSemiBold" style={styles.earningAmount}>

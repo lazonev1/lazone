@@ -1,10 +1,8 @@
 import { doc, onSnapshot, type Timestamp } from 'firebase/firestore';
 import { COLLECTIONS, db } from '../config/firebase';
 
-/** What LaZone checked. Written only by Cloud Functions; absent means not verified. */
+/** A provider's badge. Written only by Cloud Functions; absent means not verified. */
 export interface VerifiedProvider {
-  checks: string[];
-  categories: string[];
   verifiedAt: Date;
 }
 
@@ -15,10 +13,6 @@ export function subscribeToVerifiedProvider(
 ): () => void {
   return onSnapshot(doc(db, COLLECTIONS.VERIFIED_PROVIDERS, providerId), (snapshot) => {
     const data = snapshot.data();
-    onUpdate(data ? {
-      checks: data.checks,
-      categories: data.categories,
-      verifiedAt: (data.verifiedAt as Timestamp).toDate(),
-    } : null);
+    onUpdate(data ? { verifiedAt: (data.verifiedAt as Timestamp).toDate() } : null);
   }, onError);
 }

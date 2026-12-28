@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl, Platform, Appearance } from 'react-native';
 import { Stack, useRouter, useFocusEffect } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { Colors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useBookmarks } from '@/hooks/useBookmarks';
@@ -63,7 +64,7 @@ export default function SavedProvidersScreen() {
                                         style={styles.providerAvatar}
                                     />
                                     <View style={styles.providerInfo}>
-                                        <ThemedText type="defaultSemiBold" style={styles.providerName}>{entry.provider.name}</ThemedText>
+                                        <ProfileName type="defaultSemiBold" style={styles.providerName} userId={entry.id} name={entry.provider.name} />
                                         <ThemedText style={styles.providerDescription}>{entry.provider.profession}</ThemedText>
                                         <View style={styles.ratingContainer}>
                                             <ThemedText style={styles.ratingText}>

@@ -1,6 +1,7 @@
 import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, Alert, Image, Appearance } from 'react-native';
 import { useMemo, useRef, useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { Button } from '@lazone/ui';
 import { Ionicons } from '@expo/vector-icons';
@@ -235,7 +236,7 @@ export default function ReviewsComponent({
                       <Ionicons name="person-circle" size={40} color={theme.icon} />
                     </View>
                     <View style={styles.reviewerDetails}>
-                      <ThemedText style={styles.reviewerName}>{review.clientName}</ThemedText>
+                      <ProfileName style={styles.reviewerName} userId={review.userId} name={review.clientName} />
                       <ThemedText style={styles.reviewDate}>{formatDate(review.date)}</ThemedText>
                     </View>
                   </View>

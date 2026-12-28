@@ -10,7 +10,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { ThemedText } from '@/components/ThemedText';
-import VerifiedBadge from '@/components/verification/VerifiedBadge';
+import ProfileName from '@/components/ProfileName';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import MessageBubble from '@/components/chat/MessageBubble';
@@ -307,12 +307,13 @@ export default function ConversationScreen() {
                 source={contactAvatar}
                 style={styles.avatar}
               />
-              <View style={styles.headerInfo}>
-                <ThemedText style={styles.headerTitle} numberOfLines={1}>
-                  {contactName}
-                </ThemedText>
-                <VerifiedBadge providerId={peer?.userId} compact />
-              </View>
+              <ProfileName
+                userId={peer?.userId}
+                name={contactName}
+                containerStyle={styles.headerInfo}
+                style={styles.headerTitle}
+                numberOfLines={1}
+              />
             </View>
           ),
           headerStyle: {
@@ -468,12 +469,8 @@ function createStyles(theme: any, colorScheme: any) {
     },
     headerInfo: {
       flexShrink: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 6,
     },
     headerTitle: {
-      flexShrink: 1,
       fontSize: 18,
       fontWeight: 'bold',
       color: theme.text,

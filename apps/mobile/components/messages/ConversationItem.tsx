@@ -1,10 +1,12 @@
 import { Appearance, Pressable, StyleSheet, View } from "react-native";
 import { ThemedText } from "../ThemedText";
+import ProfileName from '@/components/ProfileName';
 import { Colors } from "@/constants/Colors";
 import { Image, type ImageProps } from "expo-image";
 import { useTranslation } from 'react-i18next';
 
 type ConversationItemProps = {
+    senderId: string;
     sender: string;
     text: string;
     time: string;
@@ -17,6 +19,7 @@ type ConversationItemProps = {
 }
 
 export function ConversationItem({
+    senderId,
     sender,
     text,
     time,
@@ -50,9 +53,13 @@ export function ConversationItem({
                 />
                 <View style={styles.contentContainer}>
                     <View style={styles.header}>
-                        <ThemedText type="subtitle" style={styles.senderName}>
-                            {sender}
-                        </ThemedText>
+                        <ProfileName
+                            type="subtitle"
+                            userId={senderId}
+                            name={sender}
+                            containerStyle={styles.sender}
+                            style={styles.senderName}
+                        />
                         <ThemedText style={styles.time}>
                             {time}
                         </ThemedText>
@@ -130,6 +137,8 @@ function createStyle(theme: typeof Colors.light, colorScheme: string | null | un
         senderName: {
             fontSize: 16,
             fontWeight: '600',
+        },
+        sender: {
             flex: 1,
             minWidth: 0,
             marginRight: 8,
