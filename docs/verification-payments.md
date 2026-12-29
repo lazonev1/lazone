@@ -95,7 +95,7 @@ confirmed what the code does.
   `transaction.declined` and `transaction.approved`.
 - `callback_url` is optional: we send none.
 
-Still to check with each carrier in step 7: the live phone number format. We send the
+Still to check with each carrier in the live payment tests: the live phone number format. We send the
 10-digit local number (`0197…`) with country `BJ`.
 
 ## Tests

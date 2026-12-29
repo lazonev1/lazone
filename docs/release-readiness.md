@@ -1,6 +1,6 @@
 # LaZone release readiness
 
-Last audited: **2026-09-17**. Delivery status reconciled with `develop`: **2026-10-10**.
+Last audited: **2026-09-17**. Delivery status last updated: **2026-12-28**.
 
 S09 completed locally: **2026-10-23** (supported mobile/Functions upgrades, production audit gate, remote iOS and Android builds, installed platform smoke tests, and an authenticated two-account requester/provider journey).
 
@@ -10,15 +10,17 @@ S02 completed: **2026-09-20** (account allowlists, atomic provider promotion, li
 
 S04 and S06 completed: **2026-10-10** (merged implementation, adversarial/concurrency emulator coverage, native two-account verification where applicable, and Firestore-rules deployment to `lazonev1-5da5a`).
 
-Current delivery baseline: **`develop` at `f1d6495`**, including merged PRs #86–#89. Audit findings still refer to the explicitly identified 2026-09-17 baseline unless their progress records say otherwise.
+C05 provider verification and its fee: **built, merged and rolled out on `lazonev1-5da5a`, 2026-12-28** (PRs #123–#127, #149, #150). Live payments, the privacy and legal work, and the store submission are tracked separately and still open; see [C05](#c05--provider-verification-and-its-fee).
+
+Current delivery baseline: **`develop` at `fcfd810`**, including merged PRs through #150. The 2026-12-28 update reconciles verification, payments, the dependency audit and this summary only. Other items keep their latest progress record, and audit findings still refer to the 2026-09-17 baseline unless that record says otherwise.
 
 Decision: **Not ready for a public release.** The core marketplace journey exists, but security, data persistence, recovery, and visible product promises still have launch-blocking gaps.
 
 This is the working backlog for functionality, security/maintainability, and professional, frictionless UI/UX. It replaces the earlier checklist: some earlier “completed and verified” claims were broader than the implementation or tests support.
 
-**Current implementation slice:** S03 review-vote integrity on `fix/review-integrity`. Local implementation and emulator coverage are complete; legacy review migration, intentional rules deployment, and native requester/provider verification remain before S03 can close. Trusted rating aggregation remains deferred to S10 until backend functions are adopted. Referrals remain a separate C03 product decision.
+**S03 review-vote integrity:** merged in PR #90. Its legacy review migration and native requester/provider verification aren't recorded as done, so S03 stays open. Trusted rating aggregation stays in S10. Referrals remain a separate C03 product decision.
 
-**Urgent product priority — agreed 2026-10-03:** A04, equal phone-only and email-only account access, is the next authentication implementation task. Email must not be required for phone users, nor phone for email users. PR #89 implements email password recovery only; it does **not** deliver A04.
+**Account access (A04):** phone and email sign-in merged in PR #115. A04 stays open for the items its progress record lists, including Google, Facebook and Apple sign-in.
 
 Jump to: [implemented foundation](#implemented-foundation--keep-do-not-rebuild-blindly), [audit evidence](#audit-coverage-and-evidence), [delivery order](#recommended-delivery-order), [security](#remaining-work--security-and-data-integrity), [booking UX](#remaining-work--booking-journey-and-customer-experience), [providers/discovery](#remaining-work--provider-management-and-discovery), [accounts](#remaining-work--identity-account-and-trust), [messaging/notifications](#remaining-work--messaging-and-notifications), [UI/accessibility](#remaining-work--professional-ui-accessibility-and-localization), [engineering/release](#remaining-work--maintainability-performance-and-release-operations), [scope decisions](#conditional-scope--decide-explicitly-then-finish-or-defer), [acceptance matrix](#release-candidate-acceptance-matrix).
 
@@ -70,6 +72,7 @@ Cancellation/decline and support paths must be defined alongside this happy path
 - [x] Centralized booking status labels/colors and a booking-request success screen exist. The full interaction still needs refinement (B05/B08/U01).
 - [x] English/French resources, language switching, and persisted language preference exist. Key parity passed; full localization and native runtime verification remain open (U04/E03).
 - [x] Push registration, message notification code, and some booking-status notification code exist. Delivery, preferences, coverage, and deployed versions are not signed off (N01/N02).
+- [x] Provider verification exists end to end: application and documents on the web page, a Mobile Money fee, staff review, a live badge in the app, and revocation. The fee has only been paid in FedaPay's sandbox (C05).
 - [x] CI installs dependencies, type-checks, lints, checks Functions syntax, and runs authenticated Firestore regression tests. Passing these checks is not sufficient release coverage (E04).
 
 ## Audit coverage and evidence
@@ -110,7 +113,7 @@ The additional probes were temporary audit diagnostics, **not added to the repos
 1. **Close the remaining active trust boundary:** S03, S05, and S07, with schema/migration work from E01 and regression tests from E04. S01/S02/S04/S06 and S09 dependency remediation are complete; preserve those gains while addressing later security work. Complete deferred rating item S10 before public launch or before rating-based ranking becomes consequential.
 2. **Finish the main requester/provider journey:** B01, B03–B09, P01–P06, A01–A02, and M01–M02. Apply U01–U05 while changing each screen, not as a cosmetic cleanup at the end.
 3. **Finish trust and communication:** A03, S08, N01–N02; establish the support path before relying on reminders or escalation.
-4. **Resolve launch scope:** C01–C04. No fake wallet, reward, verification, or voice-message promises may survive into a release candidate.
+4. **Resolve launch scope:** C01–C05. No fake wallet, reward, verification, or voice-message promises may survive into a release candidate.
 5. **Prove release readiness:** E02–E06 and the final acceptance matrix, including both native platforms in the selected launch scope.
 
 These are delivery slices, not a requirement to move every Firestore write to Functions. Well-constrained user-owned writes can remain client-driven. Privileged, cross-user, financial, and abuse-sensitive operations need a trusted authority and independent authorization.
@@ -150,6 +153,8 @@ S01's implementation, migration, deployment, regression coverage, and production
 - [x] Fix the Expo Audio chat-unmount crash found by that journey and verify that both participants can open and leave the conversation safely. Correct discovery so its default radius does not silently hide providers without coordinates and provider services participate in text search.
 
 Detailed versions, advisory decisions, build IDs, and verification evidence are recorded in [dependency security remediation](dependency-security-remediation.md).
+
+  **Update — 2026-12-28:** Two high `node-forge` advisories published that day (GHSA-q5xr-2c22-5qfr, GHSA-9qhm-wq3j-j774) failed the audit on `develop`. The override moved from 1.4.1 to 1.5.0, merged with PR #150. `pnpm audit:prod` now reports 0 critical, 0 high, 13 moderate, 1 low.
 
 ## Remaining work — security and data integrity
 
@@ -232,6 +237,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Sources:** [rules][rules], [review service][review-service], [Functions][functions].
 
   **Decision:** Deferred during the current development phase because the project has not adopted trusted backend functions. This is an explicit deferral, not an accepted production design. Do not build further ranking, verification, or commercial decisions on these client-written values.
+
+  **Update — 2026-12-28:** Trusted Cloud Functions now run verification and payments, so the original reason for deferring no longer applies. Ratings are still client-written. The verified badge is server-written and doesn't use them.
 
   **Required before launch:** Use a trusted, idempotent backend operation to rebuild aggregates from eligible reviews after create/edit/delete; make aggregate fields client read-only; reconcile existing provider totals; and separate review-write success from asynchronous aggregate processing.
 
@@ -468,6 +475,12 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** Provide accessible Terms/Privacy/support contacts, explain data use and moderation, record consent where needed, and implement in-app deletion with reauthentication and a clear retained-data policy. Remove/revoke auth, tokens, private profile/media, and public visibility while preserving/anonymizing necessary shared records appropriately. Define provider verification criteria, review/appeal ownership, and restrictions on regulated service categories before exposing trust claims.
 
   **Done when:** Deletion is tested with active/completed bookings, conversations, reviews, uploads, multiple devices, and partial failures; support is reachable without a placeholder. Store/privacy submissions match actual behavior. See [Apple account deletion guidance](https://developer.apple.com/support/offering-account-deletion-in-your-app/) and [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) for account and user-generated-content requirements; obtain jurisdiction-specific review where applicable.
+
+  **From verification (C05), 2026-12-28 — still open:**
+  - Deletion must also remove verification documents, the badge record and Mobile Money numbers, as the [verification design](provider-verification.md#privacy-and-security) says.
+  - The verification terms at `/terms` are placeholder text. They must be approved before real payments.
+  - Legal check: Benin's Code du numérique, whether to declare to the APDP, and the 90-day document retention.
+  - A privacy policy reachable from the app. Verification now has review criteria and revocation; appeals go to LaZone's contact address.
 
 ### A04 · P1 · Urgent: equal phone/email access with one account per identity
 
@@ -752,6 +765,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
   **Sources:** [business dashboard][business-ui], [account translations][account-copy]. The sample wallet and payment card were removed (provider verification design, step 1).
 
+  **Update — 2026-12-28:** The only payment LaZone takes is the optional verification fee, on the web page through FedaPay (C05). Payment between requester and provider is still not handled in the app, and how that is explained at launch is still to decide.
+
   **If offline:** Explain when/how payment is agreed, remove fake wallet/payment-confirmation/paid-earnings promises, and label booking values as proposed/agreed service value. Support must still handle service disputes.
 
   **If in-app:** Specify supported countries/currencies/payment methods, fees/taxes, authorization/capture/payout/refund policy, provider eligibility, receipts, and disputes. Use a processor, verified/idempotent webhooks, an authoritative ledger, and explicit payment state separate from booking status. Never store raw card credentials or let clients mark themselves paid.
@@ -786,6 +801,8 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
 
 ### C04 · Geography, regulated categories, verification, and supported platforms
 
+- [x] **Decided — 2026-12-26:** No regulated categories are supported and no licences are enforced. Health and Legal are still in the category list, to be fixed separately.
+- [x] **Resolved — 2026-12-28:** Verification badges come from a staff review and can be revoked (C05).
 - [ ] **Decision needed:** Confirm launch countries/currency/timezone rules, service-area expectations, provider eligibility, age policy, and whether healthcare/legal/other regulated categories are actually supported. Confirm iPhone/Android/tablet/web scope; app configuration currently advertises tablet support.
 
   **Sources:** [categories][categories], [provider model][provider-model], [app config][app-json], [booking form][booking-form].
@@ -793,6 +810,21 @@ Detailed versions, advisory decisions, build IDs, and verification evidence are 
   **Required:** State the real operational promise and validation requirements. Public verification badges require a trustworthy review/revocation process, not user assertions. Obtain the appropriate market-specific policy review; hide unsupported categories/platform promises rather than implying approval or coverage.
 
   **Done when:** Scope decisions are recorded, reflected in UI/validation/support/policies, and have explicit test devices/markets. No unresolved product decision is silently recorded as completed engineering work.
+
+### C05 · Provider verification and its fee
+
+- [x] **Decided:** An optional paid check of identity, business and qualifications by LaZone staff, including a phone call. Every app feature stays free. The badge never affects search ranking.
+- [x] **Delivered:** Every step of the [delivery plan](provider-verification.md#delivery-plan), merged in PRs #123–#127, #149 and #150.
+- [x] **Rolled out on `lazonev1-5da5a`:** The Firestore rules and functions for the badge and revocation are deployed and checked (confirmed by the owner, 2026-12-28). Earlier steps were confirmed there between 2026-12-19 and 2026-12-26. A sandbox payment settled its fee exactly once.
+
+  **Tracked separately, still open before launch:**
+  - [ ] **Live payments:** live FedaPay account and keys, the fee, webhook and cleanup policies on the production project, and one small real payment each on MTN, Moov and Celtiis. See [payments](verification-payments.md).
+  - [ ] **Privacy and legal:** under A03.
+  - [ ] **Store submission:** review notes explaining the service, a test account for store reviewers, and a check against Apple 3.1.3(e) and Google Play's Payments policy. Builds and store requirements are under E03.
+
+  **Operations still to decide:** who gets a free verification, whether rescheduling a call counts as a change request, and whether weekends and holidays count in the review window (they do today).
+
+  **Done when:** The three open items above are closed with their evidence.
 
 ## Release-candidate acceptance matrix
 

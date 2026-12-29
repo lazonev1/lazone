@@ -6,7 +6,7 @@ Verified providers show "Verified by LaZone" in the app. Reviewers can withdraw 
 
 **Done when:** approval and revocation show up for another account in real time.
 
-**Status:** built and tested on the emulators. Not deployed, and not yet seen on a device.
+**Status:** merged (PR #150). Rules and functions deployed on `lazonev1-5da5a` and checked, 2026-12-28.
 
 ## What changed
 
