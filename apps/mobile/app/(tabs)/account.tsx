@@ -1,6 +1,7 @@
 import { View, StyleSheet, SafeAreaView, Image, ScrollView, TouchableOpacity, ActivityIndicator, Switch, Appearance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { getProfileMenuItems } from '@/constants/account';
@@ -78,9 +79,12 @@ export default function AccountScreen() {
               style={styles.avatar}
             />
             <View style={styles.headerText}>
-              <ThemedText type="defaultSemiBold" style={styles.name}>
-                {`${userProfile.firstName} ${userProfile.lastName}`}
-              </ThemedText>
+              <ProfileName
+                type="defaultSemiBold"
+                style={styles.name}
+                userId={user?.uid}
+                name={`${userProfile.firstName} ${userProfile.lastName}`}
+              />
               {!!identities?.email && <ThemedText>{identities.email}</ThemedText>}
               {!!identities?.phoneNumber && <ThemedText>{formatPhoneNumber(identities.phoneNumber)}</ThemedText>}
             </View>

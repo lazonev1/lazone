@@ -91,6 +91,7 @@ export const COLLECTIONS = {
   USERS: 'users',
   PUBLIC_PROFILES: 'publicProfiles',
   PROVIDERS: 'providers',
+  VERIFIED_PROVIDERS: 'verifiedProviders',
   PORTFOLIOS: 'portfolios',
   SERVICES: 'services',
   BOOKINGS: 'bookings',

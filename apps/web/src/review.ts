@@ -17,6 +17,9 @@ export type QueueItem = {
 };
 export type Queue = { inReview: QueueItem[]; changesRequested: QueueItem[]; awaitingFee: QueueItem[]; missedLast30Days: number };
 
+// A provider with a badge, found again to revoke it.
+export type VerifiedItem = Pick<QueueItem, 'id' | 'status' | 'name' | 'category' | 'reviewer' | 'own'> & { verifiedAt: number };
+
 export type HistoryEntry = {
   action: string; at: number; actor: 'system' | 'provider' | 'reviewer'; name: string;
   note: string | null; subject: string | null; result: CheckResult | null;
@@ -40,7 +43,7 @@ export type Review = {
   checks: Partial<Record<Check, { result: CheckResult; note: string; at: number }>>;
   unansweredCalls: number;
   reviewer: Holder;
-  decision: { result: 'approved' | 'rejected'; message: string | null; at: number; fraud: boolean } | null;
+  decision: { result: 'approved' | 'rejected' | 'revoked'; message: string | null; at: number; fraud: boolean } | null;
   history: HistoryEntry[];
 };
 
@@ -50,7 +53,8 @@ export type Action =
   | { action: 'waive_fee'; note: string }
   | { action: 'record_check'; check: Check; result: CheckResult; note: string }
   | { action: 'request_changes'; message: string }
-  | { action: 'reject'; message: string; fraud: boolean };
+  | { action: 'reject'; message: string; fraud: boolean }
+  | { action: 'revoke'; message: string };
 
 export const CHECK_DOCUMENTS: Record<Check, DocumentKind[]> = {
   identity: ['id_front', 'id_back', 'passport'],
@@ -66,6 +70,7 @@ const call = <Input, Output>(name: string) => async (input: Input) =>
   (await httpsCallable<Input, Output>(functions, name)(input)).data;
 
 export const loadQueue = call<void, Queue>('getVerificationQueue');
+export const loadVerified = call<{ before?: number }, { items: VerifiedItem[]; more: boolean }>('getVerifiedProviders');
 export const loadReview = call<{ applicationId: string }, Review>('getVerificationReview');
 export const openDocument = call<{ applicationId: string; documentId: string }, { url: string; contentType: string }>('getVerificationDocumentUrl');
 export const act = call<Action & { applicationId: string }, { status: ApplicationStatus }>('reviewerAction');

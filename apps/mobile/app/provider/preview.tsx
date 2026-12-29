@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Image, View, TouchableOpacity, Appearance, Safe
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { Button } from '@lazone/ui';
@@ -170,6 +171,7 @@ export default function ProviderPreviewScreen() {
           <View style={{ flex: 1 }}>
             <ThemedText type="defaultSemiBold" style={styles.name}>{provider.name}</ThemedText>
             <ThemedText>{provider.profession}</ThemedText>
+            <VerifiedBadge providerId={String(provider.id)} />
             {reviews.stats.totalReviews > 0 && (
               <ThemedText style={styles.rating}>{t('profile.ratingSummary', {
                 rating: reviews.stats.averageRating, count: reviews.stats.totalReviews,

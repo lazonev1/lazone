@@ -32,6 +32,7 @@ runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
     isLoading: loading, isRefreshing: false, error, refreshBookings: () => {},
   }) };
   if (name === '@/components/ThemedText') return { ThemedText: 'Text' };
+  if (name === '@/components/ProfileName') return { __esModule: true, default: 'ProfileName' };
   if (name === '@/components/ThemedView') return { ThemedView: 'View' };
   if (name === '@/constants/Colors') return { Colors: { light: { text: '#111', background: '#fff' } } };
   if (name === '@expo/vector-icons') return { Ionicons: 'Icon' };

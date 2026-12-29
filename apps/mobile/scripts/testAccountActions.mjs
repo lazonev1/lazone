@@ -62,6 +62,7 @@ const { default: Account } = load('app/(tabs)/account.tsx', {
   '@expo/vector-icons': { Ionicons: 'Icon' },
   '@lazone/ui': { Button: 'Button' },
   '@/components/ThemedText': { ThemedText: 'Text' },
+  '@/components/ProfileName': { __esModule: true, default: 'ProfileName' },
   '@/components/ThemedView': { ThemedView: 'View' },
   '@/constants/Colors': { Colors: { light: theme, dark: theme } },
   '@/constants/account': { getProfileMenuItems: () => ({ general: 'general', settings: 'settings', support: 'support' }) },
@@ -111,6 +112,7 @@ const { default: Logout } = load('components/account/LogoutButton.tsx', {
   'expo-router': { useRouter: () => router },
   '@expo/vector-icons': { Ionicons: 'Icon' },
   '@/components/ThemedText': { ThemedText: 'Text' },
+  '@/components/ProfileName': { __esModule: true, default: 'ProfileName' },
   '@/hooks/useThemeColor': { useThemeColor: () => theme.text },
   '@/contexts/auth': { useAuth: () => ({ logout: () => {
     logoutCalls++;

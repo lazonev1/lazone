@@ -286,6 +286,7 @@ exports.saveVerificationDraft = verification.saveVerificationDraft;
 exports.submitVerificationApplication = verification.submitVerificationApplication;
 exports.reviewerAction = verification.reviewerAction;
 exports.getVerificationQueue = verification.getVerificationQueue;
+exports.getVerifiedProviders = verification.getVerifiedProviders;
 exports.getVerificationReview = verification.getVerificationReview;
 exports.getVerificationDocumentUrl = verification.getVerificationDocumentUrl;
 exports.runVerificationSchedule = verification.runVerificationSchedule;

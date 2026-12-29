@@ -7,6 +7,7 @@ import { TextBox } from '@/components/ui/TextBox';
 import { SelectList } from '@/components/ui/SelectList';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { ThemedText } from '@/components/ThemedText';
+import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { Colors } from '@/constants/Colors';
 import { useTranslation } from 'react-i18next';
 import {
@@ -135,6 +136,7 @@ export function BookingRequestForm({
           nestedScrollEnabled
         >
           <View style={styles.form}>
+            <VerifiedBadge providerId={providerId} />
             <SelectList
               label={t('form.selectService')}
               value={selectedService}

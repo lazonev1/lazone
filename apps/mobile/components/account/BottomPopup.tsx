@@ -124,6 +124,7 @@ const createStyles = (theme: any, colorScheme: ReturnType<typeof Appearance.getC
         paddingVertical: 16,
     },
     title: {
+        flexShrink: 1,
         fontSize: 18,
     },
     content: {

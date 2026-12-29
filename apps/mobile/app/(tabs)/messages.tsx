@@ -98,6 +98,7 @@ export default function Messages() {
               return (
                 <ConversationItem
                   key={conversation._id}
+                  senderId={conversation.otherUser.userId}
                   sender={conversation.otherUser.name}
                   text={conversation.lastMessage?.text ?? ''}
                   time={formattedTime}

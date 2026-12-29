@@ -212,5 +212,10 @@
     "paid": "La vérification est un service payant et facultatif. Les frais couvrent l’examen, quel qu’en soit le résultat, et ne sont pas remboursés. Vous faites votre demande et payez sur la page web de LaZone.",
     "continue": "Continuer sur le web",
     "unavailable": "La vérification n’est pas encore disponible."
+  },
+  "badge": {
+    "name": "Vérifié par LaZone",
+    "hint": "Affiche la date de vérification par LaZone.",
+    "verifiedOn": "Vérifié par LaZone le {{date}}"
   }
 }

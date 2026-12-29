@@ -1,6 +1,7 @@
 import { View, StyleSheet, Image, Pressable, useColorScheme, TouchableOpacity, type ImageSourcePropType } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
+import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { Colors } from '@/constants/Colors';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useAuth } from '@/contexts/auth';
@@ -65,6 +66,7 @@ export default function ProviderListItem({ id, name, description, avatar, rating
           </View>
         </View>
       </Pressable>
+      <VerifiedBadge providerId={id} compact style={styles.badge} />
       <TouchableOpacity
         onPress={handleBookmarkPress}
         style={styles.bookmarkButton}
@@ -110,6 +112,7 @@ const createStyles = (
     flexShrink: 1,
     marginBottom: 4,
   },
+  badge: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   bookmarkButton: {
     minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center',
     marginTop: 4, marginRight: 4,

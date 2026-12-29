@@ -90,6 +90,7 @@ const { ConversationItem } = load('../components/messages/ConversationItem.tsx',
   'react/jsx-runtime': createRequire(import.meta.url)('react/jsx-runtime'),
   'react-native': { View: 'View', Pressable: 'Pressable', Appearance: { getColorScheme: () => 'light' }, StyleSheet: { create: styles => styles } },
   '../ThemedText': { ThemedText: 'Text' },
+  '@/components/ProfileName': { __esModule: true, default: 'ProfileName' },
   '@/constants/Colors': { Colors: { light: { background: '#fff' } } },
   'expo-image': { Image: 'Image' },
   'react-i18next': { useTranslation: () => ({ t: (key, options) => instance.t(`messages:${key}`, options) }) },
@@ -101,7 +102,7 @@ function nodes(tree) {
 }
 for (const language of ['en', 'fr']) {
   await instance.changeLanguage(language);
-  const base = { sender: 'A long participant name', time: 'Aug 20', avatar: { uri: 'fixture' }, onPress: () => {} };
+  const base = { senderId: 'participant', sender: 'A long participant name', time: 'Aug 20', avatar: { uri: 'fixture' }, onPress: () => {} };
   for (const [text, typing, fromOther, expected] of [
     ['', false, true, instance.t('messages:list.previewUnavailable')],
     [' ', false, false, instance.t('messages:list.previewUnavailable')],
@@ -112,7 +113,9 @@ for (const language of ['en', 'fr']) {
     const tree = ConversationItem({ ...base, text, isTyping: typing, isFromOther: fromOther });
     assert.equal(tree.props.accessibilityRole, 'button');
     assert.ok(nodes(tree).some(node => node.props?.children === expected));
-    assert.equal(nodes(tree).find(node => node.props?.children === base.sender).props.style.flex, 1);
+    const name = nodes(tree).find(node => node.type === 'ProfileName');
+    assert.deepEqual([name.props.userId, name.props.name], [base.senderId, base.sender]);
+    assert.equal(name.props.containerStyle.flex, 1);
   }
 }
 await instance.changeLanguage('en');

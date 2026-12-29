@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@lazone/ui';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { useThemeColor } from '@/hooks/useThemeColor';
 import { openVerificationPage, verificationPageUrl } from '@/services/verification/webPage';
 
 const CHECKS = ['identity', 'business', 'qualifications', 'call'] as const;
@@ -15,6 +16,7 @@ const CHECKS = ['identity', 'business', 'qualifications', 'call'] as const;
 export default function VerificationScreen() {
   const { t } = useTranslation(['provider', 'common']);
   const navigation = useNavigation();
+  const color = useThemeColor({}, 'verified');
   const [opening, setOpening] = useState(false);
   const available = verificationPageUrl() !== null;
 
@@ -38,7 +40,7 @@ export default function VerificationScreen() {
         <ThemedText style={styles.paragraph}>{t('verification.intro')}</ThemedText>
         {CHECKS.map(check => (
           <View key={check} style={styles.check}>
-            <Ionicons name="checkmark-circle-outline" size={22} color="#0A7C5A" />
+            <Ionicons name="checkmark-circle-outline" size={22} color={color} />
             <ThemedText style={styles.checkText}>{t(`verification.checks.${check}`)}</ThemedText>
           </View>
         ))}

@@ -30,6 +30,7 @@ runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
   };
   if (name === '@expo/vector-icons') return { Ionicons: 'Icon' };
   if (name === '@/components/ThemedText') return { ThemedText: 'Text' };
+  if (name === '@/components/verification/VerifiedBadge') return { __esModule: true, default: 'VerifiedBadge' };
   if (name === '@/constants/Colors') return { Colors: colors };
   if (name === '@/hooks/useBookmarks') return { useBookmarks: () => ({
     isBookmarked: () => saved, isBookmarkPending: () => pending, isLoading: loading, hasLoadError: failed,
@@ -64,6 +65,10 @@ for (language of ['en', 'fr']) for (scheme of ['light', 'dark']) {
   assert.ok(profile.props.accessibilityLabel.includes(props.name));
   assert.ok(profile.props.accessibilityLabel.includes(language === 'fr' ? '4,5 sur 5' : '4.5 out of 5'));
   assert.ok(!elements(profile).includes(bookmark), 'Save must not nest inside the profile button');
+  const badge = elements(tree).find(node => node.type === 'VerifiedBadge');
+  assert.equal(badge.props.providerId, 'provider');
+  assert.ok(!elements(profile).includes(badge), 'The badge must not nest inside the profile button');
+  assert.ok(badge.props.style.minWidth >= 48 && badge.props.style.minHeight >= 48);
   profile.props.onPress(); assert.ok(opened > 0);
   assert.ok(bookmark.props.style.minWidth >= 48 && bookmark.props.style.minHeight >= 48);
   const name = elements(tree).find(node => node.type === 'Text' && node.props.children === props.name);

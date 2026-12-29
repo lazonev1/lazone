@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { UploadTask } from 'firebase/storage';
+import { CONTACT_EMAIL } from './contact';
 import { useFormat } from './format';
 import { useI18n, type MessageKey } from './i18n';
 import {
@@ -53,7 +54,7 @@ function Intro({ previous }: { previous: Application | null }) {
     }
   };
 
-  const cannotReapply = previous?.status === 'rejected' && (!previous.reapplyAt || previous.reapplyAt.getTime() > Date.now());
+  const cannotReapply = (previous?.status === 'rejected' || previous?.status === 'revoked') && (!previous.reapplyAt || previous.reapplyAt.getTime() > Date.now());
 
   return (
     <section aria-labelledby="verification-title">
@@ -68,6 +69,14 @@ function Intro({ previous }: { previous: Application | null }) {
           <p>{previous.reapplyAt
             ? t('verification.rejected.reapply', { date: format.date(previous.reapplyAt) })
             : t('verification.errors.reapply_blocked')}</p>
+        </div>
+      )}
+      {previous?.status === 'revoked' && (
+        <div className="notice">
+          <p><strong>{t('verification.status.revoked')}</strong></p>
+          {previous.decisionMessage && <p>{previous.decisionMessage}</p>}
+          {previous.reapplyAt && <p>{t('verification.rejected.reapply', { date: format.date(previous.reapplyAt) })}</p>}
+          <p>{t('verification.revoked.contact')} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
         </div>
       )}
       <h2 id="verification-title">{t('verification.intro.title')}</h2>

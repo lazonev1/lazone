@@ -10,6 +10,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
 import MessageBubble from '@/components/chat/MessageBubble';
@@ -306,11 +307,13 @@ export default function ConversationScreen() {
                 source={contactAvatar}
                 style={styles.avatar}
               />
-              <View style={styles.headerInfo}>
-                <ThemedText style={styles.headerTitle}>
-                  {contactName}
-                </ThemedText>
-              </View>
+              <ProfileName
+                userId={peer?.userId}
+                name={contactName}
+                containerStyle={styles.headerInfo}
+                style={styles.headerTitle}
+                numberOfLines={1}
+              />
             </View>
           ),
           headerStyle: {
@@ -465,7 +468,7 @@ function createStyles(theme: any, colorScheme: any) {
       paddingVertical: 8,
     },
     headerInfo: {
-      flexDirection: 'column',
+      flexShrink: 1,
     },
     headerTitle: {
       fontSize: 18,

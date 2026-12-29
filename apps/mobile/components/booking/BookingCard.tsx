@@ -1,5 +1,6 @@
 import { StyleSheet, View, Appearance, TouchableOpacity } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { BookingViewModel } from '@/types/booking';
 import { BookingStatus, getStatusColor } from './BookingStatus';
@@ -52,7 +53,7 @@ export function BookingCard({ booking, onPress }: Props) {
       >
         <View style={styles.content}>
           <View style={styles.details}>
-            <ThemedText type="defaultSemiBold">{booking.providerName}</ThemedText>
+            <ProfileName type="defaultSemiBold" userId={booking.providerId} name={booking.providerName} />
             <ThemedText>{booking.serviceName}</ThemedText>
             <ThemedText style={styles.datetime}>{formattedDateTime}</ThemedText>
             <BookingStatus status={booking.status} />

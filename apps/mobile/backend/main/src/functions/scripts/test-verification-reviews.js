@@ -124,7 +124,20 @@ async function run() {
     const badge = (await db.doc(`verifiedProviders/${good.uid}`).get()).data();
     assert.deepEqual({ checks: badge.checks, categories: badge.categories }, { checks: ['identity', 'call'], categories: ['health'] });
 
-    console.log('Verification reviews passed: clock stopped and resumed, alerts at 36 and 48 hours, unanswered requests closed, rejection, reapplying and fraud, 90-day retention, own application refused, badge record.');
+    // Not even with a badge. Documents still go 90 days after the approval.
+    await assert.rejects(performAction(db, good.uid, { action: 'revoke', applicationId: good.uid, message: 'x' }, start), /own_application/);
+    await assert.rejects(late.act('revoke', { message: 'x' }), /not_approved/);
+    const revoked = await good.act('revoke', { message: 'Complaint upheld.' }, at(80 * DAY));
+    assert.equal(revoked.notification.kind, 'revoked');
+    assert.ok(!(await db.doc(`verifiedProviders/${good.uid}`).get()).exists);
+    await schedule(at(90 * DAY));
+    assert.equal(await good.files(), 0);
+    assert.equal((await good.data()).status, 'revoked');
+    // They can apply again 30 days after losing the badge.
+    await assert.rejects(saveDraft(db, bucket, good.uid, {}, at(109 * DAY)), /reapply_too_soon/);
+    assert.equal((await saveDraft(db, bucket, good.uid, {}, at(110 * DAY))).status, 'draft');
+
+    console.log('Verification reviews passed: clock stopped and resumed, alerts at 36 and 48 hours, unanswered requests closed, rejection, reapplying and fraud, 90-day retention, own application refused, badge record, revocation.');
   } finally {
     await deleteApp(app);
   }

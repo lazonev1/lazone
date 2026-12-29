@@ -20,6 +20,7 @@ const NOTE_MAX = 2000;
 const MESSAGE_MAX = 1000;
 const URL_LIFETIME_MS = 5 * 60 * 1000;
 const LIST_LIMIT = 200;
+const VERIFIED_PAGE = 50;
 const MISSED_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const RESULTS = ['pass', 'fail', 'changes'];
 
@@ -50,7 +51,8 @@ function assertNotOwn(application, uid) {
 
 // Runs one change on an application and its review in a transaction. `apply`
 // gets both and returns { application?, review?, event, result?, writes? }.
-async function change(db, applicationId, uid, now, { claimed = true }, apply) {
+// Everything happens during the review, except revoking (`approved: true`).
+async function change(db, applicationId, uid, now, { claimed = true, approved = false }, apply) {
   const ref = applications(db).doc(applicationId);
   const reviewRef = reviews(db).doc(applicationId);
   return db.runTransaction(async transaction => {
@@ -59,7 +61,8 @@ async function change(db, applicationId, uid, now, { claimed = true }, apply) {
     const application = snapshot.data();
     const review = reviewSnapshot.data() || {};
     assertNotOwn(application, uid);
-    if (application.status !== 'in_review') throw refused('not_in_review');
+    if (approved && application.status !== 'approved') throw refused('not_approved');
+    if (!approved && application.status !== 'in_review') throw refused('not_in_review');
     if (claimed && review.reviewerUid !== uid) throw refused('not_claimed');
 
     const outcome = await apply({ application, review, transaction });
@@ -221,6 +224,31 @@ const ACTIONS = {
       };
     });
   },
+
+  // Withdraws a badge for fraud or a serious complaint. Any reviewer can: the
+  // review is over, so nobody holds the application. The provider can apply
+  // again after the same wait as a rejection.
+  revoke({ db, applicationId, uid, input, now }) {
+    const message = parseText(input.message, MESSAGE_MAX, 'message_required', true);
+    return change(db, applicationId, uid, now, { claimed: false, approved: true }, async ({ application, transaction }) => {
+      const userRef = db.doc(`users/${application.uid}`);
+      const user = await transaction.get(userRef);
+      const at = Timestamp.fromDate(now);
+      return {
+        application: { status: 'revoked', decision: { result: 'revoked', at, message }, reapplyAt: Timestamp.fromMillis(now.getTime() + REAPPLY_AFTER_MS) },
+        writes: () => {
+          if (user.exists) {
+            transaction.update(userRef, {
+              verified: false, verifiedAt: FieldValue.delete(), verifiedCategories: FieldValue.delete(), updatedAt: at,
+            });
+          }
+          transaction.delete(db.collection(VERIFIED_PROVIDERS).doc(application.uid));
+        },
+        event: { action: 'revoked', details: { message } },
+        notify: 'revoked',
+      };
+    });
+  },
 };
 
 function decided(now) {
@@ -285,6 +313,30 @@ async function listQueue(db, uid, now = new Date()) {
     changesRequested: changes.docs.map(item).sort(byExpiry),
     awaitingFee: fees.docs.map(item).sort(byExpiry),
     missedLast30Days: missed.data().count,
+  };
+}
+
+// Providers with a badge, latest first, a page at a time, to revoke one.
+// `before` is the last page's oldest `verifiedAt`.
+async function listVerified(db, uid, input) {
+  const before = input && input.before;
+  if (before !== undefined && before !== null && !Number.isSafeInteger(before)) throw invalid('before_invalid');
+  let page = db.collection(VERIFIED_PROVIDERS).orderBy('verifiedAt', 'desc').limit(VERIFIED_PAGE + 1);
+  if (before) page = page.where('verifiedAt', '<', Timestamp.fromMillis(before));
+  const { docs } = await page.get();
+  const badges = docs.slice(0, VERIFIED_PAGE);
+  const users = await getAllById(db, 'users', badges.map(badge => badge.id));
+  return {
+    items: badges.map(badge => ({
+      id: badge.data().applicationId,
+      status: 'approved',
+      name: fullName(users.get(badge.id)),
+      category: badge.data().categories[0] || null,
+      verifiedAt: millis(badge.data().verifiedAt),
+      reviewer: null,
+      own: badge.id === uid,
+    })),
+    more: docs.length > VERIFIED_PAGE,
   };
 }
 
@@ -385,4 +437,4 @@ async function documentUrl(db, bucket, uid, input, now = new Date()) {
   return { url, contentType: document.contentType };
 }
 
-module.exports = { documentUrl, getReview, listQueue, performAction };
+module.exports = { documentUrl, getReview, listQueue, listVerified, performAction };

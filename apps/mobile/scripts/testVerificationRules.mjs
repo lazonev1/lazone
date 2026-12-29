@@ -48,14 +48,24 @@ try {
   await denied('owner cannot change verificationEvents', () => updateDoc(doc(owner.db, 'verificationEvents', eventId), { uid: otherId }));
   await denied('owner cannot delete verificationEvents', () => deleteDoc(doc(owner.db, 'verificationEvents', eventId)));
 
-  // The reviewer's side and the badge record: server-only.
-  for (const name of ['verificationReviews', 'verificationReviewers', 'verifiedProviders']) {
+  // The reviewer's side: server-only.
+  for (const name of ['verificationReviews', 'verificationReviewers']) {
     await seed(`${name}/${ownerId}`, { note: str('private') });
     await denied(`owner cannot read ${name}`, () => getDoc(doc(owner.db, name, ownerId)));
     await denied(`owner cannot write ${name}`, () => setDoc(doc(owner.db, name, ownerId), { reviewerUid: ownerId }));
   }
 
-  console.log('Verification rules passed: owner-only reads of applications, no client writes, server-only audit log, reviews and badge records.');
+  // The badge: anyone reads one, or finds there is none. Nobody lists or forges.
+  await seed(`verifiedProviders/${ownerId}`, { applicationId: str(applicationId) });
+  for (const [who, client] of [['owner', owner], ['another user', other], ['a guest', guest]]) {
+    await allowed(`${who} reads a badge`, () => getDoc(doc(client.db, 'verifiedProviders', ownerId)));
+    await allowed(`${who} finds no badge`, () => getDoc(doc(client.db, 'verifiedProviders', otherId)));
+    await denied(`${who} cannot list badges`, () => getDocs(collection(client.db, 'verifiedProviders')));
+    await denied(`${who} cannot write a badge`, () => setDoc(doc(client.db, 'verifiedProviders', otherId), { checks: ['identity'] }));
+  }
+  await denied('owner cannot delete their badge', () => deleteDoc(doc(owner.db, 'verifiedProviders', ownerId)));
+
+  console.log('Verification rules passed: owner-only reads of applications, no client writes, server-only audit log and reviews, public read-only badges.');
 } finally {
   await Promise.all([owner, other, guest].map(client => deleteApp(client.app)));
 }

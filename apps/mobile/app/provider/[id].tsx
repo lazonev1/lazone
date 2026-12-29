@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Image, View, TouchableOpacity, Appearance, Safe
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { useProvider } from '@/hooks/useProvider';
@@ -149,6 +150,7 @@ export default function ProviderProfileScreen() {
               </TouchableOpacity>
             </View>
             <ThemedText>{provider.profession}</ThemedText>
+            <VerifiedBadge providerId={providerId} />
             {reviewStats.totalReviews > 0 && (
               <ThemedText style={styles.rating}>{t('profile.ratingSummary', {
                 rating: reviewStats.averageRating, count: reviewStats.totalReviews,

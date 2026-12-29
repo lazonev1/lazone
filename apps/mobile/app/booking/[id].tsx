@@ -1,6 +1,7 @@
 import { View, StyleSheet, ScrollView, Appearance, Alert, ActivityIndicator, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
+import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { useBookingDetail } from '@/hooks/useBookings';
 import * as bookingRepo from '@/repositories/bookingRepository';
@@ -450,9 +451,12 @@ export default function BookingDetailsScreen() {
           <ThemedView style={[styles.card, { backgroundColor: colorScheme === 'dark' ? '#1c1c1e' : '#f5f5f5' }]}>
             <View style={styles.providerInfo}>
               <Ionicons name="person-circle-outline" size={40} color="#666" />
-              <ThemedText style={styles.providerName}>
-                {isProvider ? booking.requesterName : booking.providerName}
-              </ThemedText>
+              <ProfileName
+                userId={isProvider ? booking.requesterId : booking.providerId}
+                name={isProvider ? booking.requesterName : booking.providerName}
+                containerStyle={styles.providerIdentity}
+                style={styles.providerName}
+              />
             </View>
             {!isProvider && (
               <View style={styles.buttonContainer}>
@@ -655,8 +659,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  providerName: {
+  providerIdentity: {
+    flex: 1,
     marginLeft: 12,
+  },
+  providerName: {
     fontSize: 18,
     fontWeight: '600',
   },

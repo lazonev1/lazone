@@ -5,15 +5,15 @@ import type { User } from 'firebase/auth';
 import { useFormat } from './format';
 import { useI18n, type MessageKey } from './i18n';
 import {
-  CHECK_DOCUMENTS, act, changeItem, loadQueue, loadReview, openDocument,
-  type Action, type Check, type CheckResult, type Queue, type QueueItem, type Review, type ReviewDocument,
+  CHECK_DOCUMENTS, act, changeItem, loadQueue, loadReview, loadVerified, openDocument,
+  type Action, type Check, type CheckResult, type Queue, type QueueItem, type Review, type ReviewDocument, type VerifiedItem,
 } from './review';
 import { failureReason } from './verification';
 
 const ERROR_KEYS = new Set([
   'not_reviewer', 'own_application', 'not_in_review', 'not_claimed', 'claimed_by_other', 'change_limit', 'checks_incomplete',
   'no_failed_check', 'no_change_marked', 'note_required', 'message_required', 'already_settled', 'not_open', 'not_found',
-  'not_provider', 'changed_concurrently', 'network',
+  'not_provider', 'not_approved', 'changed_concurrently', 'network',
 ]);
 const errorKey = (reason: string) => `review.errors.${ERROR_KEYS.has(reason) ? reason : 'generic'}` as MessageKey;
 const RESULTS: CheckResult[] = ['pass', 'changes', 'fail'];
@@ -128,20 +128,58 @@ function QueuePage({ onOpen }: { onOpen: (id: string) => void }) {
             detail={item => item.reviewDueAt && <TimeLeft dueAt={item.reviewDueAt} soonAt={item.dueSoonAt} />} />
           <Section title={t('review.sections.changesRequested')} items={queue.changesRequested} onOpen={onOpen} detail={expiry} />
           <Section title={t('review.sections.awaitingFee')} items={queue.awaitingFee} onOpen={onOpen} detail={expiry} />
+          <Verified onOpen={onOpen} />
         </>
       )}
     </>
   );
 }
 
-function Section({ title, items, detail, onOpen }: {
-  title: string; items: QueueItem[]; detail: (item: QueueItem) => ReactNode; onOpen: (id: string) => void;
+// Loaded only when asked for: it's needed to revoke a badge, not to review.
+function Verified({ onOpen }: { onOpen: (id: string) => void }) {
+  const { t } = useI18n();
+  const format = useFormat();
+  const [items, setItems] = useState<VerifiedItem[] | null>(null);
+  const [more, setMore] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const page = await loadVerified(items?.length ? { before: items[items.length - 1].verifiedAt } : {});
+      setItems([...(items ?? []), ...page.items]);
+      setMore(page.more);
+    } catch (caught) {
+      setError(failureReason(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      {items && <Section title={t('review.sections.verified')} items={items} partial={more} onOpen={onOpen}
+        detail={item => t('review.verified.on', { date: format.shortDate(new Date(item.verifiedAt)) })} />}
+      {error && <p className="alert" role="alert">{t(errorKey(error))}</p>}
+      {more && (
+        <button type="button" className="link" disabled={busy} onClick={() => void load()}>
+          {t(items ? 'review.verified.more' : 'review.verified.show')}
+        </button>
+      )}
+    </>
+  );
+}
+
+function Section<Item extends Pick<QueueItem, 'id' | 'status' | 'name' | 'category' | 'reviewer' | 'own'>>({ title, items, partial, detail, onOpen }: {
+  title: string; items: Item[]; partial?: boolean; detail: (item: Item) => ReactNode; onOpen: (id: string) => void;
 }) {
   const { t } = useI18n();
   const category = useCategory();
   return (
     <section>
-      <h2>{title} ({items.length})</h2>
+      <h2>{title} ({items.length}{partial && '+'})</h2>
       {!items.length ? <p className="muted">{t('review.empty')}</p> : (
         <ul className="queue">
           {items.map(item => (
@@ -271,6 +309,11 @@ function Details({ id, onBack }: { id: string; onBack: () => void }) {
         <CheckPanel key={`${check}-${review.status}`} check={check} review={review} editable={editable} busy={busy} run={run} onOpened={() => void refresh()} />
       ))}
       {editable && <Decision review={review} busy={busy} run={run} />}
+      {review.status === 'approved' && (
+        <TextAction title="review.revoke.title" hint="review.revoke.hint" label="review.message" button="review.revoke.button" danger
+          busy={busy} empty="review.errors.message_required"
+          onSubmit={async message => window.confirm(t('review.revoke.confirm')) && run({ action: 'revoke', message })} />
+      )}
 
       <h2>{t('review.historyTitle')}</h2>
       <ol className="history">
