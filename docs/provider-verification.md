@@ -339,8 +339,10 @@ Steps 1 and 2 shipped on their own branches. Steps 3 to 7 are built on `feature/
 | 3 | Verification: application drafts, document uploads, submission, and the fee seam (`awaiting_fee`, `verification/fees.js`, `VERIFICATION_FEE_XOF`, a staff waiver). No payment code. | A provider can save, leave and resume a complete application, and submit it. A waiver or a zero fee moves it to review. | Merged (PRs #125, #126); see [verification-applications.md](verification-applications.md). Deployed on `lazonev1-5da5a` (functions and hosting), 2026-12-20, with no fee. Left: the `reviewer` claim for staff. |
 | 4 | Payments: the `payments` ledger keyed by purpose, the verification adapter, Mobile Money requests, webhook, reconciliation, payment pages. | A sandbox payment settles a verification fee exactly once. With payments removed, step 3's tests still pass. | Merged (PR #127). Tested on the emulators against a fake FedaPay; step 3's tests pass with payments removed. See [verification-payments.md](verification-payments.md). Deployed on `lazonev1-5da5a` with sandbox keys and a 5,000 FCFA fee; sandbox payments settled their fee exactly once, including one retried after a decline, 2026-12-23. |
 | 5 | Reviewer pages, checklist, fee waiver, decisions, audit log, deadlines. | A staff member can approve, reject and request changes end to end. | Merged (PR #149). Deployed; notifications, review results and change requests confirmed on the deployed version, 2026-12-26. See [verification-reviews.md](verification-reviews.md), including the defaults taken for open questions. |
-| 6 | Badge in the app with its approval date, revocation. No search boost. | Approval and revocation show up for another account in real time. | Built and tested on the emulators; not deployed. See [verification-badge.md](verification-badge.md). |
-| 7 | Live carrier tests, privacy check, store submission. | All three carriers pass; review notes submitted. | Not started. |
+| 6 | Badge in the app with its approval date, revocation. No search boost. | Approval and revocation show up for another account in real time. | Merged (PR #150). Rules and functions deployed on `lazonev1-5da5a` and checked, 2026-12-28. See [verification-badge.md](verification-badge.md). |
+| 7 | Close-out. Live carrier tests, the privacy check and store submission are no longer part of it (decided 2026-12-28). | Steps 1 to 6 are merged, deployed and checked. | Done, 2026-12-28. |
+
+**Tracked separately, still needed before launch:** live payments, the privacy and legal work, and store submission. They are in [release-readiness.md](release-readiness.md#c05--provider-verification-and-its-fee).
 
 Step 2's runbook, deployment status and traps are in [verification-foundation.md](verification-foundation.md).
 
@@ -353,7 +355,7 @@ Step 2's runbook, deployment status and traps are in [verification-foundation.md
 | Web page address and domain. | Product | Step 2 |
 | Terms of service for verification: no refund, reapply rules, revocation. The page exists (`/terms`) with placeholder text. | Product, legal | Before real payments |
 | FedaPay: fees, limits, webhook IPs. Celtiis requests use mode `sbin` (payment-methods page); to confirm live. | Engineering, with FedaPay | As we go |
-| The number format FedaPay expects for live Mobile Money requests: we send the 10-digit local number (`01…`) with country `BJ`. | Engineering, with FedaPay | Step 7 |
+| The number format FedaPay expects for live Mobile Money requests: we send the 10-digit local number (`01…`) with country `BJ`. | Engineering, with FedaPay | Live payments |
 | Free verification: the fee waiver records it (`fee.source: waiver`) with a reason. Who qualifies for one? | Product | Step 5 |
 | Missed calls: two unanswered calls create a change request, and a third change request means rejection. Should rescheduling a call count toward that limit? | Operations | Step 5 |
 
