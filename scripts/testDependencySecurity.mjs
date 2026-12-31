@@ -22,8 +22,8 @@ function patched(version, major, minor, patch) {
 patched(spawn('cross-spawn/package.json').version, 7, 1, 1);
 patched(glob('minimatch/package.json').version, 11, 0, 7);
 patched(faye('websocket-driver/package.json').version, 0, 8, 3);
-patched(native('ws/package.json').version, 7, 5, 14);
-patched(cli('ws/package.json').version, 8, 23, 0);
+patched(native('ws/package.json').version, 7, 5, 16);
+patched(cli('ws/package.json').version, 8, 23, 4);
 
 const args = ['argument with spaces', 'quote"value', 'literal&value', 'literal;value'];
 const child = spawn('cross-spawn').sync(process.execPath, ['-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', ...args], { encoding: 'utf8', shell: false });
