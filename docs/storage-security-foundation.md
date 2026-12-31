@@ -30,6 +30,8 @@ An initial diagnostic ArrayBuffer upload was unsupported by React Native. A subs
 
 The diagnostic route, account shortcut, emulator adapters, and local services were removed/stopped afterwards. They are not product features or PR changes. No EAS/native build changes or live Storage requests/deployments were made. This verifies the rule foundation through native SDK requests, not a completed production photo-picker → durable-upload → profile-record workflow; that integration and Android coverage remain S07/P01 work.
 
+> **Update — 2026-12-28:** the bucket is confirmed as `lazonev1-5da5a.firebasestorage.app`, and the app now uploads public photos. See [photos](photos.md). The text below describes the state on 2026-12-04.
+
 ## Deployment gate — do not deploy yet
 
 No live rules, files, or Firebase configuration values were changed. A read-only `gcloud storage buckets list --project lazonev1-5da5a --format='value(name)'` returned no bucket names with the current identity. The active `.appspot.com` and legacy `.firebasestorage.app` source values therefore remain unresolved; neither was guessed or rewritten.

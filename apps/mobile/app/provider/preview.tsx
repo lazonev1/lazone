@@ -1,13 +1,15 @@
-import { ScrollView, StyleSheet, Image, View, TouchableOpacity, Appearance, SafeAreaView, Pressable, ImageSourcePropType } from 'react-native';
+import { ScrollView, StyleSheet, Image, View, TouchableOpacity, Appearance, SafeAreaView, Pressable, ActivityIndicator } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import ProfilePicture from '@/components/ProfilePicture';
 import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
 import { Button } from '@lazone/ui';
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import { saveCoverPhoto } from '@/backend/main/src/services/profilePhotoService';
+import { usePhotoUpload } from '@/hooks/usePhotoUpload';
 import ReviewsComponent from '@/components/reviews/ReviewsComponent';
 import type { ProviderViewModel } from '@/types/provider';
 import { useProvider } from '@/hooks/useProvider';
@@ -22,7 +24,7 @@ export default function ProviderPreviewScreen() {
   const colorScheme = Appearance.getColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const { id } = useLocalSearchParams();
-  const { user } = useAuth();
+  const { user, updateProfilePhoto } = useAuth();
 
   const providerId = Array.isArray(id) ? id[0] : id;
   const resolvedProviderId = providerId ?? user?.uid;
@@ -46,9 +48,17 @@ export default function ProviderPreviewScreen() {
 
   const styles = createStyles(theme, colorScheme);
 
-  const updateProviderData = (field: 'cover' | 'avatar', value: ImageSourcePropType) => {
-    setProvider(prev => prev ? { ...prev, [field]: value } : prev);
-  };
+  const isOwner = !!user && resolvedProviderId === user.uid;
+  const cover = usePhotoUpload('cover', async (localUri: string) => {
+    if (!user) throw new Error('No authenticated user');
+    const url = await saveCoverPhoto(user.uid, localUri);
+    setProvider((current) => current && { ...current, cover: url });
+  });
+  // The same photo as on the Account Information page.
+  const avatar = usePhotoUpload('avatar', async (localUri: string) => {
+    const url = await updateProfilePhoto(localUri);
+    setProvider((current) => current && { ...current, avatar: url });
+  });
 
   if (isLoading) {
     return (
@@ -88,54 +98,6 @@ export default function ProviderPreviewScreen() {
     });
   };
 
-  const pickCoverImage = async () => {
-    try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') {
-        alert(t('preview.permissionRequired'));
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [16, 9],
-        quality: 0.8,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        updateProviderData('cover', { uri: result.assets[0].uri });
-      }
-    } catch (error) {
-      console.error('Error picking image:', error);
-      alert(t('preview.imagePickError'));
-    }
-  };
-
-  const pickAvatarImage = async () => {
-    try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') {
-        alert(t('preview.permissionRequired'));
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        updateProviderData('avatar', { uri: result.assets[0].uri });
-      }
-    } catch (error) {
-      console.error('Error picking image:', error);
-      alert(t('preview.imagePickError'));
-    }
-  };
-
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView
@@ -146,26 +108,42 @@ export default function ProviderPreviewScreen() {
         stickyHeaderIndices={[3]}
       >
         <View style={styles.coverContainer}>
-          <Image source={provider.cover} style={styles.cover} />
-          
-          <TouchableOpacity 
-            style={styles.editCoverButton}
-            onPress={pickCoverImage}
-          >
-            <Ionicons name="camera" size={24} color="white" />
-          </TouchableOpacity>
+          <Image source={typeof provider.cover === 'string' ? { uri: provider.cover } : provider.cover} style={styles.cover} />
+          {cover.uploading && <View style={styles.photoProgress}><ActivityIndicator color="#FFFFFF" /></View>}
+
+          {isOwner && (
+            <TouchableOpacity
+              style={styles.editCoverButton}
+              onPress={cover.choosePhoto}
+              disabled={cover.uploading}
+              accessibilityRole="button"
+              accessibilityLabel={t('preview.changeCover')}
+              accessibilityState={{ busy: cover.uploading, disabled: cover.uploading }}
+            >
+              <Ionicons name="camera" size={24} color="white" />
+            </TouchableOpacity>
+          )}
         </View>
 
         <ThemedView style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
-            <Image source={provider.avatar} style={styles.avatarInline} />
-            
-            <TouchableOpacity 
-              style={styles.editAvatarButton}
-              onPress={pickAvatarImage}
-            >
-              <Ionicons name="camera" size={18} color="white" />
-            </TouchableOpacity>
+            <ProfilePicture userId={String(provider.id)} name={provider.name} uri={provider.avatar} size={64} />
+            {avatar.uploading && (
+              <View style={[styles.photoProgress, { borderRadius: 32 }]}><ActivityIndicator color="#FFFFFF" /></View>
+            )}
+            {isOwner && (
+              <TouchableOpacity
+                style={styles.editAvatarButton}
+                onPress={avatar.choosePhoto}
+                disabled={avatar.uploading}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('preview.changePhoto')}
+                accessibilityState={{ busy: avatar.uploading, disabled: avatar.uploading }}
+              >
+                <Ionicons name="camera" size={18} color="white" />
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={{ flex: 1 }}>
@@ -279,12 +257,6 @@ function createStyles(
       paddingHorizontal: 20,
       marginTop: -40,
     },
-    avatarInline: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
-      marginRight: 12,
-    },
     name: { fontSize: 18, color: theme.text },
     rating: { marginTop: 4, color: theme.icon },
     buttonText: { color: '#fff', fontWeight: 'bold', textAlign: 'center' },
@@ -316,10 +288,14 @@ function createStyles(
     editCoverButton: {
       position: 'absolute',
       right: 12,
-      bottom: 12,
+      // The profile header covers the bottom of the cover.
+      top: 12,
+      minWidth: 48,
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
       backgroundColor: 'rgba(0,0,0,0.6)',
-      borderRadius: 20,
-      padding: 8,
+      borderRadius: 24,
       zIndex: 10,
     },
     avatarContainer: {
@@ -335,37 +311,11 @@ function createStyles(
       padding: 6,
       zIndex: 10,
     },
-    imagePickerOverlay: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      backgroundColor: 'rgba(0,0,0,0.7)',
-      zIndex: 5,
-      justifyContent: 'center',
+    photoProgress: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: 'rgba(0,0,0,0.5)',
       alignItems: 'center',
-    },
-    avatarPickerOverlay: {
-      position: 'absolute',
-      top: -50,
-      left: -50,
-      width: 200,
-      height: 200,
-      backgroundColor: 'rgba(0,0,0,0.7)',
-      zIndex: 5,
       justifyContent: 'center',
-      alignItems: 'center',
-      borderRadius: 100,
-    },
-    imagePicker: {
-      width: '80%',
-      height: '80%',
-    },
-    avatarPicker: {
-      width: 120,
-      height: 120,
-      borderRadius: 60,
     },
   });
 }

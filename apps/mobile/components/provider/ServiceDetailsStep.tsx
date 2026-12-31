@@ -6,10 +6,9 @@ import { TextBox } from '@/components/ui/TextBox';
 import { PortfolioImagePicker } from '@/components/ui/ImagePicker';  // Updated import
 import { Colors } from '@/constants/Colors';
 import { ServiceItem, PortfolioItem, ProviderRegistration } from '@/types/provider';
-import { CertificationUploader } from './CertificationUploader';
 import { Ionicons } from '@expo/vector-icons';
 import { generateServiceId } from '@/utils/generateId';
-import { validateService, validateCertification } from '@/utils/validation';
+import { validateService } from '@/utils/validation';
 import { useTranslation } from 'react-i18next';
 import { MARKETPLACE_LIMITS } from '@/constants/Marketplace';
 
@@ -43,14 +42,13 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
     price: ''
   }]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>(initialData?.portfolio || []);
-  const [certificates, setCertificates] = useState(initialData?.certifications || []);
 
   // The route mounts this step after hydration. Publish its draft upward so
   // Back/forward and failed saves can remount it without erasing edits. Do not
   // mirror parent arrays back into local state: that would overwrite typing.
   useEffect(() => {
-    onDraftChange?.({ services, portfolio, certifications: certificates });
-  }, [services, portfolio, certificates, onDraftChange]);
+    onDraftChange?.({ services, portfolio });
+  }, [services, portfolio, onDraftChange]);
 
   const addServiceField = () => {
     if (services.length >= MARKETPLACE_LIMITS.maxProviderServices) {
@@ -123,22 +121,6 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
     });
     setServices(updatedServices);
 
-    // Validate all certificates
-    if (certificates.length > 0) {
-      const updatedCerts = certificates.map(cert => {
-        const validation = validateCertification(cert);
-        if (!validation.isValid) {
-          isValid = false;
-        }
-        return {
-          ...cert,
-          errors: validation.errors
-        };
-      });
-      setCertificates(updatedCerts);
-
-    }
-
     if (!isValid) {
       Alert.alert(
         t('registration.services.incompleteTitle'),
@@ -151,7 +133,7 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
 
   const handleSubmit = () => {
     if (validateAll()) {
-      onSubmit({ services, portfolio, certifications: certificates });
+      onSubmit({ services, portfolio });
     }
   };
 
@@ -214,23 +196,8 @@ export default function ServiceDetailsStep({ initialData, onSubmit, onDraftChang
         <PortfolioImagePicker  // Updated component name
           images={portfolio}
           onChange={setPortfolio}
-          maxImages={6}
           allowCaptions
           captionPlaceholder={t('registration.portfolio.captionPlaceholder')}
-        />
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="subtitle" style={styles.sectionTitle}>
-          {t('registration.certifications.title')}
-        </ThemedText>
-        <ThemedText style={styles.sectionDescription}>
-          {t('registration.certifications.subtitle')}
-        </ThemedText>
-
-        <CertificationUploader
-          certificates={certificates}
-          onChange={setCertificates}
         />
       </View>
 

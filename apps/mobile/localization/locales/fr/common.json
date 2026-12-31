@@ -52,7 +52,11 @@
   "media": {
     "addPhoto": "Ajouter une photo",
     "captionPlaceholder": "Ajoutez une légende...",
-    "cameraRollPermission": "L'accès à la galerie est requis !"
+    "uploading": "Envoi de la photo…",
+    "uploadFailedTitle": "Photo non enregistrée",
+    "uploadFailed": "Vérifiez votre connexion et réessayez.",
+    "tooLarge": "Cette photo dépasse 5 Mo. Choisissez-en une plus petite.",
+    "pickFailed": "Impossible d'ouvrir cette photo. Choisissez-en une autre."
   },
   "dates": {
     "today": "Aujourd'hui",

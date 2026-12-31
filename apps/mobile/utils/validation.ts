@@ -1,4 +1,3 @@
-import { Certification, CertificationErrors, CertificationValidationResult } from '@/types/provider';
 import i18n from '@/localization';
 import { isValidCfaAmount, MARKETPLACE_LIMITS } from '@/constants/Marketplace';
 
@@ -54,29 +53,6 @@ export const validateService = (service: any) => {
   }
   const priceError = validatePrice(service.price?.trim?.() ?? '');
   if (priceError) errors.price = priceError;
-
-  return {
-    isValid: Object.keys(errors).length === 0,
-    errors
-  };
-};
-
-export const validateCertification = (cert: Certification): CertificationValidationResult => {
-  const errors: CertificationErrors = {};
-
-  // Basic field validation
-  if (!cert.name?.trim()) errors.name = i18n.t('common:validation.requiredShort');
-  if (!cert.issuer?.trim()) errors.issuer = i18n.t('common:validation.requiredShort');
-  
-  // Date validation with format check
-  if (!cert.date?.trim()) {
-    errors.date = i18n.t('common:validation.requiredShort');
-  } else if (!/^\d{2}\/\d{4}$/.test(cert.date)) {
-    errors.date = i18n.t('common:validation.dateFormatShort');
-  }
-
-  // Document validation
-  if (!cert.document) errors.document = i18n.t('common:validation.requiredShort');
 
   return {
     isValid: Object.keys(errors).length === 0,

@@ -2,7 +2,6 @@ import {collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, update
 import {auth, db} from "../config/firebase";
 import {Provider} from "../models/Provider";
 import {Review} from "../models/Review";
-import {Portfolio} from "../models/Portfolio";
 import {Service} from "../models/Services";
 import {User} from "../models/User";
 
@@ -111,24 +110,6 @@ export async function getReviewById(reviewId: string): Promise<Review | null> {
     return { _id: reviewDoc.id, ...reviewDoc.data() } as Review;
   } catch (error) {
     console.error("Error fetching review:", error);
-    throw error;
-  }
-}
-
-/**
- * Fetches a portfolio document by ID
- */
-export async function getPortfolioById(portfolioId: string): Promise<Portfolio | null> {
-  try {
-    const portfolioDoc = await getDoc(doc(db, "portfolios", portfolioId));
-
-    if (!portfolioDoc.exists()) {
-      return null;
-    }
-
-    return { id: portfolioDoc.id, ...portfolioDoc.data() } as Portfolio;
-  } catch (error) {
-    console.error("Error fetching portfolio:", error);
     throw error;
   }
 }

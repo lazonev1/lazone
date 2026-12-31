@@ -1,6 +1,7 @@
-import { View, StyleSheet, SafeAreaView, Image, ScrollView, TouchableOpacity, ActivityIndicator, Switch, Appearance } from 'react-native';
+import { View, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, ActivityIndicator, Switch, Appearance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
+import ProfilePicture from '@/components/ProfilePicture';
 import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
@@ -74,8 +75,11 @@ export default function AccountScreen() {
         {/* ── Profile header ─────────────────────────────── */}
         <TouchableOpacity onPress={handleProfilePress} activeOpacity={0.7}>
           <ThemedView style={styles.header}>
-            <Image
-              source={userProfile.avatar ? { uri: userProfile.avatar } : require('../../assets/images/icon.png')}
+            <ProfilePicture
+              userId={user?.uid}
+              name={`${userProfile.firstName} ${userProfile.lastName}`}
+              uri={userProfile.avatar}
+              size={64}
               style={styles.avatar}
             />
             <View style={styles.headerText}>
@@ -197,9 +201,6 @@ function createStyles(theme: any, colorScheme: ReturnType<typeof Appearance.getC
       marginTop: 16,
     },
     avatar: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
       marginRight: 16,
     },
     headerText: {

@@ -1,12 +1,13 @@
 import React from 'react';
-import { View, StyleSheet, Image, Appearance, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Appearance, TouchableOpacity } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 
 type Props = {
   message: string;
   time: string;
   isOutgoing: boolean;
-  senderAvatar?: any;
+  /** The sender's picture, on the last message of a group. */
+  senderPicture?: React.ReactNode;
   attachment?: any;
   deliveryStatus?: 'pending' | 'sent' | 'failed';
   statusLabel?: string;
@@ -14,18 +15,16 @@ type Props = {
   onRetry?: () => void;
 };
 
-export default function MessageBubble({ message, time, isOutgoing, senderAvatar, attachment, deliveryStatus, statusLabel, retryLabel, onRetry }: Props) {
+export default function MessageBubble({ message, time, isOutgoing, senderPicture, attachment, deliveryStatus, statusLabel, retryLabel, onRetry }: Props) {
   // Do nothing with attachment for now.
   const colorScheme = Appearance.getColorScheme();
   return (
     <View style={[
       styles.container,
       isOutgoing ? styles.outgoingContainer : styles.incomingContainer,
-      !isOutgoing && !senderAvatar && { paddingLeft: 40 }
+      !isOutgoing && !senderPicture && { paddingLeft: 40 }
     ]}>
-      {!isOutgoing && senderAvatar && (
-        <Image source={senderAvatar} style={styles.avatar} />
-      )}
+      {!isOutgoing && senderPicture && <View style={styles.avatar}>{senderPicture}</View>}
 
       <View style={[
         styles.bubble,
@@ -63,9 +62,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
     marginRight: 8,
   },
   bubble: {

@@ -1,8 +1,9 @@
 import { Appearance, Pressable, StyleSheet, View } from "react-native";
 import { ThemedText } from "../ThemedText";
+import ProfilePicture from '@/components/ProfilePicture';
 import ProfileName from '@/components/ProfileName';
 import { Colors } from "@/constants/Colors";
-import { Image, type ImageProps } from "expo-image";
+import { useCurrentPhoto } from '@/hooks/useCurrentPhoto';
 import { useTranslation } from 'react-i18next';
 
 type ConversationItemProps = {
@@ -11,7 +12,8 @@ type ConversationItemProps = {
     text: string;
     time: string;
     unreadCount?: number;
-    avatar?: ImageProps['source'];
+    /** The photo saved with the chat; the current one replaces it when known. */
+    avatar?: string;
     profession?: string;
     isFromOther?: boolean;
     isTyping?: boolean;
@@ -31,6 +33,7 @@ export function ConversationItem({
     onPress
 }: ConversationItemProps) {
     const { t } = useTranslation('messages');
+    const photo = useCurrentPhoto(senderId, avatar);
     const colorScheme = Appearance.getColorScheme()
     const theme = colorScheme === 'dark' ? Colors.dark : Colors.light
     const styles = createStyle(theme, colorScheme)
@@ -45,12 +48,7 @@ export function ConversationItem({
             accessibilityRole="button"
         >
             <View style={styles.leftContainer}>
-                <Image
-                    source={avatar ?? require('@/assets/images/avatar-placeholder.png')}
-                    style={styles.avatar}
-                    contentFit="cover"
-                    accessible={false}
-                />
+                <ProfilePicture userId={senderId} name={sender} uri={photo} size={56} style={styles.avatar} />
                 <View style={styles.contentContainer}>
                     <View style={styles.header}>
                         <ProfileName
@@ -118,9 +116,6 @@ function createStyle(theme: typeof Colors.light, colorScheme: string | null | un
             alignItems: 'center',
         },
         avatar: {
-            width: 56,
-            height: 56,
-            borderRadius: 28,
             marginRight: 12,
         },
         contentContainer: {

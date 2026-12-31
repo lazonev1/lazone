@@ -1,6 +1,7 @@
-import { View, StyleSheet, Image, Pressable, useColorScheme, TouchableOpacity, type ImageSourcePropType } from 'react-native';
+import { View, StyleSheet, Pressable, useColorScheme, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
+import ProfilePicture from '@/components/ProfilePicture';
 import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { Colors } from '@/constants/Colors';
 import { useBookmarks } from '@/hooks/useBookmarks';
@@ -14,7 +15,7 @@ type Props = {
   description: string;
   rating: number;
   metadata?: string;
-  avatar?: ImageSourcePropType;
+  avatar?: string;
   onPress?: () => void;
 };
 
@@ -51,11 +52,7 @@ export default function ProviderListItem({ id, name, description, avatar, rating
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={[name, description, metadata, ratingLabel].filter(Boolean).join('. ')}
       >
-        <Image
-          source={avatar ?? require('@/assets/images/avatar-placeholder.png')}
-          style={styles.avatar}
-          accessible={false}
-        />
+        <ProfilePicture userId={id} name={name} uri={avatar} size={52} style={styles.avatar} />
         <View style={styles.info}>
           <ThemedText type="defaultSemiBold" style={styles.name}>{name}</ThemedText>
           <ThemedText style={styles.description}>{description}</ThemedText>
@@ -97,12 +94,7 @@ const createStyles = (
     alignItems: 'center', padding: 12, borderRadius: 12,
   },
   pressed: { backgroundColor: colorScheme === 'dark' ? '#404950' : '#EDF3FA' },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    marginRight: 12,
-  },
+  avatar: { marginRight: 12 },
   info: {
     flex: 1,
   },

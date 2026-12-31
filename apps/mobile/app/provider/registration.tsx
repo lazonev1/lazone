@@ -4,7 +4,8 @@ import { Colors } from '@/constants/Colors';
 import BusinessInfoStep from '@/components/provider/BusinessInfoStep';
 import ServiceDetailsStep from '@/components/provider/ServiceDetailsStep';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
-import type { ProviderRegistration, ProviderViewModel } from '@/types/provider';
+import type { ProviderRegistration, ProviderViewModel, PortfolioItem } from '@/types/provider';
+import { savePortfolio } from '@/backend/main/src/services/profilePhotoService';
 import { Ionicons } from '@expo/vector-icons';
 import { useProvider } from '@/hooks/useProvider';
 import { useAuth } from '@/contexts/auth';
@@ -34,7 +35,6 @@ function transformProviderViewModelToRegistration(
     remoteService: provider.remoteService,
     portfolio: provider.portfolio || [],
     services: provider.services || [],
-    certifications: [], // TODO: Get from provider data if available
   };
 }
 
@@ -67,6 +67,8 @@ function ProviderRegistrationForm() {
   const [isSaving, setIsSaving] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [directEntry, setDirectEntry] = useState(false);
+  const [photoProgress, setPhotoProgress] = useState<{ current: number; total: number } | null>(null);
+  const savedPortfolioRef = useRef<PortfolioItem[]>([]);
   const saveInFlightRef = useRef(false);
   const activeRef = useRef(true);
   useEffect(() => {
@@ -76,8 +78,9 @@ function ProviderRegistrationForm() {
 
   // Populate form data when provider data is loaded
   useEffect(() => {
-    if (isEditMode && provider && !hydrated) {
+    if (isEditMode && provider && !provider.portfolioLoadFailed && !hydrated) {
       const data = transformProviderViewModelToRegistration(provider);
+      savedPortfolioRef.current = data.portfolio ?? [];
       setFormData(data);
       if (shortcut && validateBusinessInfo(data).isValid) {
         setStep('service-details');
@@ -94,6 +97,34 @@ function ProviderRegistrationForm() {
   const handleDraftChange = useCallback((data: Partial<ProviderRegistration>) => {
     setFormData(previous => ({ ...previous, ...data }));
   }, []);
+
+  /** Sends the photos, offering to retry those that fail. False if some were left out. */
+  const savePhotos = async (userId: string, portfolio: PortfolioItem[]): Promise<boolean> => {
+    let photos = portfolio;
+    for (;;) {
+      try {
+        const result = await savePortfolio(userId, photos, (current, total) => {
+          if (activeRef.current) setPhotoProgress({ current, total });
+        });
+        if (result.failed === 0) return true;
+        photos = result.photos;
+      } catch (error) {
+        console.warn('Unable to save the portfolio:', error);
+      }
+      if (!activeRef.current) return false;
+      setPhotoProgress(null);
+      const retry = await new Promise<boolean>((resolve) => Alert.alert(
+        t('registration.alerts.photosFailedTitle'),
+        t('registration.alerts.photosFailedMessage'),
+        [
+          { text: t('registration.alerts.photosSkip'), style: 'cancel', onPress: () => resolve(false) },
+          { text: t('common:actions.retry'), onPress: () => resolve(true) },
+        ],
+        { cancelable: false },
+      ));
+      if (!retry) return false;
+    }
+  };
 
   const handleSubmit = async (finalData: Partial<ProviderRegistration>) => {
     if (saveInFlightRef.current) return;
@@ -126,6 +157,13 @@ function ProviderRegistrationForm() {
       }
       if (!activeRef.current) return;
 
+      // The profile is saved. A photo that can't be sent must not undo that.
+      const portfolio = completeData.portfolio ?? [];
+      if (JSON.stringify(portfolio) !== JSON.stringify(savedPortfolioRef.current)) {
+        await savePhotos(user.uid, portfolio);
+        if (!activeRef.current) return;
+      }
+
       if (isEditMode) {
         Alert.alert(
           t('registration.alerts.updatedTitle'),
@@ -148,7 +186,10 @@ function ProviderRegistrationForm() {
       );
     } finally {
       saveInFlightRef.current = false;
-      if (activeRef.current) setIsSaving(false);
+      if (activeRef.current) {
+        setPhotoProgress(null);
+        setIsSaving(false);
+      }
     }
   };
 
@@ -162,7 +203,7 @@ function ProviderRegistrationForm() {
 
   if (!user) return <LoginPrompt title={t('common:auth.signInRequiredTitle')} message={t('common:auth.signInRequiredMessage')} />;
 
-  if (!isOwner || (isEditMode && !isLoading && !provider)) {
+  if (!isOwner || (isEditMode && !hydrated && !isLoading && (!provider || provider.portfolioLoadFailed))) {
     return <View style={[styles.container, styles.centerContent, { padding: 24 }]}>
       <ThemedText accessibilityRole="alert" style={{ textAlign: 'center', marginBottom: 16 }}>
         {t(!isOwner ? 'registration.ownerOnly' : 'registration.loadFailed')}
@@ -203,7 +244,9 @@ function ProviderRegistrationForm() {
         <View style={[styles.container, styles.centerContent]}>
           <ActivityIndicator size="large" color={theme.tint} />
           <ThemedText style={{ marginTop: 16 }}>
-            {isEditMode ? t('registration.updatingMessage') : t('registration.creatingMessage')}
+            {photoProgress
+              ? t('registration.sendingPhoto', photoProgress)
+              : isEditMode ? t('registration.updatingMessage') : t('registration.creatingMessage')}
           </ThemedText>
         </View>
       </>

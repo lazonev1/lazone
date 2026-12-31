@@ -18,6 +18,7 @@ import {
   signupUser,
   updateUserProfile,
 } from '../backend/main/src/services/authService';
+import { saveProfilePhoto } from '../backend/main/src/services/profilePhotoService';
 import { User as AppUser } from '../backend/main/src/models/User';
 import {
   cleanupPushNotificationsOnLogout,
@@ -51,6 +52,8 @@ interface AuthContextType {
   refreshUserProfile: () => Promise<void>;
   refreshIdentities: () => Promise<void>;
   updateProfile: (data: { firstName?: string; lastName?: string }) => Promise<void>;
+  /** Takes a photo on this device, already prepared by `pickPhoto`. */
+  updateProfilePhoto: (localUri: string) => Promise<string>;
   linkPhone: (credential: PhoneAuthCredential) => Promise<void>;
   changePhone: (credential: PhoneAuthCredential) => Promise<void>;
   linkEmail: (email: string, password: string) => Promise<void>;
@@ -252,6 +255,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await loadCurrentProfile(true);
   }, [loadCurrentProfile]);
 
+  const handleUpdateProfilePhoto = useCallback(async (localUri: string) => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) throw new Error('No authenticated user');
+    const avatar = await saveProfilePhoto(currentUser.uid, localUri);
+    await loadCurrentProfile(false);
+    return avatar;
+  }, [loadCurrentProfile]);
+
   // Runs an identity change, then re-reads the (mutated) Firebase user.
   const withIdentityRefresh = useCallback(async (operation: () => Promise<unknown>): Promise<void> => {
     try {
@@ -314,6 +325,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     refreshUserProfile,
     refreshIdentities,
     updateProfile: handleUpdateProfile,
+    updateProfilePhoto: handleUpdateProfilePhoto,
     linkPhone: handleLinkPhone,
     changePhone: handleChangePhone,
     linkEmail: handleLinkEmail,
@@ -323,7 +335,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }), [
     user, userProfile, identities, loading, profileLoading, profileError, profileMissing,
     handleSignup, handleLogin, handleLoginWithPhone, handleCompleteProfile, handleLogout,
-    refreshUserProfile, refreshIdentities, handleUpdateProfile, handleLinkPhone, handleChangePhone,
+    refreshUserProfile, refreshIdentities, handleUpdateProfile, handleUpdateProfilePhoto, handleLinkPhone, handleChangePhone,
     handleLinkEmail, handleRemoveLoginMethod, handleResendEmailVerification,
   ]);
 

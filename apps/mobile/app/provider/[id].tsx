@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Image, View, TouchableOpacity, Appearance, Safe
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import ProfilePicture from '@/components/ProfilePicture';
 import VerifiedBadge from '@/components/verification/VerifiedBadge';
 import { ThemedView } from '@/components/ThemedView';
 import { Colors } from '@/constants/Colors';
@@ -126,10 +127,7 @@ export default function ProviderProfileScreen() {
         />
 
         <ThemedView style={styles.profileHeader}>
-          <Image
-            source={typeof provider.avatar === 'string' ? { uri: provider.avatar } : provider.avatar}
-            style={styles.avatarInline}
-          />
+          <ProfilePicture userId={providerId} name={provider.name} uri={provider.avatar} size={64} style={styles.avatarInline} />
           <View style={{ flex: 1 }}>
             <View style={styles.nameRow}>
               <ThemedText type="defaultSemiBold" style={styles.name}>{provider.name}</ThemedText>
@@ -180,7 +178,7 @@ export default function ProviderProfileScreen() {
                   params: {
                     id: conversationId,
                     name: provider.name,
-                    avatar: typeof provider.avatar === 'string' ? provider.avatar : '',
+                    avatar: provider.avatar ?? '',
                   },
                 });
               } catch (error) {
@@ -346,9 +344,6 @@ function createStyles(theme: any, colorScheme: any) {
       marginTop: -40,
     },
     avatarInline: {
-      width: 64,
-      height: 64,
-      borderRadius: 32,
       marginRight: 12,
     },
     name: { fontSize: 18, color: theme.text },

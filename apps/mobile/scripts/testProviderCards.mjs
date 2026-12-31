@@ -39,7 +39,7 @@ runInNewContext(`(function(require, exports) { ${compiled}\n})`)(name => {
   if (name === '@/contexts/auth') return { useAuth: () => ({ user }) };
   if (name === '@/utils/auth') return { requireAuth: uid => Boolean(uid) };
   if (name === 'react-i18next') return { useTranslation: () => ({ t: translate, i18n: { resolvedLanguage: language, language } }) };
-  if (name === '@/assets/images/avatar-placeholder.png') return 'placeholder';
+  if (name === '@/components/ProfilePicture') return { __esModule: true, default: 'ProfilePicture' };
   return require(name);
 }, exports);
 function elements(tree) {
@@ -65,6 +65,8 @@ for (language of ['en', 'fr']) for (scheme of ['light', 'dark']) {
   assert.ok(profile.props.accessibilityLabel.includes(props.name));
   assert.ok(profile.props.accessibilityLabel.includes(language === 'fr' ? '4,5 sur 5' : '4.5 out of 5'));
   assert.ok(!elements(profile).includes(bookmark), 'Save must not nest inside the profile button');
+  const picture = elements(render({ avatar: 'https://example.test/photo.jpg' })).find(node => node.type === 'ProfilePicture');
+  assert.deepEqual([picture.props.uri, picture.props.name, picture.props.userId], ['https://example.test/photo.jpg', props.name, props.id]);
   const badge = elements(tree).find(node => node.type === 'VerifiedBadge');
   assert.equal(badge.props.providerId, 'provider');
   assert.ok(!elements(profile).includes(badge), 'The badge must not nest inside the profile button');

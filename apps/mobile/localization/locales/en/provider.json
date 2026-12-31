@@ -21,7 +21,10 @@
       "createdTitle": "Profile Created",
       "createdMessage": "Your provider profile has been created successfully!",
       "updateFailed": "Failed to update provider profile. Please try again.",
-      "createFailed": "Failed to create provider profile. Please try again."
+      "createFailed": "Failed to create provider profile. Please try again.",
+      "photosFailedTitle": "Some photos weren't sent",
+      "photosFailedMessage": "Your profile is saved. Check your connection to send the missing photos.",
+      "photosSkip": "Leave them out"
     },
     "businessInfo": {
       "title": "Business Information",
@@ -62,24 +65,7 @@
       "subtitle": "Add photos of your previous work to showcase your expertise",
       "captionPlaceholder": "Describe this work (optional)"
     },
-    "certifications": {
-      "title": "Certifications & Recognition",
-      "subtitle": "Add any relevant certifications or professional recognition",
-      "emptyTitle": "Add your first certification",
-      "emptySubtitle": "Include professional certificates, awards, or recognitions",
-      "certificateName": "Certificate Name *",
-      "certificateNamePlaceholder": "e.g., Professional Electrician Certification",
-      "issuer": "Issuing Organization *",
-      "issuerPlaceholder": "e.g., IEEE",
-      "issueDate": "Issue Date (MM/YYYY) *",
-      "issueDatePlaceholder": "MM/YYYY",
-      "uploadDocument": "Upload Document *",
-      "replaceDocument": "Replace Document",
-      "documentUploaded": "Document uploaded successfully",
-      "uploadSuccessMessage": "Document \"{{name}}\" uploaded successfully",
-      "uploadFailed": "Could not upload the document. Please try again.",
-      "addAnother": "Add Another Certification"
-    }
+    "sendingPhoto": "Sending photo {{current}} of {{total}}…"
   },
   "profile": {
     "loading": "Loading provider details...",
@@ -112,8 +98,8 @@
     "unavailableMessage": "Create your provider profile before viewing it.",
     "editProfile": "Edit Profile",
     "clientReviews": "Client Reviews",
-    "permissionRequired": "Sorry, we need camera roll permissions to make this work!",
-    "imagePickError": "An error occurred while picking an image."
+    "changeCover": "Change cover photo",
+    "changePhoto": "Change profile photo"
   },
   "reviews": {
     "title": "Reviews",

@@ -33,6 +33,7 @@ jobs:
       - run: pnpm --filter ./apps/mobile test:account-actions
       - run: pnpm --filter ./apps/mobile test:category-cards
       - run: pnpm --filter ./apps/mobile test:saved-providers
+      - run: pnpm --filter ./apps/mobile test:photos
       - run: pnpm --filter ./apps/mobile test:review-experience
       - run: pnpm --filter ./apps/mobile test:provider-recovery
       - run: pnpm --filter ./apps/mobile test:buttons
