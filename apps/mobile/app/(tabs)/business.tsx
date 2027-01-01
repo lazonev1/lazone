@@ -25,6 +25,7 @@ import { getStatusBackgroundColor, getStatusColor, getStatusLabel } from '@/comp
 import { useTranslation } from 'react-i18next';
 import i18n from '@/localization';
 import GetVerifiedCard from '@/components/verification/GetVerifiedCard';
+import { SegmentedToggle } from '@/components/ui/SegmentedToggle';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -86,6 +87,9 @@ export default function BusinessScreen() {
 
   // Track which booking is currently being acted on (for button loading states)
   const [actionInFlight, setActionInFlight] = useState<string | null>(null);
+  const [historyFilter, setHistoryFilter] = useState<'completed' | 'cancelled'>('completed');
+  const cancelledBookings = allBookings.filter(booking => booking.status === 'cancelled');
+  const historyBookings = historyFilter === 'completed' ? completedBookings : cancelledBookings;
 
   // ── Computed metrics ──
   // Booking prices are not payment records. Never present this sum as paid income.
@@ -344,10 +348,18 @@ export default function BusinessScreen() {
         )}
 
         {/* Completion is a work status, not confirmation of payment. */}
-        <SectionHeader title={t('business.completedBookings')} theme={theme} />
-        {completedBookings.length === 0 ? (
+        <SectionHeader title={t('business.history.title')} theme={theme} />
+        <SegmentedToggle
+          options={[
+            { value: 'completed', label: t('business.history.completed', { count: completedBookings.length }) },
+            { value: 'cancelled', label: t('business.history.cancelled', { count: cancelledBookings.length }) },
+          ]}
+          value={historyFilter}
+          onChange={value => setHistoryFilter(value === 'cancelled' ? 'cancelled' : 'completed')}
+        />
+        {historyBookings.length === 0 && error ? null : historyBookings.length === 0 ? (
           <ThemedView style={styles.emptyCard}>
-            <ThemedText style={styles.emptyText}>{t('business.noCompleted')}</ThemedText>
+            <ThemedText style={styles.emptyText}>{t(historyFilter === 'completed' ? 'business.noCompleted' : 'business.history.noCancelled')}</ThemedText>
           </ThemedView>
         ) : (
           <ThemedView
@@ -355,10 +367,11 @@ export default function BusinessScreen() {
             lightColor={theme.background}
             darkColor="#1c1c1e"
           >
-            {completedBookings.map((booking, index) => (
+            {historyBookings.map((booking, index) => (
               <TouchableOpacity
                 key={booking.id}
                 activeOpacity={0.7}
+                accessibilityRole="button"
                 onPress={() => router.push(`/booking/${booking.id}?role=provider`)}
               >
                 <View style={styles.earningRow}>
@@ -367,13 +380,15 @@ export default function BusinessScreen() {
                     <ProfileName style={styles.earningClient} userId={booking.requesterId} name={booking.requesterName} />
                   </View>
                   <View style={styles.earningRight}>
-                    <ThemedText type="defaultSemiBold" style={styles.earningAmount}>
-                      {formatPrice(booking.price)}
-                    </ThemedText>
+                    {historyFilter === 'completed' ? (
+                      <ThemedText type="defaultSemiBold" style={styles.earningAmount}>{formatPrice(booking.price)}</ThemedText>
+                    ) : (
+                      <ThemedText type="defaultSemiBold" style={{ color: getStatusColor(booking.status) }}>{getStatusLabel(booking.status)}</ThemedText>
+                    )}
                     <ThemedText style={styles.earningDate}>{formatDate(booking.bookingDate)}</ThemedText>
                   </View>
                 </View>
-                {index < completedBookings.length - 1 && <View style={styles.divider} />}
+                {index < historyBookings.length - 1 && <View style={styles.divider} />}
               </TouchableOpacity>
             ))}
           </ThemedView>
