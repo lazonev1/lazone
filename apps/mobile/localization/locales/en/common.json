@@ -52,7 +52,11 @@
   "media": {
     "addPhoto": "Add Photo",
     "captionPlaceholder": "Add a caption...",
-    "cameraRollPermission": "Permission to access camera roll is required!"
+    "uploading": "Sending the photo…",
+    "uploadFailedTitle": "Photo not saved",
+    "uploadFailed": "Check your connection and try again.",
+    "tooLarge": "This photo is over 5 MB. Choose a smaller one.",
+    "pickFailed": "This photo can't be opened. Choose another one."
   },
   "dates": {
     "today": "Today",

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, Image, FlatList, TextInput, TouchableOpacity, Appearance, Alert, ActivityIndicator, useWindowDimensions, AppState, AppStateStatus, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, FlatList, TextInput, TouchableOpacity, Appearance, Alert, ActivityIndicator, useWindowDimensions, AppState, AppStateStatus, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Stack, useIsFocused, useLocalSearchParams } from 'expo-router';
 import {
@@ -13,6 +13,8 @@ import { ThemedText } from '@/components/ThemedText';
 import ProfileName from '@/components/ProfileName';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
+import ProfilePicture from '@/components/ProfilePicture';
+import { useCurrentPhoto } from '@/hooks/useCurrentPhoto';
 import MessageBubble from '@/components/chat/MessageBubble';
 import DateDivider from '@/components/chat/DateDivider';
 import { useConversationPeer, useMessages } from '@/hooks/useMessages';
@@ -67,6 +69,7 @@ export default function ConversationScreen() {
     error: peerError,
     retry: retryPeer,
   } = useConversationPeer(conversationId, userId);
+  const contactPhoto = useCurrentPhoto(peer?.userId, peer?.avatar);
   const {
     messages,
     loading,
@@ -290,7 +293,6 @@ export default function ConversationScreen() {
   }
 
   const contactName = peer?.name ?? (peerLoading ? t('chat.loading') : t('chat.unavailableParticipant'));
-  const contactAvatar = peer?.avatar ? { uri: peer.avatar } : require('@/assets/images/avatar-placeholder.png');
   const loadError = error || peerError;
   const retry = () => {
     retryMessages();
@@ -303,10 +305,7 @@ export default function ConversationScreen() {
         options={{
           headerTitle: () => (
             <View style={styles.header}>
-              <Image
-                source={contactAvatar}
-                style={styles.avatar}
-              />
+              <ProfilePicture userId={peer?.userId} name={contactName} uri={contactPhoto} size={36} style={styles.avatar} />
               <ProfileName
                 userId={peer?.userId}
                 name={contactName}
@@ -388,7 +387,9 @@ export default function ConversationScreen() {
                 onRetry={item.message.deliveryStatus === 'failed'
                   ? () => void retryMessage(item.message.id)
                   : undefined}
-                senderAvatar={item.showAvatar ? contactAvatar : undefined}
+                senderPicture={item.showAvatar
+                  ? <ProfilePicture userId={peer?.userId} name={contactName} uri={contactPhoto} size={32} />
+                  : undefined}
               />}
         />
 
@@ -480,9 +481,6 @@ function createStyles(theme: any, colorScheme: any) {
       color: theme.tabIconDefault,
     },
     avatar: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
       marginRight: 12,
     },
     messagesContainer: {

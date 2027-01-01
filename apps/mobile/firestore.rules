@@ -262,6 +262,63 @@ service cloud.firestore {
         && request.resource.data.reviewCount >= 0;
     }
 
+    // Photos live in the person's own public Storage folder (storage.rules), so
+    // a profile can't point other people's phones at an outside address.
+    function isOwnPhotoUrl(url, userId) {
+      return url is string
+        && url.size() <= 2048
+        && url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/(users|providers)%2F' + userId + '%2F.+');
+    }
+
+    function photoUnchangedOrOwn(field, userId) {
+      return !request.resource.data.keys().hasAny([field])
+        || (resource != null && resource.data.get(field, null) == request.resource.data[field])
+        || isOwnPhotoUrl(request.resource.data[field], userId);
+    }
+
+    // Name and photos of a provider page. Older profiles without a published
+    // service can still change these; everything else needs a full profile.
+    function isProviderIdentityUpdate() {
+      let data = request.resource.data;
+      return data.diff(resource.data).affectedKeys().hasOnly([
+          'firstName', 'lastName', 'avatar', 'coverImage', 'updatedAt'
+        ])
+        && data.firstName is string
+        && data.firstName.size() <= 80
+        && data.lastName is string
+        && data.lastName.size() <= 80
+        && data.updatedAt == request.time;
+    }
+
+    function isPortfolioPhotoAt(photos, index, userId) {
+      return photos.size() <= index || (
+        photos[index] is map
+        && photos[index].keys().hasOnly(['id', 'image', 'caption'])
+        && photos[index].keys().hasAll(['id', 'image', 'caption'])
+        && photos[index].id is string
+        && photos[index].id.size() > 0
+        && photos[index].id.size() <= 128
+        && photos[index].caption is string
+        && photos[index].caption.size() <= 200
+        && isOwnPhotoUrl(photos[index].image, userId)
+      );
+    }
+
+    function isValidPortfolio(userId, data) {
+      return data.keys().hasOnly(['userId', 'portfolioImages', 'updatedAt'])
+        && data.keys().hasAll(['userId', 'portfolioImages', 'updatedAt'])
+        && data.userId == userId
+        && data.updatedAt == request.time
+        && data.portfolioImages is list
+        && data.portfolioImages.size() <= 6
+        && isPortfolioPhotoAt(data.portfolioImages, 0, userId)
+        && isPortfolioPhotoAt(data.portfolioImages, 1, userId)
+        && isPortfolioPhotoAt(data.portfolioImages, 2, userId)
+        && isPortfolioPhotoAt(data.portfolioImages, 3, userId)
+        && isPortfolioPhotoAt(data.portfolioImages, 4, userId)
+        && isPortfolioPhotoAt(data.portfolioImages, 5, userId);
+    }
+
     function isPublicIdentity(data) {
       return data.keys().hasOnly(['firstName', 'lastName', 'avatar', 'updatedAt'])
         && data.keys().hasAll(['firstName', 'lastName'])
@@ -381,7 +438,8 @@ service cloud.firestore {
     match /publicProfiles/{userId} {
       allow get: if true;
       allow list: if false;
-      allow create, update: if isOwner(userId) && isPublicIdentity(request.resource.data);
+      allow create, update: if isOwner(userId) && isPublicIdentity(request.resource.data)
+        && photoUnchangedOrOwn('avatar', userId);
       allow delete: if false;
     }
 
@@ -399,6 +457,8 @@ service cloud.firestore {
       // request. Version 0 is owner-only; the final update publishes version 1.
       allow create: if isOwner(providerId) && hasPublishedServices(request.resource.data)
         && isProviderDocument(request.resource.data)
+        && photoUnchangedOrOwn('avatar', providerId)
+        && photoUnchangedOrOwn('coverImage', providerId)
         && request.resource.data.publicSchemaVersion == 0
         && existsAfter(/databases/$(database)/documents/users/$(providerId))
         && getAfter(/databases/$(database)/documents/users/$(providerId)).data.role in ['requester', 'provider', 'both'];
@@ -406,9 +466,15 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && hasPublishedServices(request.resource.data)
         && (
-          (isOwner(providerId) && isProviderDocument(request.resource.data))
+          (isOwner(providerId) && isProviderDocument(request.resource.data)
+            && photoUnchangedOrOwn('avatar', providerId)
+            && photoUnchangedOrOwn('coverImage', providerId))
           || (isPublicProvider(request.resource.data) && isRatingAggregateUpdate())
         );
+      allow update: if isOwner(providerId)
+        && isProviderIdentityUpdate()
+        && photoUnchangedOrOwn('avatar', providerId)
+        && photoUnchangedOrOwn('coverImage', providerId);
 
       match /services/{serviceId} {
         function isPublishedProviderService() {
@@ -679,9 +745,13 @@ service cloud.firestore {
       }
     }
 
+    // portfolios/{providerId}: the provider's work photos, public like the page.
     match /portfolios/{portfolioId} {
       allow read: if true;
-      allow write: if false;
+      allow create, update: if isOwner(portfolioId)
+        && exists(/databases/$(database)/documents/providers/$(portfolioId))
+        && isValidPortfolio(portfolioId, request.resource.data);
+      allow delete: if isOwner(portfolioId);
     }
 
     // Retained for compatibility with existing data. Current app messages live

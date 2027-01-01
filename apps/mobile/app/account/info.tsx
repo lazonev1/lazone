@@ -30,7 +30,6 @@ export default function AccountInfoScreen() {
 		: '';
 	const phone = formatPhoneNumber(identities?.phoneNumber);
 	const hasPassword = identities?.methods.includes('password') ?? false;
-	const avatar = userProfile?.avatar ?? null;
 
 	useEffect(() => {
 		navigation.setOptions({ title: t('info.title') });
@@ -42,7 +41,7 @@ export default function AccountInfoScreen() {
 
 	return (
 		<ScrollView contentContainerStyle={styles.container}>
-			<ProfileAvatar uri={avatar} onChange={() => setEditPopupVisible(true)} />
+			<ProfileAvatar />
 
 			<View style={styles.infoSection}>
 				<InfoRow label={t('info.name')} value={fullName} placeholder={t('info.noName')} theme={theme} />

@@ -92,7 +92,9 @@ const { ConversationItem } = load('../components/messages/ConversationItem.tsx',
   '../ThemedText': { ThemedText: 'Text' },
   '@/components/ProfileName': { __esModule: true, default: 'ProfileName' },
   '@/constants/Colors': { Colors: { light: { background: '#fff' } } },
-  'expo-image': { Image: 'Image' },
+  '@/components/ProfilePicture': { __esModule: true, default: 'ProfilePicture' },
+  // The photo saved with the chat is old; the current one must be shown.
+  '@/hooks/useCurrentPhoto': { useCurrentPhoto: (userId, saved) => `current:${userId}:${saved}` },
   'react-i18next': { useTranslation: () => ({ t: (key, options) => instance.t(`messages:${key}`, options) }) },
 });
 function nodes(tree) {
@@ -102,7 +104,7 @@ function nodes(tree) {
 }
 for (const language of ['en', 'fr']) {
   await instance.changeLanguage(language);
-  const base = { senderId: 'participant', sender: 'A long participant name', time: 'Aug 20', avatar: { uri: 'fixture' }, onPress: () => {} };
+  const base = { senderId: 'participant', sender: 'A long participant name', time: 'Aug 20', avatar: 'saved-photo', onPress: () => {} };
   for (const [text, typing, fromOther, expected] of [
     ['', false, true, instance.t('messages:list.previewUnavailable')],
     [' ', false, false, instance.t('messages:list.previewUnavailable')],
@@ -116,6 +118,8 @@ for (const language of ['en', 'fr']) {
     const name = nodes(tree).find(node => node.type === 'ProfileName');
     assert.deepEqual([name.props.userId, name.props.name], [base.senderId, base.sender]);
     assert.equal(name.props.containerStyle.flex, 1);
+    const picture = nodes(tree).find(node => node.type === 'ProfilePicture');
+    assert.deepEqual([picture.props.uri, picture.props.name], ['current:participant:saved-photo', base.sender]);
   }
 }
 await instance.changeLanguage('en');

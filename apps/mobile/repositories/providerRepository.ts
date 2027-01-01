@@ -8,6 +8,7 @@ import {
   ServiceItem,
 } from "@/types/provider";
 import { calculateDistance, isValidCoordinates, Coordinates } from "@/backend/main/src/utils/geo";
+import { getPortfolioImages } from "@/backend/main/src/services/profilePhotoService";
 import { getPublicProfile } from "@/backend/main/src/services/publicProfileService";
 import { isValidCfaAmount, MARKETPLACE_LIMITS } from '@/constants/Marketplace';
 import { filterProviders } from '@/utils/providerSearch';
@@ -39,19 +40,23 @@ export async function getProviderViewModel(
     const reviewItems = await populateReviews(provider.reviews || []);
 
     // 3. Fetch and populate portfolio
-    const portfolioItems = provider.portfolio
-      ? await populatePortfolio(provider.portfolio)
-      : [];
+    const portfolioItems = await getPortfolioImages(providerId).catch((error) => {
+      console.warn('Unable to load the portfolio:', error?.code ?? 'unknown');
+      return null;
+    });
 
     // 4. Extract services from provider document (embedded, not a separate collection)
     const services = extractProviderServices(provider);
 
     // 5. Transform to UI ViewModel with distance calculation
-    return transformToViewModel(provider, {
-      reviewItems,
-      portfolioItems,
-      services,
-    }, userLocation);
+    return {
+      ...transformToViewModel(provider, {
+        reviewItems,
+        portfolioItems: portfolioItems ?? [],
+        services,
+      }, userLocation),
+      portfolioLoadFailed: portfolioItems === null,
+    };
   } catch (error) {
     console.error("Error fetching provider view model:", error);
     throw error;
@@ -78,14 +83,11 @@ export async function getAllProvidersWithDetails(
     return await Promise.all(
       providers.map(async (provider) => {
         const reviewItems = await populateReviews(provider.reviews || []);
-        const portfolioItems = provider.portfolio
-          ? await populatePortfolio(provider.portfolio)
-          : [];
         const services = extractProviderServices(provider);
 
         return transformToViewModel(provider, {
           reviewItems,
-          portfolioItems,
+          portfolioItems: [], // Lists don't show work photos.
           services,
         }, userLocation);
       })
@@ -118,14 +120,11 @@ export async function getProvidersByCategory(
     return await Promise.all(
       providers.map(async (provider) => {
         const reviewItems = await populateReviews(provider.reviews || []);
-        const portfolioItems = provider.portfolio
-          ? await populatePortfolio(provider.portfolio)
-          : [];
         const services = extractProviderServices(provider);
 
         return transformToViewModel(provider, {
           reviewItems,
-          portfolioItems,
+          portfolioItems: [], // Lists don't show work photos.
           services,
         }, userLocation);
       })
@@ -175,14 +174,11 @@ export async function searchProviders(
     const viewModels = await Promise.all(
       providers.map(async (provider) => {
         const reviewItems = await populateReviews(provider.reviews || []);
-        const portfolioItems = provider.portfolio
-          ? await populatePortfolio(provider.portfolio)
-          : [];
         const services = extractProviderServices(provider);
 
         return transformToViewModel(provider, {
           reviewItems,
-          portfolioItems,
+          portfolioItems: [], // Lists don't show work photos.
           services,
         }, params.userLocation);
       })
@@ -259,30 +255,6 @@ async function populateReviews(
 }
 
 /**
- * Populates portfolio DocumentReference into portfolio items
- */
-async function populatePortfolio(
-  portfolioRef: DocumentReference
-): Promise<PortfolioItem[]> {
-  try {
-    const portfolio = await ProviderService.getPortfolioById(portfolioRef.id);
-
-    if (!portfolio) {
-      return [];
-    }
-
-    return portfolio.portfolioImages.map((img) => ({
-      id: img.id,
-      image: img.image,
-      caption: img.caption,
-    }));
-  } catch (error) {
-    console.error("Error populating portfolio:", error);
-    return [];
-  }
-}
-
-/**
  * Extracts services from the provider document.
  * Services are embedded directly on the provider (no separate collection).
  */
@@ -335,7 +307,7 @@ function transformToViewModel(
     rating: provider.averageRating || 0,
     reviews: provider.reviewCount || 0,
     bio: provider.bio || "",
-    avatar: provider.avatar || require("@/assets/images/avatar-placeholder.png"),
+    avatar: provider.avatar || undefined,
     cover: provider.coverImage || require("@/assets/images/loginbg.png"),
     location: provider.location?.coordinates || { latitude: 0, longitude: 0 },
     locationDetails: provider.location

@@ -47,7 +47,7 @@ export function ProviderList({
         id={String(item.id)}
         name={item.name}
         description={item.bio}
-        avatar={typeof item.avatar === 'string' ? { uri: item.avatar } : item.avatar}
+        avatar={item.avatar}
         rating={item.rating}
         metadata={showSearchMetadata ? [
           getStartingPrice(item) === undefined ? t('search.priceUnavailable')

@@ -21,7 +21,10 @@
       "createdTitle": "Profil créé",
       "createdMessage": "Votre profil prestataire a été créé avec succès !",
       "updateFailed": "Impossible de mettre à jour le profil prestataire. Veuillez réessayer.",
-      "createFailed": "Impossible de créer le profil prestataire. Veuillez réessayer."
+      "createFailed": "Impossible de créer le profil prestataire. Veuillez réessayer.",
+      "photosFailedTitle": "Des photos n'ont pas été envoyées",
+      "photosFailedMessage": "Votre profil est enregistré. Vérifiez votre connexion pour envoyer les photos manquantes.",
+      "photosSkip": "Continuer sans"
     },
     "businessInfo": {
       "title": "Informations sur l'entreprise",
@@ -62,24 +65,7 @@
       "subtitle": "Ajoutez des photos de vos travaux précédents pour mettre en valeur votre expertise",
       "captionPlaceholder": "Décrivez ce travail (facultatif)"
     },
-    "certifications": {
-      "title": "Certifications et distinctions",
-      "subtitle": "Ajoutez vos certifications ou distinctions professionnelles pertinentes",
-      "emptyTitle": "Ajoutez votre première certification",
-      "emptySubtitle": "Incluez des certificats professionnels, prix ou distinctions",
-      "certificateName": "Nom du certificat *",
-      "certificateNamePlaceholder": "ex. : Certification d'électricien professionnel",
-      "issuer": "Organisme émetteur *",
-      "issuerPlaceholder": "ex. : IEEE",
-      "issueDate": "Date d'obtention (MM/AAAA) *",
-      "issueDatePlaceholder": "MM/AAAA",
-      "uploadDocument": "Téléverser un document *",
-      "replaceDocument": "Remplacer le document",
-      "documentUploaded": "Document téléversé avec succès",
-      "uploadSuccessMessage": "Document « {{name}} » téléversé avec succès",
-      "uploadFailed": "Impossible de téléverser le document. Veuillez réessayer.",
-      "addAnother": "Ajouter une autre certification"
-    }
+    "sendingPhoto": "Envoi de la photo {{current}} sur {{total}}…"
   },
   "profile": {
     "loading": "Chargement des détails du prestataire...",
@@ -112,8 +98,8 @@
     "unavailableMessage": "Créez votre profil prestataire avant de le consulter.",
     "editProfile": "Modifier le profil",
     "clientReviews": "Avis des clients",
-    "permissionRequired": "Désolé, nous avons besoin de l'accès à votre galerie pour continuer !",
-    "imagePickError": "Une erreur est survenue lors de la sélection de l'image."
+    "changeCover": "Changer la photo de couverture",
+    "changePhoto": "Changer la photo de profil"
   },
   "reviews": {
     "title": "Avis",

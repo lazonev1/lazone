@@ -53,7 +53,6 @@ export interface ProviderRegistration {
   // Portfolio
   portfolio: PortfolioItem[];
   services: ServiceItem[];
-  certifications: Certification[];
 }
 
 export interface PortfolioItem {
@@ -72,29 +71,6 @@ export interface ServiceItem {
   errors?: Partial<Record<'name' | 'description' | 'price', string>>;
 }
 
-export interface CertificationErrors {
-  name?: string;
-  issuer?: string;
-  date?: string;
-  document?: string;
-}
-
-export interface CertificationValidationResult {
-  isValid: boolean;
-  errors: CertificationErrors;
-}
-
-export interface Certification {
-  id: string;
-  name: string;
-  issuer: string;
-  date: string;
-  document?: string;
-  documentType?: string;
-  documentName?: string;
-  errors?: CertificationErrors;
-}
-
 /**
  * ViewModel for a Provider with all data populated/expanded
  * This is what you get after fetching a Provider from Firestore and populating all references
@@ -110,7 +86,8 @@ export interface ProviderViewModel {
   rating: number; // averageRating from Provider model
   reviews: number; // reviewCount from Provider model
   bio: string;
-  avatar: any; // Image source (require or URL)
+  /** Photo URL. Without one, ProfilePicture shows initials. */
+  avatar?: string;
   cover: any; // coverImage source
   location: Coordinates;
   locationDetails?: {
@@ -119,6 +96,8 @@ export interface ProviderViewModel {
   };
   distance?: number; // Calculated distance from user
   portfolio: PortfolioItem[];
+  /** The photos could not be read, so an empty portfolio must not be saved over them. */
+  portfolioLoadFailed?: boolean;
   services: ServiceItem[];
   reviewItems: Review[];
   pricing: string;

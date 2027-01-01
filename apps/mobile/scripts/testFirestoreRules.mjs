@@ -328,6 +328,7 @@ try {
     'Password123!'
   );
   const providerId = providerCredential.user.uid;
+  const providerPhoto = `https://firebasestorage.googleapis.com/v0/b/demo-rules/o/users%2F${providerId}%2Favatar.jpg?alt=media`;
   const requesterId = requesterCredential.user.uid;
   const outsiderId = outsiderCredential.user.uid;
 
@@ -407,7 +408,7 @@ try {
     doc(requesterClient.db, 'users', requesterId), { isAdmin: true, updatedAt: serverTimestamp() }
   ));
   await expectAllowed('provider public identity creation', () => setDoc(doc(providerClient.db, 'publicProfiles', providerId), {
-    firstName: 'Test', lastName: 'Provider', avatar: 'https://example.test/provider.png',
+    firstName: 'Test', lastName: 'Provider', avatar: providerPhoto,
   }));
   await expectAllowed('requester public identity creation', () => setDoc(doc(requesterClient.db, 'publicProfiles', requesterId), {
     firstName: 'Test', lastName: 'Requester',
@@ -572,7 +573,7 @@ try {
       transaction.update(providerRef, { firstName: 'Updated', updatedAt: serverTimestamp() });
     }
   ));
-  assert.equal((await getDoc(doc(providerClient.db, 'publicProfiles', providerId))).data().avatar, 'https://example.test/provider.png');
+  assert.equal((await getDoc(doc(providerClient.db, 'publicProfiles', providerId))).data().avatar, providerPhoto);
 
   const orphanProviderId = `orphan-provider-${runId}`;
   await seedAdminDocument(`providers/${orphanProviderId}/services/orphan-service`, {
@@ -1238,7 +1239,7 @@ try {
   const participants = [providerId, requesterId].sort();
   const participantDetails = {
     [requesterId]: { name: 'Test Requester', avatar: '' },
-    [providerId]: { name: 'Updated Provider', avatar: 'https://example.test/provider.png' },
+    [providerId]: { name: 'Updated Provider', avatar: providerPhoto },
   };
   const conversationRef = doc(requesterClient.db, 'conversations', conversationId);
   const missingConversationRef = doc(requesterClient.db, 'conversations', `missing-${runId}`);
@@ -1461,7 +1462,7 @@ try {
             mapValue: {
               fields: {
                 name: { stringValue: 'Updated Provider' },
-                avatar: { stringValue: 'https://example.test/provider.png' },
+                avatar: { stringValue: providerPhoto },
               },
             },
           },

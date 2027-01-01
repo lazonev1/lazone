@@ -1,6 +1,7 @@
 import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, Alert, Image, Appearance } from 'react-native';
 import { useMemo, useRef, useState } from 'react';
 import { ThemedText } from '@/components/ThemedText';
+import ProfilePicture from '@/components/ProfilePicture';
 import ProfileName from '@/components/ProfileName';
 import { ThemedView } from '@/components/ThemedView';
 import { Button } from '@lazone/ui';
@@ -232,9 +233,13 @@ export default function ReviewsComponent({
               <ThemedView key={review.id} style={styles.reviewCard}>
                 <View style={styles.reviewHeader}>
                   <View style={styles.reviewerInfo}>
-                    <View style={styles.avatarContainer}>
-                      <Ionicons name="person-circle" size={40} color={theme.icon} />
-                    </View>
+                    <ProfilePicture
+                      userId={review.userId}
+                      name={review.clientName}
+                      uri={review.clientAvatar}
+                      size={40}
+                      style={styles.avatarContainer}
+                    />
                     <View style={styles.reviewerDetails}>
                       <ProfileName style={styles.reviewerName} userId={review.userId} name={review.clientName} />
                       <ThemedText style={styles.reviewDate}>{formatDate(review.date)}</ThemedText>

@@ -103,7 +103,7 @@ export default function Messages() {
                   text={conversation.lastMessage?.text ?? ''}
                   time={formattedTime}
                   unreadCount={conversation.unreadCount}
-                  avatar={conversation.otherUser.avatar ? { uri: conversation.otherUser.avatar } : undefined}
+                  avatar={conversation.otherUser.avatar}
                   isFromOther={!(conversation.lastMessage?.isFromMe ?? false)}
                   isTyping={conversation.isTyping}
                   onPress={() => router.push({

@@ -1,11 +1,4 @@
-import { Timestamp, DocumentReference } from 'firebase/firestore';
-
-export interface Certification {
-  id: string;
-  name: string;
-  issuer: string;
-  documentUrl: string;
-}
+import type { Timestamp } from 'firebase/firestore';
 
 export interface PortfolioImage {
   id: string;
@@ -13,12 +6,9 @@ export interface PortfolioImage {
   caption: string;
 }
 
+/** portfolios/{providerId}: one public record per provider. */
 export interface Portfolio {
-  id: string; // Firestore document ID
-  userId: string; // The Provider's user ID
-  certifications: Certification[];
+  userId: string;
   portfolioImages: PortfolioImage[];
-  services: DocumentReference[]; // References to Service documents
-  createdAt: Timestamp;
   updatedAt: Timestamp;
 }

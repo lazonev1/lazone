@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl, Platform, Appearance } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl, Platform, Appearance } from 'react-native';
 import { Stack, useRouter, useFocusEffect } from 'expo-router';
 import { ThemedText } from '@/components/ThemedText';
+import ProfilePicture from '@/components/ProfilePicture';
 import ProfileName from '@/components/ProfileName';
 import { Colors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
@@ -59,8 +60,11 @@ export default function SavedProvidersScreen() {
                                     accessibilityRole="button"
                                     onPress={() => router.push({ pathname: '/provider/[id]', params: { id: entry.id } })}
                                 >
-                                    <Image
-                                        source={typeof entry.provider.avatar === 'string' ? { uri: entry.provider.avatar } : entry.provider.avatar ?? require('@/assets/images/avatar-placeholder.png')}
+                                    <ProfilePicture
+                                        userId={entry.id}
+                                        name={entry.provider.name}
+                                        uri={entry.provider.avatar}
+                                        size={60}
                                         style={styles.providerAvatar}
                                     />
                                     <View style={styles.providerInfo}>
@@ -132,9 +136,6 @@ function createStyles(theme: typeof Colors.light, colorScheme: ReturnType<typeof
             borderColor: colorScheme === 'dark' ? '#333' : 'transparent',
         },
         providerAvatar: {
-            width: 60,
-            height: 60,
-            borderRadius: 30,
             marginRight: 16,
         },
         providerInfo: {

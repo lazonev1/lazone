@@ -45,7 +45,7 @@ function load(path, dependencies) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: false },
   }).outputText;
   const exports = {};
-  runInNewContext(`(function(require, exports) { ${compiled}\n})`, { console: { error() {} } })(name =>
+  runInNewContext(`(function(require, exports) { ${compiled}\n})`, { console: { error() {}, warn() {} } })(name =>
     name in dependencies ? dependencies[name] : require(name), exports);
   return exports;
 }
@@ -71,9 +71,8 @@ const { default: Step } = load('../components/provider/ServiceDetailsStep.tsx', 
   ...shared, react: stepHarness.react,
   '@/components/ui/TextBox': { TextBox: 'TextBox' },
   '@/components/ui/ImagePicker': { PortfolioImagePicker: 'PortfolioImagePicker' },
-  './CertificationUploader': { CertificationUploader: 'CertificationUploader' },
   '@/utils/generateId': { generateServiceId: () => `service-${++ids}` },
-  '@/utils/validation': { validateService: () => ({ isValid: true, errors: {} }), validateCertification: () => ({ isValid: true, errors: {} }) },
+  '@/utils/validation': { validateService: () => ({ isValid: true, errors: {} }) },
   '@/constants/Marketplace': { MARKETPLACE_LIMITS: { maxProviderServices: 20 } },
 });
 let draft;
@@ -83,10 +82,8 @@ find(tree, 'TextBox').props.onChangeText('A durable draft service');
 tree = stepHarness.render(Step, stepProps);
 assert.equal(draft.services[0].name, 'A durable draft service');
 find(tree, 'PortfolioImagePicker').props.onChange([{ id: 'photo-1', image: 'file:///local-draft.jpg', caption: 'Draft photo' }]);
-find(tree, 'CertificationUploader').props.onChange([{ id: 'cert-1', name: 'Draft certificate', issuer: 'Local fixture', date: '12/2026' }]);
 tree = stepHarness.render(Step, stepProps);
 assert.equal(draft.portfolio[0].caption, 'Draft photo');
-assert.equal(draft.certifications[0].name, 'Draft certificate');
 assert.equal(ids, 1, 'rerenders must not reserve new service IDs');
 stepHarness.unmount();
 const restoredHarness = harness();
@@ -94,14 +91,12 @@ const { default: RestoredStep } = load('../components/provider/ServiceDetailsSte
   ...shared, react: restoredHarness.react,
   '@/components/ui/TextBox': { TextBox: 'TextBox' },
   '@/components/ui/ImagePicker': { PortfolioImagePicker: 'PortfolioImagePicker' },
-  './CertificationUploader': { CertificationUploader: 'CertificationUploader' },
   '@/utils/generateId': { generateServiceId: () => `service-${++ids}` },
   '@/utils/validation': {}, '@/constants/Marketplace': { MARKETPLACE_LIMITS: { maxProviderServices: 20 } },
 });
 tree = restoredHarness.render(RestoredStep, { ...stepProps, initialData: draft });
 assert.equal(find(tree, 'TextBox').props.value, 'A durable draft service');
 assert.equal(find(tree, 'PortfolioImagePicker').props.images[0].caption, 'Draft photo');
-assert.equal(find(tree, 'CertificationUploader').props.certificates[0].name, 'Draft certificate');
 assert.equal(ids, 1);
 
 const routeHarness = harness();
@@ -111,6 +106,7 @@ let saves = 0;
 let rejectSave;
 let resolveSave;
 let retries = 0;
+let savePortfolio = async (userId, photos) => ({ photos, failed: 0 });
 let alerts = 0;
 let providerState = {
   provider: null, isLoading: false, refetch: async () => { retries++; },
@@ -123,6 +119,7 @@ const { default: Route } = load('../app/provider/registration.tsx', {
   '@/components/provider/ServiceDetailsStep': { default: 'ServiceDetailsStep' },
   'expo-router': { Stack: { Screen: 'StackScreen' }, useRouter: () => ({ push() {}, back() {} }), useLocalSearchParams: () => params },
   '@/hooks/useProvider': { useProvider: () => providerState },
+  '@/backend/main/src/services/profilePhotoService': { savePortfolio: (...args) => savePortfolio(...args) },
   '@/contexts/auth': { useAuth: () => auth },
   '@/components/auth/LoginPrompt': { LoginPrompt: 'LoginPrompt' },
   '@/utils/validation': { validateBusinessInfo: data => ({ isValid: Boolean(data.businessName && data.serviceCategory && data.description && data.location?.city && data.location?.country) }) },
@@ -175,6 +172,7 @@ const { default: ShortcutRoute } = load('../app/provider/registration.tsx', {
   '@/components/provider/ServiceDetailsStep': { default: 'ServiceDetailsStep' },
   'expo-router': { Stack: { Screen: 'StackScreen' }, useRouter: () => ({ push() {}, back() {} }), useLocalSearchParams: () => params },
   '@/hooks/useProvider': { useProvider: () => providerState },
+  '@/backend/main/src/services/profilePhotoService': { savePortfolio: (...args) => savePortfolio(...args) },
   '@/contexts/auth': { useAuth: () => auth },
   '@/components/auth/LoginPrompt': { LoginPrompt: 'LoginPrompt' },
   '@/utils/validation': { validateBusinessInfo: data => ({ isValid: Boolean(data.businessName && data.serviceCategory && data.description && data.location?.city && data.location?.country) }) },
@@ -195,3 +193,78 @@ portfolioSection.props.onLayout({ nativeEvent: { layout: { y: 600 } } });
 scroll.props.onContentSizeChange();
 assert.deepEqual(offsets, [600], 'shortcut scrolls to measured portfolio once');
 console.log('Provider form recovery tests passed: draft publication/restoration, stable IDs, Back/forward, failed save, duplicate submit, stale session, owner guard, signed-out access, and failed-load Retry.');
+
+// Photos are sent after the profile is saved. A failed one is offered again on
+// its own: the profile isn't saved twice and sent photos aren't sent again.
+{
+  const photoHarness = harness();
+  const alerted = [];
+  const sent = [];
+  let profileSaves = 0;
+  auth = { user: { uid: 'owner' }, userProfile: { _id: 'owner' }, refreshUserProfile: async () => {} };
+  params = { editMode: 'true', providerId: 'owner' };
+  providerState = {
+    ...providerState,
+    isLoading: false,
+    provider: {
+      name: 'Owner', businessName: 'Business', categoryName: 'tech', bio: 'Description',
+      locationDetails: { city: 'Ouaga', country: 'BF' }, services: draft.services,
+      portfolio: [{ id: 'old', image: 'https://photos/old', caption: '' }],
+    },
+    saveProviderProfile: async () => { profileSaves++; return 'owner'; },
+  };
+  savePortfolio = async (userId, photos) => {
+    sent.push(photos.map(photo => photo.image));
+    return sent.length === 1
+      ? { failed: 1, photos: photos.map(photo => photo.id === 'a' ? { ...photo, image: 'https://photos/a' } : photo) }
+      : { failed: 0, photos };
+  };
+  native.Alert.alert = (title, message, buttons) => { alerted.push(title); buttons.at(-1).onPress?.(); };
+  const { default: PhotoRoute } = load('../app/provider/registration.tsx', {
+    ...shared, react: photoHarness.react,
+    '@/components/provider/BusinessInfoStep': { default: 'BusinessInfoStep' },
+    '@/components/provider/ServiceDetailsStep': { default: 'ServiceDetailsStep' },
+    'expo-router': { Stack: { Screen: 'StackScreen' }, useRouter: () => ({ push() {}, back() {} }), useLocalSearchParams: () => params },
+    '@/hooks/useProvider': { useProvider: () => providerState },
+    '@/backend/main/src/services/profilePhotoService': { savePortfolio: (...args) => savePortfolio(...args) },
+    '@/contexts/auth': { useAuth: () => auth },
+    '@/components/auth/LoginPrompt': { LoginPrompt: 'LoginPrompt' },
+    '@/utils/validation': { validateBusinessInfo: () => ({ isValid: true }) },
+  });
+  const PhotoForm = PhotoRoute().type;
+  photoHarness.render(PhotoForm);
+  let form = photoHarness.render(PhotoForm);
+  find(form, 'BusinessInfoStep').props.onNext({});
+  form = photoHarness.render(PhotoForm);
+  const step = find(form, 'ServiceDetailsStep');
+  const unchanged = step.props.initialData.portfolio;
+  await step.props.onSubmit({ portfolio: unchanged });
+  assert.equal(sent.length, 0, 'an unchanged portfolio is not sent again');
+  await step.props.onSubmit({ portfolio: [...unchanged, { id: 'a', image: 'file:///a.jpg' }, { id: 'b', image: 'file:///b.jpg' }] });
+  assert.equal(profileSaves, 2);
+  assert.deepEqual(sent, [
+    ['https://photos/old', 'file:///a.jpg', 'file:///b.jpg'],
+    ['https://photos/old', 'https://photos/a', 'file:///b.jpg'],
+  ]);
+  assert.deepEqual(alerted, ['registration.alerts.updatedTitle', 'registration.alerts.photosFailedTitle', 'registration.alerts.updatedTitle']);
+
+  // Photos that couldn't be read must not look like an empty portfolio.
+  const unreadable = harness();
+  providerState = { ...providerState, provider: { ...providerState.provider, portfolio: [], portfolioLoadFailed: true } };
+  const { default: UnreadableRoute } = load('../app/provider/registration.tsx', {
+    ...shared, react: unreadable.react,
+    '@/components/provider/BusinessInfoStep': { default: 'BusinessInfoStep' },
+    '@/components/provider/ServiceDetailsStep': { default: 'ServiceDetailsStep' },
+    'expo-router': { Stack: { Screen: 'StackScreen' }, useRouter: () => ({ push() {}, back() {} }), useLocalSearchParams: () => params },
+    '@/hooks/useProvider': { useProvider: () => providerState },
+    '@/backend/main/src/services/profilePhotoService': { savePortfolio },
+    '@/contexts/auth': { useAuth: () => auth },
+    '@/components/auth/LoginPrompt': { LoginPrompt: 'LoginPrompt' },
+    '@/utils/validation': { validateBusinessInfo: () => ({ isValid: true }) },
+  });
+  const UnreadableForm = UnreadableRoute().type;
+  unreadable.render(UnreadableForm);
+  const failed = unreadable.render(UnreadableForm);
+  assert.equal(find(failed, 'BusinessInfoStep'), undefined);
+  assert.equal(find(failed, 'Button').props.label, 'common:actions.retry');
+}

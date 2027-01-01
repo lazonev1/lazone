@@ -3,7 +3,7 @@ import { Animated, StyleSheet, View, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemedText } from '@/components/ThemedText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Image } from 'expo-image';
+import ProfilePicture from '@/components/ProfilePicture';
 
 type NotificationBannerProps = {
   visible: boolean;
@@ -91,7 +91,7 @@ export default function NotificationBanner({
       >
         <View style={styles.iconContainer}>
           {avatar ? (
-            <Image source={{ uri: avatar }} style={styles.avatar} contentFit="cover" />
+            <ProfilePicture name={title} uri={avatar} size={40} />
           ) : (
             <Ionicons name="chatbubble-ellipses" size={24} color="#0A58A5" />
           )}

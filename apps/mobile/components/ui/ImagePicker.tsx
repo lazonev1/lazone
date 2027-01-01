@@ -1,10 +1,10 @@
-import { View, StyleSheet, TouchableOpacity, Image, Appearance } from 'react-native';
-import { useState } from 'react';
-import * as ImagePicker from 'expo-image-picker';
+import { View, StyleSheet, TouchableOpacity, Image, Appearance, Alert } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { Colors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import { TextBox } from './TextBox';
+import { pickPhoto } from '@/utils/photos';
+import { PORTFOLIO_LIMITS } from '@/backend/main/src/services/profilePhotoService';
 import type { PortfolioItem } from '@/types/provider';
 import { useTranslation } from 'react-i18next';
 
@@ -19,7 +19,7 @@ type Props = {
 export function PortfolioImagePicker({
   images,
   onChange,
-  maxImages = 6,
+  maxImages = PORTFOLIO_LIMITS.photos,
   allowCaptions = false,
   captionPlaceholder
 }: Props) {
@@ -31,29 +31,11 @@ export function PortfolioImagePicker({
 
   const pickImage = async () => {
     try {
-      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      
-      if (permissionResult.granted === false) {
-        alert(t('media.cameraRollPermission'));
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images, // Fixed: use MediaTypeOptions instead of MediaType
-        allowsEditing: true,
-        quality: 0.8,
-        allowsMultipleSelection: false,
-      });
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        const newImage: PortfolioItem = {
-          id: Date.now().toString(),
-          image: result.assets[0].uri
-        };
-        onChange([...images, newImage]);
-      }
+      const image = await pickPhoto('portfolio');
+      if (image) onChange([...images, { id: Date.now().toString(), image }]);
     } catch (error) {
-      console.error('Error picking image:', error);
+      console.warn('[PortfolioImagePicker] Unable to open the photo:', error);
+      Alert.alert(t('media.uploadFailedTitle'), t('media.pickFailed'));
     }
   };
 
@@ -87,6 +69,7 @@ export function PortfolioImagePicker({
                 onChangeText={(text) => updateCaption(img.id, text)}
                 placeholder={captionPlaceholder}
                 style={styles.caption}
+                maxLength={PORTFOLIO_LIMITS.captionLength}
                 multiline
               />
             )}
